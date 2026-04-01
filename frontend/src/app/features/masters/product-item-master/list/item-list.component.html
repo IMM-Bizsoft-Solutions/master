@@ -1,0 +1,93 @@
+<div class="item-list-container">
+  <div class="header-section">
+    <h1>Product / Item Master</h1>
+    <div class="header-actions">
+      <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new"></button>
+    </div>
+  </div>
+
+  <div class="filter-section">
+    <div class="search-field">
+      <span class="p-input-icon-left">
+        <i class="pi pi-search"></i>
+        <input pInputText type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search by name or code..." />
+      </span>
+    </div>
+    <div class="status-filter">
+      <p-dropdown 
+        [options]="statusOptions" 
+        [(ngModel)]="statusFilter" 
+        (onChange)="onStatusFilter()"
+        placeholder="Select Status">
+      </p-dropdown>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <p-table 
+      [value]="filteredItems" 
+      [loading]="loading"
+      [paginator]="true" 
+      [rows]="10"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      styleClass="p-datatable-striped">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="item_code">Item Code <p-sortIcon field="item_code"></p-sortIcon></th>
+          <th pSortableColumn="item_name">Item Name <p-sortIcon field="item_name"></p-sortIcon></th>
+          <th pSortableColumn="hsn_sac">HSN/SAC <p-sortIcon field="hsn_sac"></p-sortIcon></th>
+          <th pSortableColumn="unit">Unit <p-sortIcon field="unit"></p-sortIcon></th>
+          <th pSortableColumn="purchase_rate">Purchase Rate <p-sortIcon field="purchase_rate"></p-sortIcon></th>
+          <th pSortableColumn="sale_rate">Sale Rate <p-sortIcon field="sale_rate"></p-sortIcon></th>
+          <th pSortableColumn="gst_percent">GST % <p-sortIcon field="gst_percent"></p-sortIcon></th>
+          <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.item_code }}</td>
+          <td>{{ item.item_name }}</td>
+          <td>{{ item.hsn_sac }}</td>
+          <td>{{ item.unit }}</td>
+          <td>{{ item.purchase_rate | number:'1.2-2' }}</td>
+          <td>{{ item.sale_rate | number:'1.2-2' }}</td>
+          <td>{{ item.gst_percent | number:'1.2-2' }}%</td>
+          <td>
+            <p-tag 
+              [value]="item.status" 
+              [severity]="item.status === 'Active' ? 'success' : 'danger'">
+            </p-tag>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" [routerLink]="['edit', item.id]" pTooltip="Edit"></button>
+              <button pButton icon="pi pi-eye" class="p-button-text p-button-sm" [routerLink]="['view', item.id]" pTooltip="View"></button>
+              <button 
+                pButton 
+                [icon]="item.status === 'Active' ? 'pi pi-times' : 'pi pi-check'" 
+                class="p-button-text p-button-sm"
+                [pTooltip]="item.status === 'Active' ? 'Deactivate' : 'Activate'"
+                (click)="toggleStatus(item)">
+              </button>
+              <button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" pTooltip="Delete" (click)="confirmDelete(item)"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9" class="text-center">No items found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+</div>

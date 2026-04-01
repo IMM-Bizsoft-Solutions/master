@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers import ledger, customer_vendor, product_item
+
+app = FastAPI(
+    title="Masters Module API",
+    description="API for Ledger, Customer/Vendor, and Product/Item masters",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(ledger.router)
+app.include_router(customer_vendor.router)
+app.include_router(product_item.router)
+
+
+@app.get("/")
+def root():
+    return {"message": "Masters Module API", "status": "running"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}

@@ -1,0 +1,33 @@
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button pButton icon="pi pi-bars" class="p-button-text" (click)="toggleSidebar()"></button>
+      <h1 class="app-title">Masters Module</h1>
+    </div>
+    <div class="header-right">
+      <span class="user-info">Admin</span>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <aside class="app-sidebar" [class.collapsed]="!sidebarVisible">
+      <nav class="sidebar-nav">
+        <ul>
+          <li *ngFor="let item of menuItems">
+            <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
