@@ -1,167 +1,156 @@
-<div class="item-form-container">
-  <div class="form-header">
-    <h1>{{ isEditMode ? 'Edit Item' : 'Create Item' }}</h1>
-  </div>
+<div class="manage-container">
+  <p-fluid>
+    <h1 class="title-heading">{{ isEditMode ? 'Edit Item' : 'Create Item' }}</h1>
+    
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="card grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-column gap-2">
+          <label for="item_code" class="form-label">Item Code <span style="color: red;">*</span></label>
+          <input 
+            pInputText 
+            id="item_code" 
+            formControlName="item_code" 
+            placeholder="Enter item code"
+            [class.ng-invalid]="submitted && f['item_code'].errors" 
+          />
+          <small class="error-text" *ngIf="submitted && f['item_code'].errors?.['required']">
+            Item code is required
+          </small>
+        </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="item-form">
-    <div class="form-grid">
-      <div class="form-field">
-        <label for="item_code">Item Code *</label>
-        <input 
-          pInputText 
-          id="item_code" 
-          formControlName="item_code" 
-          placeholder="Enter item code"
-          [class.ng-invalid]="submitted && f['item_code'].errors" 
-        />
-        <small class="error-text" *ngIf="submitted && f['item_code'].errors?.['required']">
-          Item code is required
-        </small>
+        <div class="flex flex-column gap-2">
+          <label for="item_name" class="form-label">Item Name <span style="color: red;">*</span></label>
+          <input 
+            pInputText 
+            id="item_name" 
+            formControlName="item_name" 
+            placeholder="Enter item name"
+            [class.ng-invalid]="submitted && f['item_name'].errors" 
+          />
+          <small class="error-text" *ngIf="submitted && f['item_name'].errors?.['required']">
+            Item name is required
+          </small>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="hsn_sac" class="form-label">HSN/SAC Code</label>
+          <input 
+            pInputText 
+            id="hsn_sac" 
+            formControlName="hsn_sac" 
+            placeholder="Enter HSN/SAC code"
+            maxlength="10"
+          />
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="unit" class="form-label">Unit</label>
+          <p-dropdown 
+            id="unit" 
+            formControlName="unit"
+            [options]="unitOptions" 
+            placeholder="Select unit"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+
+        <div class="flex flex-column gap-2 md:col-span-2">
+          <label for="description" class="form-label">Description</label>
+          <textarea 
+            pInputTextarea 
+            id="description" 
+            formControlName="description" 
+            rows="3"
+            placeholder="Enter item description">
+          </textarea>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="purchase_rate" class="form-label">Purchase Rate</label>
+          <p-inputNumber 
+            id="purchase_rate" 
+            formControlName="purchase_rate"
+            mode="currency" 
+            currency="INR" 
+            locale="en-IN"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="sale_rate" class="form-label">Sale Rate</label>
+          <p-inputNumber 
+            id="sale_rate" 
+            formControlName="sale_rate"
+            mode="currency" 
+            currency="INR" 
+            locale="en-IN"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="gst_percent" class="form-label">GST (%)</label>
+          <p-inputNumber 
+            id="gst_percent" 
+            formControlName="gst_percent"
+            [min]="0" 
+            [max]="100"
+            [minFractionDigits]="0"
+            [maxFractionDigits]="2"
+            suffix="%"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="opening_stock" class="form-label">Opening Stock</label>
+          <p-inputNumber 
+            id="opening_stock" 
+            formControlName="opening_stock"
+            [min]="0"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="min_stock_level" class="form-label">Min Stock Level</label>
+          <p-inputNumber 
+            id="min_stock_level" 
+            formControlName="min_stock_level"
+            [min]="0"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="max_stock_level" class="form-label">Max Stock Level</label>
+          <p-inputNumber 
+            id="max_stock_level" 
+            formControlName="max_stock_level"
+            [min]="0"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="status" class="form-label">Status</label>
+          <p-dropdown 
+            id="status" 
+            formControlName="status"
+            [options]="statusOptions" 
+            placeholder="Select status"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+
+        <div class="md:col-span-2 form-actions">
+          <button pButton type="submit" [label]="isEditMode ? 'Update' : 'Save'" [loading]="loading" class="grn-btn"></button>
+          <button pButton type="button" label="Cancel" class="grn-outline-btn" (click)="onCancel()"></button>
+        </div>
       </div>
-
-      <div class="form-field">
-        <label for="item_name">Item Name *</label>
-        <input 
-          pInputText 
-          id="item_name" 
-          formControlName="item_name" 
-          placeholder="Enter item name"
-          [class.ng-invalid]="submitted && f['item_name'].errors" 
-        />
-        <small class="error-text" *ngIf="submitted && f['item_name'].errors?.['required']">
-          Item name is required
-        </small>
-      </div>
-
-      <div class="form-field">
-        <label for="hsn_sac">HSN/SAC Code</label>
-        <input 
-          pInputText 
-          id="hsn_sac" 
-          formControlName="hsn_sac" 
-          placeholder="Enter HSN/SAC code"
-          maxlength="10"
-        />
-      </div>
-
-      <div class="form-field">
-        <label for="unit">Unit</label>
-        <p-dropdown 
-          id="unit" 
-          formControlName="unit"
-          [options]="unitOptions" 
-          placeholder="Select unit"
-          [style]="{'width': '100%'}">
-        </p-dropdown>
-      </div>
-
-      <div class="form-field full-width">
-        <label for="description">Description</label>
-        <textarea 
-          pInputTextarea 
-          id="description" 
-          formControlName="description" 
-          rows="3"
-          placeholder="Enter item description">
-        </textarea>
-      </div>
-
-      <div class="form-field">
-        <label for="purchase_rate">Purchase Rate</label>
-        <p-inputNumber 
-          id="purchase_rate" 
-          formControlName="purchase_rate"
-          mode="currency" 
-          currency="INR" 
-          locale="en-IN"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="sale_rate">Sale Rate</label>
-        <p-inputNumber 
-          id="sale_rate" 
-          formControlName="sale_rate"
-          mode="currency" 
-          currency="INR" 
-          locale="en-IN"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="gst_percent">GST (%)</label>
-        <p-inputNumber 
-          id="gst_percent" 
-          formControlName="gst_percent"
-          [min]="0" 
-          [max]="100"
-          [minFractionDigits]="0"
-          [maxFractionDigits]="2"
-          suffix="%"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="opening_stock">Opening Stock</label>
-        <p-inputNumber 
-          id="opening_stock" 
-          formControlName="opening_stock"
-          [min]="0"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="min_stock_level">Min Stock Level</label>
-        <p-inputNumber 
-          id="min_stock_level" 
-          formControlName="min_stock_level"
-          [min]="0"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="max_stock_level">Max Stock Level</label>
-        <p-inputNumber 
-          id="max_stock_level" 
-          formControlName="max_stock_level"
-          [min]="0"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="status">Status</label>
-        <p-dropdown 
-          id="status" 
-          formControlName="status"
-          [options]="statusOptions" 
-          [style]="{'width': '100%'}">
-        </p-dropdown>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <button 
-        pButton 
-        type="submit" 
-        [label]="isEditMode ? 'Update' : 'Submit'" 
-        [loading]="loading"
-        class="p-button-primary">
-      </button>
-      <button 
-        pButton 
-        type="button" 
-        label="Cancel" 
-        class="p-button-secondary"
-        (click)="onCancel()">
-      </button>
-    </div>
-  </form>
-
-  <p-toast></p-toast>
+    </form>
+  </p-fluid>
 </div>
+
+<p-toast></p-toast>

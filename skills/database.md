@@ -1,13 +1,13 @@
 # Database - Masters Module (PostgreSQL)
 
 ## Overview
-Stores master data for Ledger, Customer/Vendor, and Items.
+Stores master data for Ledger, Customer/Vendor, Items, and LOV (List of Values).
 ### Database Structure
 
 database/
- ├── migrations/           # Alembic migrations (optional)
- ├── schema.sql            # Table creation scripts
- └── seed.sql              # Initial data
+├── migrations/           # Alembic migrations (optional)
+├── schema.sql            # Table creation scripts
+└── seed.sql              # Initial data
 
 
 ---
@@ -47,10 +47,21 @@ database/
 - gst_percent
 - status
 
+### LOV (List of Values)
+- id
+- key_grp
+- key_txt
+- key_value
+- active
+- display_order
+- key_type
+- created_by
+- updated_by
+
 ## Rules
 
 - No duplicate names
-- Use Active/Inactive instead of delete
+- Use Active/Inactive instead of delete (or Y/N for LOV)
 - Add timestamps (created_at, updated_at)
 
 ## Future Ready

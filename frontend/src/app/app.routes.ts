@@ -55,6 +55,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/masters/product-item-master/form/item-form.component').then(m => m.ItemFormComponent)
   },
   {
+    path: 'lov',
+    loadComponent: () => import('./features/lov/lov-master/lov-master.component').then(m => m.LovMasterComponent)
+  },
+  {
+    path: 'lov/manage',
+    loadComponent: () => import('./features/lov/manage-lov-master/manage-lov-master.component').then(m => m.ManageLovMasterComponent)
+  },
+  {
+    path: 'lov/manage/:id',
+    loadComponent: () => import('./features/lov/manage-lov-master/manage-lov-master.component').then(m => m.ManageLovMasterComponent)
+  },
+  {
     path: '**',
     redirectTo: 'ledgers'
   }

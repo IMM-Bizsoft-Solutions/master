@@ -6,13 +6,13 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
-import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
-import { Item } from '../../models/item.model';
+import { ItemService } from '../../../../services/item.service';
+import { LovService } from '../../../../services/lov.service';
+import { Item } from '../../../../models/item.model';
 
 @Component({
   selector: 'app-item-list',
@@ -25,7 +25,6 @@ import { Item } from '../../models/item.model';
     ButtonModule,
     InputTextModule,
     DropdownModule,
-    TagModule,
     ToastModule,
     ConfirmDialogModule,
     TooltipModule
@@ -41,26 +40,37 @@ export class ItemListComponent implements OnInit {
   statusFilter: string = '';
   loading: boolean = false;
 
+  statusOptions: any[] = [];
+
   private itemService = inject(ItemService);
+  private lovService = inject(LovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
 
-  statusOptions = [
-    { label: 'All', value: '' },
-    { label: 'Active', value: 'Active' },
-    { label: 'Inactive', value: 'Inactive' }
-  ];
+  get totalItems(): number {
+    return this.items.length;
+  }
+
+  get activeItems(): number {
+    return this.items.filter(item => item.status === 'A').length;
+  }
+
+  get inactiveItems(): number {
+    return this.items.filter(item => item.status === 'I').length;
+  }
 
   ngOnInit() {
     this.loadItems();
+    this.loadStatusOptions();
   }
 
   loadItems() {
     this.loading = true;
     this.itemService.getAll().subscribe({
-      next: (data) => {
-        this.items = data;
-        this.filteredItems = data;
+      next: (data: any) => {
+        const responseData = data.result || data;
+        this.items = Array.isArray(responseData) ? responseData : [];
+        this.filterItems();
         this.loading = false;
       },
       error: () => {
@@ -70,11 +80,28 @@ export class ItemListComponent implements OnInit {
     });
   }
 
+  loadStatusOptions() {
+    this.lovService.getByGroup('STATUS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.statusOptions = [
+          ...items.map((item: any) => ({
+            label: item.text,
+            value: item.value
+          }))
+        ];
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load unit options' });
+      }
+    });
+  }
+
   filterItems() {
     this.filteredItems = this.items.filter(item => {
       const matchesSearch = !this.searchTerm || 
-        item.item_name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        item.item_code.toLowerCase().includes(this.searchTerm.toLowerCase());
+        item.item_name?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        item.item_code?.toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchesStatus = !this.statusFilter || item.status === this.statusFilter;
       return matchesSearch && matchesStatus;
     });
@@ -84,21 +111,13 @@ export class ItemListComponent implements OnInit {
     this.filterItems();
   }
 
-  onStatusFilter() {
-    this.filterItems();
+  clearSearch() {
+    this.searchTerm = '';
+    this.onSearch();
   }
 
-  toggleStatus(item: Item) {
-    const newStatus = item.status === 'Active' ? 'Inactive' : 'Active';
-    this.itemService.updateStatus(item.id!, newStatus).subscribe({
-      next: () => {
-        item.status = newStatus;
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: `Status updated to ${newStatus}` });
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update status' });
-      }
-    });
+  onStatusFilter() {
+    this.filterItems();
   }
 
   confirmDelete(item: Item) {

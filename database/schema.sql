@@ -106,3 +106,24 @@ CREATE TRIGGER update_product_updated_at
     BEFORE UPDATE ON product_item
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
+
+-- =============================================
+-- LOV TABLE (List of Values)
+-- =============================================
+CREATE TABLE IF NOT EXISTS lov (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    key_grp VARCHAR(50) NOT NULL,
+    key_txt VARCHAR(100) NOT NULL,
+    key_value VARCHAR(10) NOT NULL,
+    active CHAR(1) DEFAULT 'Y',
+    display_order INTEGER DEFAULT 0,
+    key_type CHAR(1) DEFAULT 'G',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Trigger for automatic updated_at
+CREATE TRIGGER update_lov_updated_at
+    BEFORE UPDATE ON lov
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();

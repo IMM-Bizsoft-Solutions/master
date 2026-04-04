@@ -1,0 +1,114 @@
+<div class="manage-lov-container animate-fade-in">
+  <div class="form-header">
+    <h1><i class="pi pi-list"></i> {{ isEditMode ? 'Edit LOV' : 'Create LOV' }}</h1>
+  </div>
+
+  <div class="form-content">
+    <div class="form-section">
+      <div class="form-field">
+        <label for="group">Group Code *</label>
+        <input 
+          pInputText 
+          id="group" 
+          [(ngModel)]="group" 
+          placeholder="Enter Group Code"
+          (input)="onInputChange()"
+          [disabled]="isEditMode"
+          class="form-input"
+        />
+      </div>
+    </div>
+
+    <div class="items-section">
+      <div class="section-header">
+        <h3>Items</h3>
+        <button pButton label="Add Row" icon="pi pi-plus" class="p-button-sm p-button-outlined" (click)="addRow()"></button>
+      </div>
+
+      <p-table 
+        [value]="items" 
+        [loading]="loading"
+        styleClass="p-datatable-striped p-datatable-sm"
+        responsiveLayout="scroll">
+        
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 25%">Value *</th>
+            <th style="width: 40%">Text *</th>
+            <th style="width: 20%">Display Order *</th>
+            <th style="width: 15%">Actions</th>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-item let-i="rowIndex">
+          <tr *ngIf="item.active !== 'N'">
+            <td>
+              <input 
+                pInputText 
+                [(ngModel)]="item.value" 
+                placeholder="Value"
+                (input)="onInputChange()"
+                class="form-input"
+              />
+            </td>
+            <td>
+              <input 
+                pInputText 
+                [(ngModel)]="item.text" 
+                placeholder="Text"
+                (input)="onInputChange()"
+                class="form-input"
+              />
+            </td>
+            <td>
+              <p-inputNumber 
+                [(ngModel)]="item.dispOrder" 
+                [min]="1"
+                [max]="999"
+                (input)="onInputChange()"
+                [showButtons]="true"
+                buttonLayout="horizontal"
+                spinnerMode="horizontal"
+                inputStyleClass="order-input">
+              </p-inputNumber>
+            </td>
+            <td class="action-cell">
+              <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="removeRow(i)" [disabled]="getActiveItems().length === 1"></button>
+            </td>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="text-center">
+              No items added. Click "Add Row" to add items.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        pButton 
+        type="button" 
+        label="Save" 
+        icon="pi pi-check" 
+        [loading]="loading"
+        class="p-button-primary"
+        (click)="onSave()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        icon="pi pi-times"
+        class="p-button-secondary"
+        (click)="onCancel()">
+      </button>
+    </div>
+  </div>
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>

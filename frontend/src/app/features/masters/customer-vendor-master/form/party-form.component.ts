@@ -8,9 +8,11 @@ import { InputTextarea } from 'primeng/inputtextarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
+import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
-import { PartyService } from '../party.service';
-import { PartyFormData } from '../../models/party.model';
+import { PartyService } from '../../../../services/party.service';
+import { PartyFormData } from '../../../../models/party.model';
+import { LovService } from '../../../../services/lov.service';
 
 @Component({
   selector: 'app-party-form',
@@ -25,10 +27,11 @@ import { PartyFormData } from '../../models/party.model';
     InputTextarea,
     DropdownModule,
     ButtonModule,
-    ToastModule
+    ToastModule,
+    FluidModule
   ],
   templateUrl: './party-form.component.html',
-  styleUrls: ['./party-form.component.css'],
+  styleUrl: './party-form.component.css',
   providers: [MessageService]
 })
 export class PartyFormComponent implements OnInit {
@@ -38,25 +41,19 @@ export class PartyFormComponent implements OnInit {
   submitted: boolean = false;
   loading: boolean = false;
 
-  categoryOptions = [
-    { label: 'Customer', value: 'Customer' },
-    { label: 'Vendor', value: 'Vendor' },
-    { label: 'Both', value: 'Both' }
-  ];
-
-  statusOptions = [
-    { label: 'Active', value: 'Active' },
-    { label: 'Inactive', value: 'Inactive' }
-  ];
+  categoryOptions: any[] = [];
+  statusOptions: any[] = [];
 
   private fb = inject(FormBuilder);
   private partyService = inject(PartyService);
+  private lovService = inject(LovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
 
   ngOnInit() {
     this.initForm();
+    this.loadLovOptions();
     this.partyId = this.route.snapshot.params['id'] ? +this.route.snapshot.params['id'] : null;
     this.isEditMode = !!this.partyId;
     
@@ -65,10 +62,38 @@ export class PartyFormComponent implements OnInit {
     }
   }
 
+  loadLovOptions() {
+    this.lovService.getByGroup('CUSTOMER_CATEGORY_').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.categoryOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+      }
+    });
+
+    this.lovService.getByGroup('STATUS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.statusOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
+      }
+    });
+  }
+
   initForm() {
     this.form = this.fb.group({
       party_name: ['', [Validators.required, Validators.maxLength(100)]],
-      category: ['Customer'],
+      category: [null],
       gstin: ['', [Validators.maxLength(15)]],
       pan: ['', [Validators.maxLength(10)]],
       billing_address: [''],
@@ -77,7 +102,7 @@ export class PartyFormComponent implements OnInit {
       email: ['', [Validators.email]],
       credit_limit: [0],
       opening_balance: [0],
-      status: ['Active']
+      status: [null]
     });
   }
 

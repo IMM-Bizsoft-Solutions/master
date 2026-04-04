@@ -6,14 +6,13 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
-import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { MenuModule } from 'primeng/menu';
-import { MessageService, ConfirmationService, MenuItem } from 'primeng/api';
-import { LedgerService } from '../ledger.service';
-import { Ledger } from '../../models/ledger.model';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { LedgerService } from '../../../../services/ledger.service';
+import { LovService } from '../../../../services/lov.service';
+import { Ledger } from '../../../../models/ledger.model';
 
 @Component({
   selector: 'app-ledger-list',
@@ -26,11 +25,9 @@ import { Ledger } from '../../models/ledger.model';
     ButtonModule,
     InputTextModule,
     DropdownModule,
-    TagModule,
     ToastModule,
     ConfirmDialogModule,
-    TooltipModule,
-    MenuModule
+    TooltipModule
   ],
   templateUrl: './ledger-list.component.html',
   styleUrls: ['./ledger-list.component.css'],
@@ -42,65 +39,46 @@ export class LedgerListComponent implements OnInit {
   searchTerm: string = '';
   statusFilter: string = '';
   loading: boolean = false;
-  selectedLedger: Ledger | null = null;
-  menuItems: MenuItem[] = [];
+
+  statusOptions: any[] = [];
 
   private ledgerService = inject(LedgerService);
+  private lovService = inject(LovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
 
-  statusOptions = [
-    { label: 'All', value: '' },
-    { label: 'Active', value: 'Active' },
-    { label: 'Inactive', value: 'Inactive' }
-  ];
-
   ngOnInit() {
     this.loadLedgers();
-  }
-
-  buildMenuItems(ledger: Ledger): MenuItem[] {
-    return [
-      {
-        label: 'Edit',
-        icon: 'pi pi-pencil',
-        routerLink: ['edit', ledger.id]
-      },
-      {
-        label: 'View',
-        icon: 'pi pi-eye',
-        routerLink: ['view', ledger.id]
-      },
-      {
-        label: ledger.status === 'Active' ? 'Deactivate' : 'Activate',
-        icon: ledger.status === 'Active' ? 'pi pi-times' : 'pi pi-check',
-        command: () => this.toggleStatus(ledger)
-      },
-      {
-        label: 'Delete',
-        icon: 'pi pi-trash',
-        styleClass: 'p-menu-item-delete',
-        command: () => this.confirmDelete(ledger)
-      }
-    ];
-  }
-
-  onMenuClick(ledger: Ledger) {
-    this.selectedLedger = ledger;
-    this.menuItems = this.buildMenuItems(ledger);
+    this.loadStatusOptions();
   }
 
   loadLedgers() {
     this.loading = true;
     this.ledgerService.getAll().subscribe({
-      next: (data) => {
-        this.ledgers = data;
-        this.filteredLedgers = data;
+      next: (data: any) => {
+        const responseData = data.result || data;
+        this.ledgers = Array.isArray(responseData) ? responseData : [];
+        this.filterLedgers();
         this.loading = false;
       },
-      error: (err) => {
+      error: () => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load ledgers' });
         this.loading = false;
+      }
+    });
+  }
+
+  loadStatusOptions() {
+    this.lovService.getByGroup('STATUS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.statusOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
       }
     });
   }
@@ -108,7 +86,7 @@ export class LedgerListComponent implements OnInit {
   filterLedgers() {
     this.filteredLedgers = this.ledgers.filter(ledger => {
       const matchesSearch = !this.searchTerm || 
-        ledger.ledger_name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        ledger.ledger_name?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         (ledger.category && ledger.category.toLowerCase().includes(this.searchTerm.toLowerCase()));
       const matchesStatus = !this.statusFilter || ledger.status === this.statusFilter;
       return matchesSearch && matchesStatus;
@@ -119,21 +97,13 @@ export class LedgerListComponent implements OnInit {
     this.filterLedgers();
   }
 
-  onStatusFilter() {
-    this.filterLedgers();
+  clearSearch() {
+    this.searchTerm = '';
+    this.onSearch();
   }
 
-  toggleStatus(ledger: Ledger) {
-    const newStatus = ledger.status === 'Active' ? 'Inactive' : 'Active';
-    this.ledgerService.updateStatus(ledger.id!, newStatus).subscribe({
-      next: () => {
-        ledger.status = newStatus;
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: `Status updated to ${newStatus}` });
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update status' });
-      }
-    });
+  onStatusFilter() {
+    this.filterLedgers();
   }
 
   confirmDelete(ledger: Ledger) {

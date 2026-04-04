@@ -1,18 +1,20 @@
 import {
-  BaseComponent,
+  BaseComponent
+} from "./chunk-4EDHHWZT.js";
+import {
   BaseStyle
-} from "./chunk-R6SNLUBS.js";
+} from "./chunk-6SZPBVRH.js";
 import {
   PrimeTemplate,
   SharedModule
-} from "./chunk-N2RCP3KZ.js";
+} from "./chunk-B3ZAYUNW.js";
 import {
   CommonModule,
   NgClass,
   NgIf,
   NgTemplateOutlet
-} from "./chunk-RI336RI6.js";
-import "./chunk-ZBDH7G4C.js";
+} from "./chunk-PLWZVA2T.js";
+import "./chunk-3PQZ4GY7.js";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,7 +52,8 @@ import {
   ɵɵtemplate,
   ɵɵtext,
   ɵɵtextInterpolate
-} from "./chunk-MSCJVGST.js";
+} from "./chunk-3TP4HJBA.js";
+import "./chunk-WDMUDEB6.js";
 
 // node_modules/primeng/fesm2022/primeng-tag.mjs
 var _c0 = ["icon"];

@@ -1,136 +1,122 @@
-<div class="ledger-form-container">
-  <div class="form-header">
-    <h1>{{ isEditMode ? 'Edit Ledger' : 'Create Ledger' }}</h1>
-  </div>
+<div class="manage-container">
+  <p-fluid>
+    <h1 class="title-heading">{{ isEditMode ? 'Edit Ledger' : 'Create Ledger' }}</h1>
+    
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="card grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-column gap-2">
+          <label for="ledger_name" class="form-label">Ledger Name <span style="color: red;">*</span></label>
+          <input 
+            pInputText 
+            id="ledger_name" 
+            formControlName="ledger_name" 
+            placeholder="Enter ledger name"
+            [class.ng-invalid]="submitted && f['ledger_name'].errors" 
+          />
+          <small class="error-text" *ngIf="submitted && f['ledger_name'].errors?.['required']">
+            Ledger name is required
+          </small>
+        </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="ledger-form">
-    <div class="form-grid">
-      <div class="form-field">
-        <label for="ledger_name">Ledger Name *</label>
-        <input 
-          pInputText 
-          id="ledger_name" 
-          formControlName="ledger_name" 
-          placeholder="Enter ledger name"
-          [class.ng-invalid]="submitted && f['ledger_name'].errors" 
-        />
-        <small class="error-text" *ngIf="submitted && f['ledger_name'].errors?.['required']">
-          Ledger name is required
-        </small>
-        <small class="error-text" *ngIf="submitted && f['ledger_name'].errors?.['maxlength']">
-          Maximum 100 characters allowed
-        </small>
+        <div class="flex flex-column gap-2">
+          <label for="category" class="form-label">Category</label>
+          <p-dropdown 
+            id="category" 
+            formControlName="category"
+            [options]="categoryOptions" 
+            placeholder="Select category"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="ledger_group" class="form-label">Ledger Group</label>
+          <p-dropdown 
+            id="ledger_group" 
+            formControlName="ledger_group"
+            [options]="ledgerGroupOptions" 
+            placeholder="Select group"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="gstin" class="form-label">GSTIN</label>
+          <input 
+            pInputText 
+            id="gstin" 
+            formControlName="gstin" 
+            placeholder="e.g., 27AABCU9603R1ZM"
+            maxlength="15"
+          />
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="pan" class="form-label">PAN</label>
+          <input 
+            pInputText 
+            id="pan" 
+            formControlName="pan" 
+            placeholder="e.g., AABCU9603R"
+            maxlength="10"
+          />
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="email" class="form-label">Email</label>
+          <input 
+            pInputText 
+            id="email" 
+            formControlName="email" 
+            placeholder="email@example.com"
+            type="email"
+          />
+          <small class="error-text" *ngIf="submitted && f['email'].errors?.['email']">
+            Please enter a valid email
+          </small>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="mobile" class="form-label">Mobile</label>
+          <input 
+            pInputText 
+            id="mobile" 
+            formControlName="mobile" 
+            placeholder="Enter mobile number"
+            maxlength="15"
+          />
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="opening_balance" class="form-label">Opening Balance</label>
+          <p-inputNumber 
+            id="opening_balance" 
+            formControlName="opening_balance"
+            mode="currency" 
+            currency="INR" 
+            locale="en-IN"
+            [style]="{'width': '100%'}">
+          </p-inputNumber>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label for="status" class="form-label">Status</label>
+          <p-dropdown 
+            id="status" 
+            formControlName="status"
+            [options]="statusOptions" 
+            placeholder="Select status"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+
+        <div class="md:col-span-2 flex justify-content-end gap-4 form-actions">
+          <button pButton type="submit" [label]="isEditMode ? 'Update' : 'Save'" [loading]="loading" class="grn-btn"></button>
+          <button pButton type="button" label="Cancel" class="grn-outline-btn" (click)="onCancel()"></button>
+        </div>
       </div>
-
-      <div class="form-field">
-        <label for="category">Category</label>
-        <p-dropdown 
-          id="category" 
-          formControlName="category"
-          [options]="categoryOptions" 
-          placeholder="Select category"
-          [style]="{'width': '100%'}">
-        </p-dropdown>
-      </div>
-
-      <div class="form-field">
-        <label for="ledger_group">Ledger Group</label>
-        <p-dropdown 
-          id="ledger_group" 
-          formControlName="ledger_group"
-          [options]="ledgerGroupOptions" 
-          placeholder="Select group"
-          [style]="{'width': '100%'}">
-        </p-dropdown>
-      </div>
-
-      <div class="form-field">
-        <label for="gstin">GSTIN</label>
-        <input 
-          pInputText 
-          id="gstin" 
-          formControlName="gstin" 
-          placeholder="e.g., 27AABCU9603R1ZM"
-          maxlength="15"
-        />
-      </div>
-
-      <div class="form-field">
-        <label for="pan">PAN</label>
-        <input 
-          pInputText 
-          id="pan" 
-          formControlName="pan" 
-          placeholder="e.g., AABCU9603R"
-          maxlength="10"
-        />
-      </div>
-
-      <div class="form-field">
-        <label for="email">Email</label>
-        <input 
-          pInputText 
-          id="email" 
-          formControlName="email" 
-          placeholder="email@example.com"
-          type="email"
-        />
-        <small class="error-text" *ngIf="submitted && f['email'].errors?.['email']">
-          Please enter a valid email
-        </small>
-      </div>
-
-      <div class="form-field">
-        <label for="mobile">Mobile</label>
-        <input 
-          pInputText 
-          id="mobile" 
-          formControlName="mobile" 
-          placeholder="Enter mobile number"
-          maxlength="15"
-        />
-      </div>
-
-      <div class="form-field">
-        <label for="opening_balance">Opening Balance</label>
-        <p-inputNumber 
-          id="opening_balance" 
-          formControlName="opening_balance"
-          mode="currency" 
-          currency="INR" 
-          locale="en-IN"
-          [style]="{'width': '100%'}">
-        </p-inputNumber>
-      </div>
-
-      <div class="form-field">
-        <label for="status">Status</label>
-        <p-dropdown 
-          id="status" 
-          formControlName="status"
-          [options]="statusOptions" 
-          [style]="{'width': '100%'}">
-        </p-dropdown>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <button 
-        pButton 
-        type="submit" 
-        [label]="isEditMode ? 'Update' : 'Submit'" 
-        [loading]="loading"
-        class="p-button-primary">
-      </button>
-      <button 
-        pButton 
-        type="button" 
-        label="Cancel" 
-        class="p-button-secondary"
-        (click)="onCancel()">
-      </button>
-    </div>
-  </form>
-
-  <p-toast></p-toast>
+    </form>
+  </p-fluid>
 </div>
+
+<p-toast></p-toast>

@@ -11,8 +11,8 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
-import { Party } from '../../models/party.model';
+import { PartyService } from '../../../../services/party.service';
+import { Party } from '../../../../models/party.model';
 
 @Component({
   selector: 'app-party-list',

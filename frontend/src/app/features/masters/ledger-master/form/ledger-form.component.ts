@@ -4,12 +4,15 @@ import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { InputTextarea } from 'primeng/inputtextarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
+import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
-import { LedgerService } from '../ledger.service';
-import { LedgerFormData } from '../../models/ledger.model';
+import { LedgerService } from '../../../../services/ledger.service';
+import { LovService } from '../../../../services/lov.service';
+import { LedgerFormData } from '../../../../models/ledger.model';
 
 @Component({
   selector: 'app-ledger-form',
@@ -21,12 +24,14 @@ import { LedgerFormData } from '../../models/ledger.model';
     ReactiveFormsModule,
     InputTextModule,
     InputNumberModule,
+    InputTextarea,
     DropdownModule,
     ButtonModule,
-    ToastModule
+    ToastModule,
+    FluidModule
   ],
   templateUrl: './ledger-form.component.html',
-  styleUrls: ['./ledger-form.component.css'],
+  styleUrl: './ledger-form.component.css',
   providers: [MessageService]
 })
 export class LedgerFormComponent implements OnInit {
@@ -36,39 +41,20 @@ export class LedgerFormComponent implements OnInit {
   submitted: boolean = false;
   loading: boolean = false;
 
+  categoryOptions: any[] = [];
+  ledgerGroupOptions: any[] = [];
+  statusOptions: any[] = [];
+
   private fb = inject(FormBuilder);
   private ledgerService = inject(LedgerService);
+  private lovService = inject(LovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
 
-  categoryOptions = [
-    { label: 'Supplier', value: 'Supplier' },
-    { label: 'Customer', value: 'Customer' },
-    { label: 'Expense', value: 'Expense' },
-    { label: 'Income', value: 'Income' },
-    { label: 'Bank', value: 'Bank' },
-    { label: 'Cash', value: 'Cash' }
-  ];
-
-  ledgerGroupOptions = [
-    { label: 'Sundry Creditors', value: 'Sundry Creditors' },
-    { label: 'Sundry Debtors', value: 'Sundry Debtors' },
-    { label: 'Direct Expenses', value: 'Direct Expenses' },
-    { label: 'Indirect Expenses', value: 'Indirect Expenses' },
-    { label: 'Direct Income', value: 'Direct Income' },
-    { label: 'Indirect Income', value: 'Indirect Income' },
-    { label: 'Bank Accounts', value: 'Bank Accounts' },
-    { label: 'Cash in Hand', value: 'Cash in Hand' }
-  ];
-
-  statusOptions = [
-    { label: 'Active', value: 'Active' },
-    { label: 'Inactive', value: 'Inactive' }
-  ];
-
   ngOnInit() {
     this.initForm();
+    this.loadLovOptions();
     this.ledgerId = this.route.snapshot.params['id'] ? +this.route.snapshot.params['id'] : null;
     this.isEditMode = !!this.ledgerId;
     
@@ -77,17 +63,58 @@ export class LedgerFormComponent implements OnInit {
     }
   }
 
+  loadLovOptions() {
+    this.lovService.getByGroup('LEDGER_CATEGORY').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.categoryOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+      }
+    });
+
+    this.lovService.getByGroup('LEDGER_GROUP').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.ledgerGroupOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load ledger group options' });
+      }
+    });
+
+    this.lovService.getByGroup('STATUS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.statusOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
+      }
+    });
+  }
+
   initForm() {
     this.form = this.fb.group({
       ledger_name: ['', [Validators.required, Validators.maxLength(100)]],
-      category: [''],
-      ledger_group: [''],
+      category: [null],
+      ledger_group: [null],
       gstin: ['', [Validators.maxLength(15)]],
       pan: ['', [Validators.maxLength(10)]],
       email: ['', [Validators.email]],
       mobile: ['', [Validators.maxLength(15)]],
       opening_balance: [0],
-      status: ['Active']
+      status: [null]
     });
   }
 

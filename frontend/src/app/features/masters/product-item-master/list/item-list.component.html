@@ -1,24 +1,62 @@
 <div class="item-list-container">
-  <div class="header-section">
-    <h1>Product / Item Master</h1>
-    <div class="header-actions">
-      <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new"></button>
+  <div class="page-header">
+    <h1>📦 Product / Item Master</h1>
+    <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-primary"></button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-icon">📦</span>
+      <div class="stat-content">
+        <span class="stat-value">{{ totalItems }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+    </div>
+    <div class="stat-card stat-active">
+      <span class="stat-icon">✅</span>
+      <div class="stat-content">
+        <span class="stat-value">{{ activeItems }}</span>
+        <span class="stat-label">Active</span>
+      </div>
+    </div>
+    <div class="stat-card stat-inactive">
+      <span class="stat-icon">❌</span>
+      <div class="stat-content">
+        <span class="stat-value">{{ inactiveItems }}</span>
+        <span class="stat-label">Inactive</span>
+      </div>
     </div>
   </div>
 
-  <div class="filter-section">
+  <div class="filter-row">
     <div class="search-field">
-      <span class="p-input-icon-left">
-        <i class="pi pi-search"></i>
-        <input pInputText type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search by name or code..." />
-      </span>
+      <div class="search-input-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input 
+          pInputText 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (input)="onSearch()" 
+          placeholder="Search by code or name..." 
+          class="search-input"
+        />
+        <button 
+          *ngIf="searchTerm"
+          type="button" 
+          class="clear-search-btn" 
+          (click)="clearSearch()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
     </div>
     <div class="status-filter">
       <p-dropdown 
         [options]="statusOptions" 
         [(ngModel)]="statusFilter" 
         (onChange)="onStatusFilter()"
-        placeholder="Select Status">
+        placeholder="Select status"
+        optionLabel="label"
+        optionValue="value">
       </p-dropdown>
     </div>
   </div>
@@ -32,57 +70,68 @@
       [rowsPerPageOptions]="[5, 10, 20]"
       [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-      styleClass="p-datatable-striped">
+      styleClass="p-datatable-sm p-datatable-striped"
+      responsiveLayout="scroll">
       
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="item_code">Item Code <p-sortIcon field="item_code"></p-sortIcon></th>
-          <th pSortableColumn="item_name">Item Name <p-sortIcon field="item_name"></p-sortIcon></th>
-          <th pSortableColumn="hsn_sac">HSN/SAC <p-sortIcon field="hsn_sac"></p-sortIcon></th>
-          <th pSortableColumn="unit">Unit <p-sortIcon field="unit"></p-sortIcon></th>
-          <th pSortableColumn="purchase_rate">Purchase Rate <p-sortIcon field="purchase_rate"></p-sortIcon></th>
-          <th pSortableColumn="sale_rate">Sale Rate <p-sortIcon field="sale_rate"></p-sortIcon></th>
-          <th pSortableColumn="gst_percent">GST % <p-sortIcon field="gst_percent"></p-sortIcon></th>
-          <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-          <th>Actions</th>
+          <th pSortableColumn="item_code" style="width: 12%">
+            Code <p-sortIcon field="item_code"></p-sortIcon>
+          </th>
+          <th pSortableColumn="item_name" style="width: 28%">
+            Name <p-sortIcon field="item_name"></p-sortIcon>
+          </th>
+          <th pSortableColumn="unit" style="width: 10%">
+            Unit <p-sortIcon field="unit"></p-sortIcon>
+          </th>
+          <th pSortableColumn="purchase_rate" style="width: 15%">
+            Purchase <p-sortIcon field="purchase_rate"></p-sortIcon>
+          </th>
+          <th pSortableColumn="sale_rate" style="width: 15%">
+            Sale <p-sortIcon field="sale_rate"></p-sortIcon>
+          </th>
+          <th style="width: 20%">Actions</th>
         </tr>
       </ng-template>
       
       <ng-template pTemplate="body" let-item>
         <tr>
-          <td>{{ item.item_code }}</td>
-          <td>{{ item.item_name }}</td>
-          <td>{{ item.hsn_sac }}</td>
+          <td class="code-cell">{{ item.item_code }}</td>
+          <td class="name-cell">{{ item.item_name }}</td>
           <td>{{ item.unit }}</td>
-          <td>{{ item.purchase_rate | number:'1.2-2' }}</td>
-          <td>{{ item.sale_rate | number:'1.2-2' }}</td>
-          <td>{{ item.gst_percent | number:'1.2-2' }}%</td>
-          <td>
-            <p-tag 
-              [value]="item.status" 
-              [severity]="item.status === 'Active' ? 'success' : 'danger'">
-            </p-tag>
-          </td>
-          <td>
-            <div class="action-buttons">
-              <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" [routerLink]="['edit', item.id]" pTooltip="Edit"></button>
-              <button pButton icon="pi pi-eye" class="p-button-text p-button-sm" [routerLink]="['view', item.id]" pTooltip="View"></button>
-              <button 
-                pButton 
-                [icon]="item.status === 'Active' ? 'pi pi-times' : 'pi pi-check'" 
-                class="p-button-text p-button-sm"
-                [pTooltip]="item.status === 'Active' ? 'Deactivate' : 'Activate'"
-                (click)="toggleStatus(item)">
-              </button>
-              <button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" pTooltip="Delete" (click)="confirmDelete(item)"></button>
-            </div>
+          <td>{{ item.purchase_rate | currency:'INR':'symbol-narrow':'1.2-2' }}</td>
+          <td>{{ item.sale_rate | currency:'INR':'symbol-narrow':'1.2-2' }}</td>
+          <td class="actions-cell">
+            <button 
+              pButton 
+              icon="pi pi-pencil" 
+              class="p-button-text p-button-sm action-btn" 
+              [routerLink]="['edit', item.id]"
+              pTooltip="Edit"
+              tooltipPosition="top">
+            </button>
+            <button 
+              pButton 
+              icon="pi pi-trash" 
+              class="p-button-text p-button-sm p-button-danger action-btn" 
+              (click)="confirmDelete(item)"
+              pTooltip="Delete"
+              tooltipPosition="top">
+            </button>
           </td>
         </tr>
       </ng-template>
       
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="9" class="text-center">No items found.</td>
+          <td colspan="6">
+            <div class="empty-state">
+              <i class="pi pi-inbox empty-icon"></i>
+              <h3>No Items Found</h3>
+              <p>Create your first item to get started</p>
+              <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-outlined"></button>
+            </div>
+          </td>
         </tr>
       </ng-template>
     </p-table>

@@ -8,9 +8,11 @@ import { InputTextarea } from 'primeng/inputtextarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
+import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
-import { ItemService } from '../item.service';
-import { ItemFormData } from '../../models/item.model';
+import { ItemService } from '../../../../services/item.service';
+import { LovService } from '../../../../services/lov.service';
+import { ItemFormData } from '../../../../models/item.model';
 
 @Component({
   selector: 'app-item-form',
@@ -25,10 +27,11 @@ import { ItemFormData } from '../../models/item.model';
     InputTextarea,
     DropdownModule,
     ButtonModule,
-    ToastModule
+    ToastModule,
+    FluidModule
   ],
   templateUrl: './item-form.component.html',
-  styleUrls: ['./item-form.component.css'],
+  styleUrl: './item-form.component.css',
   providers: [MessageService]
 })
 export class ItemFormComponent implements OnInit {
@@ -38,29 +41,19 @@ export class ItemFormComponent implements OnInit {
   submitted: boolean = false;
   loading: boolean = false;
 
+  unitOptions: any[] = [];
+  statusOptions: any[] = [];
+
   private fb = inject(FormBuilder);
   private itemService = inject(ItemService);
+  private lovService = inject(LovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
 
-  unitOptions = [
-    { label: 'PCS', value: 'PCS' },
-    { label: 'KG', value: 'KG' },
-    { label: 'MTR', value: 'MTR' },
-    { label: 'LTR', value: 'LTR' },
-    { label: 'BOX', value: 'BOX' },
-    { label: 'SET', value: 'SET' },
-    { label: 'DOZEN', value: 'DOZEN' }
-  ];
-
-  statusOptions = [
-    { label: 'Active', value: 'Active' },
-    { label: 'Inactive', value: 'Inactive' }
-  ];
-
   ngOnInit() {
     this.initForm();
+    this.loadLovOptions();
     this.itemId = this.route.snapshot.params['id'] ? +this.route.snapshot.params['id'] : null;
     this.isEditMode = !!this.itemId;
     
@@ -69,12 +62,40 @@ export class ItemFormComponent implements OnInit {
     }
   }
 
+  loadLovOptions() {
+    this.lovService.getByGroup('ITEM_UNITS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.unitOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load unit options' });
+      }
+    });
+
+    this.lovService.getByGroup('STATUS').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.statusOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
+      }
+    });
+  }
+
   initForm() {
     this.form = this.fb.group({
       item_code: ['', [Validators.required, Validators.maxLength(50)]],
       item_name: ['', [Validators.required, Validators.maxLength(100)]],
       hsn_sac: ['', [Validators.maxLength(10)]],
-      unit: ['PCS'],
+      unit: [null],
       description: [''],
       purchase_rate: [null],
       sale_rate: [null],
@@ -82,7 +103,7 @@ export class ItemFormComponent implements OnInit {
       opening_stock: [0],
       min_stock_level: [0],
       max_stock_level: [0],
-      status: ['Active']
+      status: [null]
     });
   }
 

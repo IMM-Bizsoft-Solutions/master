@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import ledger, customer_vendor, product_item
+from app.routers import ledger, customer_vendor, product_item, lov
 
 app = FastAPI(
     title="Masters Module API",
-    description="API for Ledger, Customer/Vendor, and Product/Item masters",
+    description="API for Ledger, Customer/Vendor, Product/Item, and LOV masters",
     version="1.0.0",
 )
 
@@ -19,6 +19,7 @@ app.add_middleware(
 app.include_router(ledger.router)
 app.include_router(customer_vendor.router)
 app.include_router(product_item.router)
+app.include_router(lov.router)
 
 
 @app.get("/")

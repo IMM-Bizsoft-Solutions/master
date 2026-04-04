@@ -1,0 +1,95 @@
+<div class="card animate-fade-in">
+  <h2><i class="pi pi-list"></i> LOV Master</h2>
+
+  <div class="toolbar-row">
+    <span class="p-input-icon-left search-input">
+      <i class="pi pi-search"></i>
+      <input pInputText [(ngModel)]="searchTerm" placeholder="Search by Group Code..." (input)="filterGroups($event, dt1)" #globalFilter />
+    </span>
+    <button pButton label="Add" routerLink="/lov/manage" icon="pi pi-plus" class="p-button-sm p-button-primary"></button>
+  </div>
+
+  <p-table 
+    #dt1
+    [value]="filteredGroups" 
+    [paginator]="true" 
+    [rows]="10" 
+    [loading]="loading"
+    styleClass="p-datatable-striped"
+    responsiveLayout="scroll"
+    dataKey="group"
+    (onRowExpand)="listExpended($event)"
+    rowExpandMode="single"
+    [globalFilterFields]="['group', 'description']">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 3rem"></th>
+        <th pSortableColumn="group">Group Code <p-sortIcon field="group"></p-sortIcon></th>
+        <th style="width: 8rem">Actions</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-item let-expanded="expanded">
+      <tr>
+        <td>
+          <button type="button" pButton [pRowToggler]="item" class="p-button-text p-button-rounded p-button-sm" 
+            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></button>
+        </td>
+        <td>
+          <span class="group-code">{{ item.group }}</span>
+        </td>
+        <td>
+          <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="editGroup(item)" pTooltip="Edit"></button>
+          <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="confirmDelete(item)" pTooltip="Delete"></button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="expandedrow" let-item>
+      <tr>
+        <td colspan="3">
+          <div class="expanded-table-wrapper">
+            <p-table [value]="item.listExpended || []" styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 30%">Value</th>
+                  <th style="width: 40%">Text</th>
+                  <th style="width: 20%">Display Order</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-det>
+                <tr>
+                  <td>{{ det.value }}</td>
+                  <td>{{ det.text }}</td>
+                  <td>{{ det.dispOrder }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="3" class="text-center">No items in this group</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4">
+          <div class="empty-state">
+            <i class="pi pi-list empty-icon"></i>
+            <h3>No LOV Groups Found</h3>
+            <p>Create your first LOV group to get started</p>
+            <button pButton label="Add New Group" routerLink="/lov/manage" icon="pi pi-plus"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>

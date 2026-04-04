@@ -1,26 +1,40 @@
 <div class="ledger-list-container">
-  <div class="header-section">
-    <h1>Ledger Master</h1>
-    <div class="header-actions">
-      <button pButton label="Add New Ledger" icon="pi pi-plus" routerLink="new"></button>
-    </div>
+  <div class="page-header">
+    <h1><i class="pi pi-book"></i> Ledger Master</h1>
+    <button pButton label="Add New Ledger" icon="pi pi-plus" routerLink="new" class="p-button-primary"></button>
   </div>
 
-  <div class="filter-section">
+  <div class="filter-row">
     <div class="search-field">
-      <span class="p-input-icon-left">
-        <i class="pi pi-search"></i>
-        <input pInputText type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search by name or category..." />
-      </span>
+      <div class="search-input-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input 
+          pInputText 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (input)="onSearch()" 
+          placeholder="Search by name or category..." 
+          class="search-input"
+        />
+        <button 
+          *ngIf="searchTerm"
+          type="button" 
+          class="clear-search-btn" 
+          (click)="clearSearch()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
     </div>
-    <div class="status-filter">
+    <!-- <div class="status-filter">
       <p-dropdown 
         [options]="statusOptions" 
         [(ngModel)]="statusFilter" 
         (onChange)="onStatusFilter()"
-        placeholder="Select Status">
+        placeholder="Select status"
+        optionLabel="label"
+        optionValue="value">
       </p-dropdown>
-    </div>
+    </div> -->
   </div>
 
   <div class="table-section">
@@ -32,48 +46,68 @@
       [rowsPerPageOptions]="[5, 10, 20]"
       [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-      [globalFilterFields]="['ledger_name', 'category']"
-      styleClass="p-datatable-striped">
+      styleClass="p-datatable-striped"
+      responsiveLayout="scroll">
       
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="ledger_name">Ledger Name <p-sortIcon field="ledger_name"></p-sortIcon></th>
-          <th pSortableColumn="category">Category <p-sortIcon field="category"></p-sortIcon></th>
-          <th pSortableColumn="ledger_group">Group <p-sortIcon field="ledger_group"></p-sortIcon></th>
-          <th>GSTIN</th>
-          <th>Mobile</th>
-          <th pSortableColumn="opening_balance">Opening Balance <p-sortIcon field="opening_balance"></p-sortIcon></th>
-          <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-          <th>Actions</th>
+          <th pSortableColumn="ledger_name" style="width: 25%">
+            Ledger Name <p-sortIcon field="ledger_name"></p-sortIcon>
+          </th>
+          <th pSortableColumn="category" style="width: 15%">
+            Category <p-sortIcon field="category"></p-sortIcon>
+          </th>
+          <th pSortableColumn="ledger_group" style="width: 15%">
+            Group <p-sortIcon field="ledger_group"></p-sortIcon>
+          </th>
+          <th style="width: 12%">GSTIN</th>
+          <th style="width: 12%">Mobile</th>
+          <th pSortableColumn="opening_balance" style="width: 11%">
+            Balance <p-sortIcon field="opening_balance"></p-sortIcon>
+          </th>
+          <th style="width: 10%">Actions</th>
         </tr>
       </ng-template>
       
       <ng-template pTemplate="body" let-ledger>
         <tr>
-          <td>{{ ledger.ledger_name }}</td>
-          <td>{{ ledger.category }}</td>
-          <td>{{ ledger.ledger_group }}</td>
-          <td>{{ ledger.gstin }}</td>
-          <td>{{ ledger.mobile }}</td>
-          <td>{{ ledger.opening_balance | number:'1.2-2' }}</td>
-          <td>
-            <p-tag 
-              [value]="ledger.status" 
-              [severity]="ledger.status === 'Active' ? 'success' : 'danger'">
-            </p-tag>
-          </td>
-          <td>
-            <div class="action-buttons">
-              <button pButton icon="pi pi-bars" class="p-button-text p-button-sm" (click)="onMenuClick(ledger); ledgerMenu.toggle($event)"></button>
-              <p-menu #ledgerMenu [model]="menuItems" [popup]="true"></p-menu>
-            </div>
+          <td class="name-cell">{{ ledger.ledger_name }}</td>
+          <td>{{ ledger.category || '-' }}</td>
+          <td>{{ ledger.ledger_group || '-' }}</td>
+          <td>{{ ledger.gstin || '-' }}</td>
+          <td>{{ ledger.mobile || '-' }}</td>
+          <td>{{ ledger.opening_balance }}</td>
+          <td class="actions-cell">
+            <button 
+              pButton 
+              icon="pi pi-pencil" 
+              class="p-button-text p-button-sm action-btn" 
+              [routerLink]="['edit', ledger.id]"
+              pTooltip="Edit"
+              tooltipPosition="top">
+            </button>
+            <button 
+              pButton 
+              icon="pi pi-trash" 
+              class="p-button-text p-button-sm p-button-danger action-btn" 
+              (click)="confirmDelete(ledger)"
+              pTooltip="Delete"
+              tooltipPosition="top">
+            </button>
           </td>
         </tr>
       </ng-template>
       
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="8" class="text-center">No ledgers found.</td>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="pi pi-book empty-icon"></i>
+              <h3>No Ledgers Found</h3>
+              <p>Create your first ledger to get started</p>
+              <button pButton label="Add New Ledger" icon="pi pi-plus" routerLink="new" class="p-button-outlined"></button>
+            </div>
+          </td>
         </tr>
       </ng-template>
     </p-table>

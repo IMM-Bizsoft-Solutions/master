@@ -29,3 +29,10 @@ INSERT INTO product_item (item_code, item_name, hsn_sac, unit, description, purc
 ('ITEM003', 'Printer Paper A4', '4802', 'Ream', 'White A4 paper, 70 GSM, 500 sheets', 300.00, 400.00, 12.00, 100, 20, 200, 'Active'),
 ('ITEM004', 'USB Cable Type-C', '8544', 'PCS', 'High speed USB-C cable 1m', 150.00, 250.00, 18.00, 100, 25, 250, 'Active'),
 ('ITEM005', 'LED Bulb 9W', '8539', 'PCS', 'Energy efficient LED bulb', 80.00, 120.00, 12.00, 200, 50, 500, 'Active');
+
+-- =============================================
+-- LOV (List of Values) Seed Data
+-- =============================================
+INSERT INTO lov (key_grp, key_txt, key_value, active, display_order, key_type, created_by, updated_by) VALUES
+('Gender', 'Male', 'M', 'Y', 1, 'G', 'system', 'system'),
+('Gender', 'Female', 'F', 'Y', 2, 'G', 'system', 'system');
