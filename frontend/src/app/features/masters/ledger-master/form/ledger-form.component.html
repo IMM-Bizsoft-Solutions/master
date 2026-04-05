@@ -111,8 +111,8 @@
         </div>
 
         <div class="md:col-span-2 flex justify-content-end gap-4 form-actions">
-          <button pButton type="submit" [label]="isEditMode ? 'Update' : 'Save'" [loading]="loading" class="grn-btn"></button>
-          <button pButton type="button" label="Cancel" class="grn-outline-btn" (click)="onCancel()"></button>
+          <button pButton type="submit" [label]="isEditMode ? 'Update' : 'Save'" severity="success" [loading]="loading" ></button>
+          <button pButton type="button" label="Cancel" severity="secondary" (click)="onCancel()"></button>
         </div>
       </div>
     </form>
