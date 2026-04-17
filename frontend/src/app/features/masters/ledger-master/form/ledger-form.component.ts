@@ -31,7 +31,6 @@ import { LedgerFormData } from '../../../../models/ledger.model';
     FluidModule
   ],
   templateUrl: './ledger-form.component.html',
-  styleUrl: './ledger-form.component.css',
   providers: [MessageService]
 })
 export class LedgerFormComponent implements OnInit {
@@ -42,6 +41,8 @@ export class LedgerFormComponent implements OnInit {
   loading: boolean = false;
 
   categoryOptions: any[] = [];
+  customerCategoryOptions: any[] = [];
+  catOptions: any[] = [];
   ledgerGroupOptions: any[] = [];
   statusOptions: any[] = [];
 
@@ -76,7 +77,30 @@ export class LedgerFormComponent implements OnInit {
         this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
       }
     });
-
+    this.lovService.getByGroup('CUSTOMER_CATEGORY_').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.customerCategoryOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load customer category options' });
+      }
+    });
+    this.lovService.getByGroup('CATEGORY').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.catOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+      }
+    });
     this.lovService.getByGroup('LEDGER_GROUP').subscribe({
       next: (res: any) => {
         const items = res.result || [];
@@ -102,17 +126,72 @@ export class LedgerFormComponent implements OnInit {
         this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
       }
     });
-  }
+  }  //   });
+  //   this.lovService.getByGroup('CUSTOMER_CATEGORY_').subscribe({
+  //     next: (res: any) => {
+  //       const items = res.result || [];
+  //       this.categoryOptions = items.map((item: any) => ({
+  //         label: item.text,
+  //         value: item.value
+  //       }));
+  //     },
+  //     error: () => {
+  //       this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+  //     }
+  //   });
+  //   this.lovService.getByGroup('CATEGORY').subscribe({
+  //     next: (res: any) => {
+  //       const items = res.result || [];
+  //       this.categoryOptions = items.map((item: any) => ({
+  //         label: item.text,
+  //         value: item.value
+  //       }));
+  //     },
+  //     error: () => {
+  //       this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+  //     }
+  //   });
+  //   this.lovService.getByGroup('LEDGER_GROUP').subscribe({
+  //     next: (res: any) => {
+  //       const items = res.result || [];
+  //       this.ledgerGroupOptions = items.map((item: any) => ({
+  //         label: item.text,
+  //         value: item.value
+  //       }));
+  //     },
+  //     error: () => {
+  //       this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load ledger group options' });
+  //     }
+  //   });
+
+  //   this.lovService.getByGroup('STATUS').subscribe({
+  //     next: (res: any) => {
+  //       const items = res.result || [];
+  //       this.statusOptions = items.map((item: any) => ({
+  //         label: item.text,
+  //         value: item.value
+  //       }));
+  //     },
+  //     error: () => {
+  //       this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
+  //     }
+  //   });
+  // }
 
   initForm() {
     this.form = this.fb.group({
       ledger_name: ['', [Validators.required, Validators.maxLength(100)]],
       category: [null],
+      customer_category: [null],
+      cat: [null],
       ledger_group: [null],
       gstin: ['', [Validators.maxLength(15)]],
       pan: ['', [Validators.maxLength(10)]],
       email: ['', [Validators.email]],
       mobile: ['', [Validators.maxLength(15)]],
+      billing_address: [''],
+      shipping_address: [''],
+      credit_limit: [0],
       opening_balance: [0],
       status: [null]
     });

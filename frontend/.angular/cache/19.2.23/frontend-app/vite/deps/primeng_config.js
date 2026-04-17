@@ -3,11 +3,17 @@ import {
   PrimeNG,
   ThemeProvider,
   providePrimeNG
-} from "./chunk-6SZPBVRH.js";
-import "./chunk-B3ZAYUNW.js";
-import "./chunk-PLWZVA2T.js";
-import "./chunk-3PQZ4GY7.js";
-import "./chunk-3TP4HJBA.js";
+} from "./chunk-QWC3K2UU.js";
+import "./chunk-CWYBPNCF.js";
+import "./chunk-BRNBZQMR.js";
+import "./chunk-MLLLIC5N.js";
+import "./chunk-NJ25EVEJ.js";
+import "./chunk-MA2COEUQ.js";
+import "./chunk-GDYCDF6K.js";
+import "./chunk-EDQVI4WG.js";
+import "./chunk-PEBH6BBU.js";
+import "./chunk-WPM5VTLQ.js";
+import "./chunk-4S3KYZTJ.js";
 import "./chunk-WDMUDEB6.js";
 export {
   PRIME_NG_CONFIG,

@@ -28,8 +28,7 @@ import {
   withI18nSupport,
   withIncrementalHydration,
   withNoHttpTransferCache
-} from "./chunk-SVCHOKL3.js";
-import "./chunk-BFCIT5QA.js";
+} from "./chunk-KPWIWL2S.js";
 import {
   DomRendererFactory2,
   EVENT_MANAGER_PLUGINS,
@@ -37,12 +36,16 @@ import {
   EventManagerPlugin,
   REMOVE_STYLES_ON_COMPONENT_DESTROY,
   SharedStylesHost
-} from "./chunk-TSLRBBKL.js";
+} from "./chunk-D4GEZP4Q.js";
 import {
   getDOM
-} from "./chunk-PLWZVA2T.js";
-import "./chunk-3PQZ4GY7.js";
-import "./chunk-3TP4HJBA.js";
+} from "./chunk-MA2COEUQ.js";
+import "./chunk-W7OVIPSS.js";
+import "./chunk-GDYCDF6K.js";
+import "./chunk-EDQVI4WG.js";
+import "./chunk-PEBH6BBU.js";
+import "./chunk-WPM5VTLQ.js";
+import "./chunk-4S3KYZTJ.js";
 import "./chunk-WDMUDEB6.js";
 export {
   BrowserModule,

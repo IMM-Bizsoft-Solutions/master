@@ -8,8 +8,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { FluidModule } from 'primeng/fluid';
+import { ToolbarModule } from 'primeng/toolbar';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LovService } from '../../../services/lov.service';
+import { CardModule } from 'primeng/card';
+import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 
 interface LovItem {
   id?: string;
@@ -24,6 +28,7 @@ interface LovItem {
   selector: 'app-manage-lov-master',
   standalone: true,
   imports: [
+    CardModule,
     CommonModule,
     RouterModule,
     FormsModule,
@@ -32,11 +37,13 @@ interface LovItem {
     InputTextModule,
     InputNumberModule,
     ToastModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    FluidModule,
+    ToolbarModule,
+    TranslateModule
   ],
   templateUrl: './manage-lov-master.component.html',
-  styleUrls: ['./manage-lov-master.component.css'],
-  providers: [MessageService, ConfirmationService]
+  providers: [MessageService, ConfirmationService, TranslatePipe]
 })
 export class ManageLovMasterComponent implements OnInit {
   group: string = '';
@@ -45,12 +52,13 @@ export class ManageLovMasterComponent implements OnInit {
   loading: boolean = false;
   hasChanges: boolean = false;
   editingGroupCode: string = '';
-
+  showErrors = false;
   private lovService = inject(LovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
+  private translate = inject(TranslatePipe);
 
   ngOnInit() {
     const groupCode = this.route.snapshot.params['id'];
@@ -82,7 +90,7 @@ export class ManageLovMasterComponent implements OnInit {
         this.hasChanges = false;
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load LOV data' });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
         this.loading = false;
       }
     });
@@ -122,7 +130,7 @@ export class ManageLovMasterComponent implements OnInit {
 
   validate(): boolean {
     if (!this.group || this.group.trim() === '') {
-      this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: 'Group Code is required' });
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.FILL_GRP_CODE') });
       return false;
     }
 
@@ -130,17 +138,17 @@ export class ManageLovMasterComponent implements OnInit {
       const item = this.items[i];
 
       if (!item.value || item.value.trim() === '') {
-        this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: `Value is required in row ${i + 1}` });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: `${this.translate.transform('LOV_MASTER.VALUE')} is required in row ${i + 1}` });
         return false;
       }
 
       if (!item.text || item.text.trim() === '') {
-        this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: `Text is required in row ${i + 1}` });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: `${this.translate.transform('LOV_MASTER.TEXT')} is required in row ${i + 1}` });
         return false;
       }
 
       if (!item.dispOrder || item.dispOrder <= 0) {
-        this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: `Display Order must be greater than 0 in row ${i + 1}` });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: `${this.translate.transform('LOV_MASTER.DIS_ORDER')} must be greater than 0 in row ${i + 1}` });
         return false;
       }
     }
@@ -148,21 +156,21 @@ export class ManageLovMasterComponent implements OnInit {
     const values = this.items.map(item => item.value.trim().toLowerCase());
     const duplicatesValue = values.some((val, idx) => values.indexOf(val) !== idx);
     if (duplicatesValue) {
-      this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: 'Duplicate Value found' });
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.DUPLICATE_VALUE') });
       return false;
     }
 
     const texts = this.items.map(item => item.text.trim().toLowerCase());
     const duplicatesText = texts.some((txt, idx) => texts.indexOf(txt) !== idx);
     if (duplicatesText) {
-      this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: 'Duplicate Text found' });
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.DUPLICATE_TEXT') });
       return false;
     }
 
     const orders = this.items.map(item => item.dispOrder);
     const duplicatesOrder = orders.some((ord, idx) => orders.indexOf(ord) !== idx);
     if (duplicatesOrder) {
-      this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: 'Duplicate Display Order found' });
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.DUPLICATE_DIS') });
       return false;
     }
 
@@ -189,15 +197,15 @@ export class ManageLovMasterComponent implements OnInit {
     this.lovService.saveLov(payload).subscribe({
       next: (res: any) => {
         if (res.status === 'SUCCESS') {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Data Saved Successfully' });
+          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_SUCCESS') });
           setTimeout(() => this.router.navigate(['/lov']), 1500);
         } else {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: res.message || 'Failed to save LOV' });
+          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
           this.loading = false;
         }
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'Failed to save LOV' });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
         this.loading = false;
       }
     });
@@ -206,8 +214,9 @@ export class ManageLovMasterComponent implements OnInit {
   onCancel() {
     if (this.hasChanges) {
       this.confirmationService.confirm({
-        message: 'Discard changes?',
-        header: 'Confirm',
+        key: 'LOV_cancel',
+        message: this.translate.transform('APP_DELETE_CANCEL'),
+        header: this.translate.transform('APP_CONFIRMATION'),
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
           this.router.navigate(['/lov']);

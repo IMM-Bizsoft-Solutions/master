@@ -1,0 +1,163 @@
+@use './tailwind.css';
+@use './assets/layout/layout.scss'; 
+@use 'primeicons/primeicons.css';
+@use "primeflex/primeflex.css";
+
+/* Variables */
+:root {
+     --content: #737373;
+     --brightGrn: #34c215;
+     --green: #115500;
+     --darkGrn: #18590A;
+     --titleGrn: #68965E;
+     --iconClr: #BED9B8;
+     --white: #ffffff;
+     --halfWhite: rgba(255, 255, 255, 0.5);
+     --radius3: 3px;
+     --radius10: 10px;
+     --radius50: 50px;
+     --lgtBlack: rgba(0, 0, 0, 0.25);
+     --lgtBlackNew: rgba(0, 0, 0, 0.4);
+     --halfBlack: rgba(0, 0, 0, 0.5);
+     --ease3s: all ease 0.3s;
+     --mat-menu-item-label-text-color: var(--white);
+     --mat-menu-container-color: var(--halfBlack);  
+}
+
+/* Body Styles */
+.im-mainwrap {
+     background: var(--white);
+     border-radius: 10px 10px 0 0;
+     width: 95%;
+     box-shadow:rgba(115, 115, 115, 0.2) 0px 0 10px 5px, rgba(115, 115, 115, 0.1215686275) 0px 3px 6px;
+     margin: 0 auto;
+     top: -35px;
+     overflow:auto;
+     min-height: calc(100vh - 427px);
+}
+.white-btn { background: #ffffff !important; color: #115500 !important; }
+
+.grn-btn {
+     background: #34c215 !important;
+     color: #ffffff !important;
+}
+
+.grn-outline-btn { background: transparent; border: 2px solid #34c215 !important; text-decoration: none; border-radius: 3px; padding: 6px 20px; transition: all ease 0.3s; font-size: 16px; margin: 0 25px 0 8px; position: relative; display: flex; align-items: center; }
+.grn-outline-btn:before { content: ""; position: absolute; top: 100%; right: 0; bottom: 0; left: 0; background: #115500 !important; transition: all ease 0.3s; z-index: -1; }
+.grn-outline-btn:hover:before { top: 0; }
+.grn-outline-btn:hover { background: #115500 !important; border-color: #115500 !important; color: #ffffff !important; }
+.im-mobile { display: none; }
+@media (max-width:767px) {
+     .im-desktop { display: none; }
+     .im-mobile { display: block; }
+     .im-mob { display: block; }
+     body { padding: 20px 0 0; } 
+}
+.im-row { display: flex; flex-wrap: wrap; }
+.justify-end{ justify-content: flex-end!important; }
+.mandatoryField { color: red; }
+.ng-invalid.ng-touched { border-color: #f44336; }
+:host ::ng-deep .ng-invalid.ng-touched.p-inputtext { border: 1px solid red !important; }
+
+/* PrimeNG Dropdown Panel - Fixed positioning */
+.p-dropdown-panel {
+    position: fixed !important;
+    top: unset !important;
+    left: unset !important;
+    right: unset !important;
+    bottom: unset !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    inset: unset !important;
+    margin: 0 !important;
+    width: auto !important;
+    min-width: 100% !important;
+    max-width: none !important;
+}
+
+/* CDK Overlay containers */
+.cdk-overlay-container {
+    position: fixed !important;
+    pointer-events: none !important;
+}
+
+.cdk-overlay-pane {
+    pointer-events: auto !important;
+    position: fixed !important;
+}
+
+/* PrimeNG Overlays z-index */
+.p-datepicker, 
+.p-dropdown-panel, 
+.p-overlaypanel {
+    z-index: 99999 !important;
+}
+
+/* PrimeNG Component Overrides */
+.p-button {
+    border-radius: 4px;
+}
+
+.p-inputtext {
+    border-radius: 4px;
+}
+
+.p-dropdown {
+    border-radius: 4px;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+/* Form Grid - 2 column layout */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field.full-width {
+    grid-column: span 2;
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+}
+
+.form-textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+/* Responsive - single column on mobile */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-field.full-width {
+        grid-column: span 1;
+    }
+}

@@ -6,10 +6,16 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToastModule } from 'primeng/toast';
+import { FluidModule } from 'primeng/fluid';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ContextMenuModule } from 'primeng/contextmenu';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { ToolbarModule } from 'primeng/toolbar';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LovService } from '../../../services/lov.service';
+import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 
 interface LovMasterItem {
   group: string;
@@ -29,11 +35,16 @@ interface LovMasterItem {
     InputTextModule,
     ToastModule,
     ConfirmDialogModule,
-    ContextMenuModule
+    ContextMenuModule,
+    IconFieldModule,
+    InputIconModule,
+    FluidModule,
+    ToolbarModule,
+    TooltipModule,
+    TranslateModule
   ],
   templateUrl: './lov-master.component.html',
-  styleUrls: ['./lov-master.component.css'],
-  providers: [MessageService, ConfirmationService]
+  providers: [MessageService, ConfirmationService, TranslatePipe]
 })
 export class LovMasterComponent implements OnInit {
   lovmasterlist: LovMasterItem[] = [];
@@ -45,6 +56,7 @@ export class LovMasterComponent implements OnInit {
   private lovService = inject(LovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
+  private translate = inject(TranslatePipe);
 
   ngOnInit() {
     this.showlov();
@@ -65,7 +77,7 @@ export class LovMasterComponent implements OnInit {
         this.loading = false;
       },
       error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load LOV groups' });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
         this.loading = false;
       }
     });
@@ -77,7 +89,7 @@ export class LovMasterComponent implements OnInit {
         event.data.listExpended = res.result || [];
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load items' });
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
       }
     });
   }
@@ -88,8 +100,9 @@ export class LovMasterComponent implements OnInit {
 
   confirmDelete(item: LovMasterItem) {
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete "${item.group}" group?`,
-      header: 'Confirm Delete',
+      key: 'DeleteLOV',
+      message: this.translate.transform('APP_DELETE_CONF'),
+      header: this.translate.transform('APP_CONFIRMATION'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.deleteGroup(item);
@@ -117,23 +130,25 @@ export class LovMasterComponent implements OnInit {
           if (res.status === 'SUCCESS') {
             this.lovmasterlist = this.lovmasterlist.filter(g => g.group !== item.group);
             this.filteredGroups = [...this.lovmasterlist];
-            this.messageService.add({ severity: 'success', summary: 'Success', detail: 'LOV deleted successfully' });
+            this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_DEL_MSG') });
           } else {
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: res.message || 'Failed to delete LOV' });
+            this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
           }
           this.loading = false;
         },
         error: () => {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete LOV' });
+          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
           this.loading = false;
         }
       });
     } else {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Cannot delete: Item ID not found' });
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
       this.loading = false;
     }
   }
-
+  clear(dt: any): void {
+        dt.clear();
+    }
   editGroup(item: LovMasterItem) {
     window.location.href = `/lov/manage/${item.group}`;
   }

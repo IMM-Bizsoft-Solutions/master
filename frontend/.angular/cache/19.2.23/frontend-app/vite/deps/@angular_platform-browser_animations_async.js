@@ -1,10 +1,10 @@
 import {
   DomRendererFactory2
-} from "./chunk-TSLRBBKL.js";
-import "./chunk-PLWZVA2T.js";
+} from "./chunk-D4GEZP4Q.js";
+import "./chunk-MA2COEUQ.js";
 import {
   DOCUMENT
-} from "./chunk-3PQZ4GY7.js";
+} from "./chunk-GDYCDF6K.js";
 import {
   ANIMATION_MODULE_TYPE,
   ChangeDetectionScheduler,
@@ -20,7 +20,10 @@ import {
   setClassMetadata,
   ɵɵdefineInjectable,
   ɵɵinvalidFactory
-} from "./chunk-3TP4HJBA.js";
+} from "./chunk-EDQVI4WG.js";
+import "./chunk-PEBH6BBU.js";
+import "./chunk-WPM5VTLQ.js";
+import "./chunk-4S3KYZTJ.js";
 import "./chunk-WDMUDEB6.js";
 
 // node_modules/@angular/platform-browser/fesm2022/animations/async.mjs
@@ -57,7 +60,7 @@ var AsyncAnimationRendererFactory = class _AsyncAnimationRendererFactory {
    * @internal
    */
   loadImpl() {
-    const loadFn = () => this.moduleImpl ?? import("./browser-EM2H7PO7.js").then((m) => m);
+    const loadFn = () => this.moduleImpl ?? import("./browser-IE64DY3D.js").then((m) => m);
     let moduleImplPromise;
     if (this.loadingSchedulerFn) {
       moduleImplPromise = this.loadingSchedulerFn(loadFn);

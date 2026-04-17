@@ -1,0 +1,102 @@
+<form #userForm="ngForm" (ngSubmit)="register()" novalidate>
+    <p-dialog header="Sign Up" [(visible)]="visible" [style]="{ width: '35rem' }" [modal]="true" [draggable]="false" [resizable]="false" (onHide)="closeSignupPopup(false)">
+        <div class="grid grid-cols-2 gap-4 w-full mt-2">
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.PLAN_TYPE' | translate }}</label>
+                <input [(ngModel)]="planType" name="planType" pInputText readonly class="p-inputtext p-component p-inputtext-fluid w-full" />
+            </div>
+
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.FIRST_NAME' | translate }}</label>
+                <input
+                    pInputText
+                    [(ngModel)]="user.firstName"
+                    name="firstName"
+                    id="firstName"
+                    #firstName="ngModel"
+                    (keypress)="allowOnlyText1($event)"
+                    [class.p-invalid]="firstName.invalid && (firstName.touched || userForm.submitted)"
+                    required
+                    class="p-inputtext p-component p-inputtext-fluid w-full"
+                />
+                <p-message *ngIf="firstName.invalid && (firstName.touched || userForm.submitted)" severity="error" variant="simple" size="small">
+                    {{ 'SIGNUP.VALIDATION.FIRST_NAME_REQUIRED' | translate }}
+                </p-message>
+            </div>
+
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.LAST_NAME' | translate }}</label>
+                <input
+                    [(ngModel)]="user.lastName"
+                    name="lastName"
+                    id="lastName"
+                    required
+                    pInputText
+                    #lastName="ngModel"
+                    class="p-inputtext p-component p-inputtext-fluid w-full"
+                    (keypress)="allowOnlyText1($event)"
+                    [class.p-invalid]="lastName.invalid && (lastName.touched || userForm.submitted)"
+                />
+                <p-message *ngIf="lastName.invalid && (lastName.touched || userForm.submitted)" severity="error" variant="simple" size="small">
+                    {{ 'SIGNUP.VALIDATION.LAST_NAME_REQUIRED' | translate }}
+                </p-message>
+            </div>
+
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.USERNAME' | translate }}</label>
+                <input
+                    [(ngModel)]="user.username"
+                    name="username"
+                    id="username"
+                    pInputText
+                    #username="ngModel"
+                    class="p-inputtext p-component p-inputtext-fluid w-full"
+                    [class.p-invalid]="username.invalid && (username.touched || userForm.submitted)"
+                    required
+                />
+                <p-message *ngIf="username.invalid && (username.touched || userForm.submitted)" severity="error" variant="simple" size="small">
+                    {{ 'SIGNUP.VALIDATION.USERNAME_REQUIRED' | translate }}
+                </p-message>
+            </div>
+
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.EMAIL' | translate }}</label>
+                <input
+                    [(ngModel)]="user.email"
+                    name="email"
+                    id="email"
+                    type="email"
+                    pInputText
+                    #email="ngModel"
+                    class="p-inputtext p-component p-inputtext-fluid w-full"
+                    (keypress)="allowEmail($event)"
+                    [class.p-invalid]="email.invalid && (email.touched || userForm.submitted)"
+                    required
+                />
+                <p-message *ngIf="email.invalid && (email.touched || userForm.submitted)" severity="error" variant="simple" size="small">
+                    {{ 'SIGNUP.VALIDATION.EMAIL_REQUIRED' | translate }}
+                </p-message>
+            </div>
+
+            <div class="flex flex-col">
+                <label>{{ 'SIGNUP.MOBILE' | translate }}</label>
+                <input [(ngModel)]="user.mobile" name="mobile" id="mobile" pInputText type="text" #mobile="ngModel" class="p-inputtext p-component p-inputtext-fluid w-full" (keydown)="allowOnlyNumber($event)" />
+            </div>
+
+            <div class="flex justify-end gap-2 col-span-2 w-full mt-4">
+                <button pButton type="submit" label="Register" icon="pi pi-check"></button>
+                <button pButton type="button" label="Cancel" severity="secondary" icon="pi pi-times" (click)="closeSignupPopup(true)"></button>
+            </div>
+        </div>
+        <p-confirmDialog
+            key="Cancel"
+            [style]="{ width: '30vw' }"
+            header="{{ 'APP_CONFIRMATION' | translate }}"
+            acceptLabel="{{ 'APP_YES' | translate }}"
+            rejectLabel="{{ 'APP_NO' | translate }}"
+            rejectButtonStyleClass="p-button-secondary"
+            icon="pi pi-exclamation-triangle"
+        >
+        </p-confirmDialog>
+    </p-dialog>
+</form>

@@ -1,114 +1,119 @@
-<div class="manage-lov-container animate-fade-in">
-  <div class="form-header">
-    <h1><i class="pi pi-list"></i> {{ isEditMode ? 'Edit LOV' : 'Create LOV' }}</h1>
+<div class="card flex flex-col gap-4 w-full">
+ 
+   <div class="flex justify-between">
+        <div class="flex justify-content-start">
+            <p-toast></p-toast>
+            <div class="font-semibold text-xl mb-4">{{ 'LOV_MASTER.LOV-MASTER' | translate }}</div>
+        </div>
+        <div class="flex justify-content-end gap-4">
+            <p-button label="{{ 'APP_SAVE' | translate }}" icon="pi pi-save" (click)="onSave()" />
+            <p-button label="{{ 'APP_CANCEL' | translate }}" severity="secondary" icon="pi pi-ban" (onClick)="onCancel()" />
+        </div>
+    </div>
+  <div class="formgroup-inline flex items-center gap-2">
+    
+      <input 
+        pInputText 
+        id="group" 
+        [(ngModel)]="group" 
+        placeholder="{{ 'LOV_MASTER.LOV_GROUP_CODE' | translate }}"
+        (input)="onInputChange()"
+        #groupcode = 'ngModel'
+        [ngClass]="{ 'ng-invalid ng-dirty': (groupcode.invalid && groupcode.touched) || (showErrors && groupcode.invalid) }"
+        [disabled]="isEditMode"
+        class="p-inputtext-lg flex-grow"
+      />
+    
+    <button 
+      pButton 
+      label="{{ 'APP_ADD' | translate }}" 
+      icon="pi pi-plus" 
+      (click)="addRow()">
+    </button>
   </div>
 
-  <div class="form-content">
-    <div class="form-section">
-      <div class="form-field">
-        <label for="group">Group Code *</label>
-        <input 
-          pInputText 
-          id="group" 
-          [(ngModel)]="group" 
-          placeholder="Enter Group Code"
-          (input)="onInputChange()"
-          [disabled]="isEditMode"
-          class="form-input"
-        />
-      </div>
-    </div>
+  <p-table 
+    [value]="getActiveItems()" 
+    [loading]="loading"
+    [tableStyle]="{ 'min-width': '50rem' }">
+    
+    <ng-template pTemplate="header">
+           <tr>
+                <th style="width: 25%">{{ 'LOV_MASTER.VALUE' | translate }}</th>
+                <th style="width: 25%">
+                    {{ 'LOV_MASTER.TEXT' | translate }}
+                </th>
+                <th style="width: 25%">
+                    {{ 'LOV_MASTER.DIS_ORDER' | translate }}
+                </th>
+                <th style="width: 25%">
+                    {{ 'APP_ACTION' | translate }}
+                </th>
+            </tr>
+      
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-item let-i="rowIndex">
+      <tr>
+        <td [pEditableColumn]="item.value" pEditableColumnField="value">
+          <p-cellEditor>
+                        <ng-template #input>
+                            <input pInputText type="text" [(ngModel)]="item.value" required fluid />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ item.value }}
+                        </ng-template>
+                    </p-cellEditor>
+        </td>
+       <td [pEditableColumn]="item.text" pEditableColumnField="text">
+          <p-cellEditor>
+                        <ng-template #input>
+                            <input pInputText type="text" [(ngModel)]="item.text" required fluid />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ item.text }}
+                        </ng-template>
+                    </p-cellEditor>
+        </td> 
+        <td [pEditableColumn]="item.dispOrder" pEditableColumnField="dispOrder">
+          <p-cellEditor>
+                        <ng-template #input>
+                            <input pInputText type="text" [(ngModel)]="item.dispOrder" required fluid />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ item.dispOrder }}
+                        </ng-template>
+                    </p-cellEditor>
+        </td>
+        <td>
+          <span style="padding-left: 5px; padding-right: 5px">
+          <button 
+            pButton 
+            pRipple 
+            icon="pi pi-trash" 
+            [rounded]="true"
+            severity="danger"
+            [text]="true"
+            (click)="removeRow(i)" 
+            [disabled]="getActiveItems().length === 1"
+            class="p-button-danger p-button-sm">
+          </button>
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="text-center py-8 text-gray-500">
+          <i class="pi pi-inbox text-4xl mb-3 block text-gray-300"></i>
+          {{ 'LOV_MASTER.NO_ITEMS' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 
-    <div class="items-section">
-      <div class="section-header">
-        <h3>Items</h3>
-        <button pButton label="Add Row" icon="pi pi-plus" class="p-button-sm p-button-outlined" (click)="addRow()"></button>
-      </div>
-
-      <p-table 
-        [value]="items" 
-        [loading]="loading"
-        styleClass="p-datatable-striped p-datatable-sm"
-        responsiveLayout="scroll">
-        
-        <ng-template pTemplate="header">
-          <tr>
-            <th style="width: 25%">Value *</th>
-            <th style="width: 40%">Text *</th>
-            <th style="width: 20%">Display Order *</th>
-            <th style="width: 15%">Actions</th>
-          </tr>
-        </ng-template>
-        
-        <ng-template pTemplate="body" let-item let-i="rowIndex">
-          <tr *ngIf="item.active !== 'N'">
-            <td>
-              <input 
-                pInputText 
-                [(ngModel)]="item.value" 
-                placeholder="Value"
-                (input)="onInputChange()"
-                class="form-input"
-              />
-            </td>
-            <td>
-              <input 
-                pInputText 
-                [(ngModel)]="item.text" 
-                placeholder="Text"
-                (input)="onInputChange()"
-                class="form-input"
-              />
-            </td>
-            <td>
-              <p-inputNumber 
-                [(ngModel)]="item.dispOrder" 
-                [min]="1"
-                [max]="999"
-                (input)="onInputChange()"
-                [showButtons]="true"
-                buttonLayout="horizontal"
-                spinnerMode="horizontal"
-                inputStyleClass="order-input">
-              </p-inputNumber>
-            </td>
-            <td class="action-cell">
-              <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="removeRow(i)" [disabled]="getActiveItems().length === 1"></button>
-            </td>
-          </tr>
-        </ng-template>
-        
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="4" class="text-center">
-              No items added. Click "Add Row" to add items.
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-
-    <div class="form-actions">
-      <button 
-        pButton 
-        type="button" 
-        label="Save" 
-        icon="pi pi-check" 
-        [loading]="loading"
-        severity="success"
-        (click)="onSave()">
-      </button>
-      <button 
-        pButton 
-        type="button" 
-        label="Cancel" 
-        icon="pi pi-times"
-        severity="secondary"
-        (click)="onCancel()">
-      </button>
-    </div>
-  </div>
+  <p-toast></p-toast>
+  <p-confirmDialog key="DeleteLOV"></p-confirmDialog>
+  <p-confirmDialog key="LOV_cancel"></p-confirmDialog>
 </div>
-
-<p-toast></p-toast>
-<p-confirmDialog></p-confirmDialog>

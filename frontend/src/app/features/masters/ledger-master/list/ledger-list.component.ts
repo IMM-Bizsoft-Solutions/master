@@ -9,6 +9,9 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { FluidModule } from 'primeng/fluid';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LedgerService } from '../../../../services/ledger.service';
 import { LovService } from '../../../../services/lov.service';
@@ -27,10 +30,12 @@ import { Ledger } from '../../../../models/ledger.model';
     DropdownModule,
     ToastModule,
     ConfirmDialogModule,
-    TooltipModule
+    TooltipModule,
+    IconFieldModule,
+    InputIconModule,
+    FluidModule
   ],
   templateUrl: './ledger-list.component.html',
-  styleUrls: ['./ledger-list.component.css'],
   providers: [MessageService, ConfirmationService]
 })
 export class LedgerListComponent implements OnInit {
@@ -41,6 +46,19 @@ export class LedgerListComponent implements OnInit {
   loading: boolean = false;
 
   statusOptions: any[] = [];
+  statusMap: { [key: string]: string } = {};
+
+  categoryOptions: any[] = [];
+  categoryMap: { [key: string]: string } = {};
+
+  customerCategoryOptions: any[] = [];
+  customerCategoryMap: { [key: string]: string } = {};
+
+  catOptions: any[] = [];
+  catMap: { [key: string]: string } = {};
+
+  ledgerGroupOptions: any[] = [];
+  ledgerGroupMap: { [key: string]: string } = {};
 
   private ledgerService = inject(LedgerService);
   private lovService = inject(LovService);
@@ -49,7 +67,7 @@ export class LedgerListComponent implements OnInit {
 
   ngOnInit() {
     this.loadLedgers();
-    this.loadStatusOptions();
+    this.loadLovMaps();
   }
 
   loadLedgers() {
@@ -68,7 +86,7 @@ export class LedgerListComponent implements OnInit {
     });
   }
 
-  loadStatusOptions() {
+  loadLovMaps() {
     this.lovService.getByGroup('STATUS').subscribe({
       next: (res: any) => {
         const items = res.result || [];
@@ -76,11 +94,103 @@ export class LedgerListComponent implements OnInit {
           label: item.text,
           value: item.value
         }));
+        this.statusMap = {};
+        items.forEach((item: any) => {
+          this.statusMap[item.value] = item.text;
+        });
       },
       error: () => {
         this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
       }
     });
+
+    this.lovService.getByGroup('LEDGER_CATEGORY').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.categoryOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+        this.categoryMap = {};
+        items.forEach((item: any) => {
+          this.categoryMap[item.value] = item.text;
+        });
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+      }
+    });
+
+    this.lovService.getByGroup('CUSTOMER_CATEGORY_').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.customerCategoryOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+        this.customerCategoryMap = {};
+        items.forEach((item: any) => {
+          this.customerCategoryMap[item.value] = item.text;
+        });
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load customer category options' });
+      }
+    });
+
+    this.lovService.getByGroup('CATEGORY').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.catOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+        this.catMap = {};
+        items.forEach((item: any) => {
+          this.catMap[item.value] = item.text;
+        });
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load category options' });
+      }
+    });
+
+    this.lovService.getByGroup('LEDGER_GROUP').subscribe({
+      next: (res: any) => {
+        const items = res.result || [];
+        this.ledgerGroupOptions = items.map((item: any) => ({
+          label: item.text,
+          value: item.value
+        }));
+        this.ledgerGroupMap = {};
+        items.forEach((item: any) => {
+          this.ledgerGroupMap[item.value] = item.text;
+        });
+      },
+      error: () => {
+        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load ledger group options' });
+      }
+    });
+  }
+
+  getStatusText(value: string): string {
+    return this.statusMap[value] || value || '-';
+  }
+
+  getCategoryText(value: string): string {
+    return this.categoryMap[value] || value || '-';
+  }
+
+  getCustomerCategoryText(value: string): string {
+    return this.customerCategoryMap[value] || value || '-';
+  }
+
+  getCatText(value: string): string {
+    return this.catMap[value] || value || '-';
+  }
+
+  getLedgerGroupText(value: string): string {
+    return this.ledgerGroupMap[value] || value || '-';
   }
 
   filterLedgers() {
