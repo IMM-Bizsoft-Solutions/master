@@ -26,7 +26,8 @@ export class AppMenu {
                 { label: 'Customer/Vendor Master', icon: 'pi pi-fw pi-users', routerLink: ['/parties'] },
                 { label: 'Product/Item Master', icon: 'pi pi-fw pi-box', routerLink: ['/items'] },
                 { label: 'LOV Master', icon: 'pi pi-fw pi-list', routerLink: ['/lov'] },
-                { label: 'User Role Master', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] }
+                { label: 'User Role Master', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] },
+                { label: 'User Master', icon: 'pi pi-fw pi-user', routerLink: ['/user-master'] }
             ]
         }
     ];

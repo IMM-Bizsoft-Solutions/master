@@ -82,6 +82,18 @@ export const routes: Routes = [
       {
         path: 'user-role/manage/:id',
         loadComponent: () => import('./features/user-role/manage-role/manage-role.component').then(m => m.ManageRoleComponent)
+      },
+      {
+        path: 'user-master',
+        loadComponent: () => import('./features/user-master/user-list/user-list.component').then(m => m.UserListComponent)
+      },
+      {
+        path: 'user-master/manage',
+        loadComponent: () => import('./features/user-master/manage-user/manage-user.component').then(m => m.ManageUserComponent)
+      },
+      {
+        path: 'user-master/manage/:id',
+        loadComponent: () => import('./features/user-master/manage-user/manage-user.component').then(m => m.ManageUserComponent)
       }
     ]
   },
