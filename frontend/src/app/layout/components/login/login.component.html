@@ -12,7 +12,7 @@
         <p-button label="Cancel" severity="secondary" icon="pi pi-times" (click)="closeLoginWindow()"></p-button>
     </div>
     <div class="im-formrow-sso mt-3 flex justify-center gap-2">
-        <app-google-sso-login (closeLoginWindow)="closeLoginWindow()"></app-google-sso-login>
+        <!-- <app-google-sso-login (closeLoginWindow)="closeLoginWindow()"></app-google-sso-login -->
     </div>
     <div class="im-formrow-signup">
         <span>New to this?</span>
@@ -20,6 +20,6 @@
     </div>
     <div class="im-formrow-forgot">
         <span>Forgot password?</span>
-        <a href="" (click)="onForgotPassword($event)">Click Here</a>
+        <a href="#" (click)="openForgotPassword($event)">Click Here</a>
     </div>
 </p-dialog>

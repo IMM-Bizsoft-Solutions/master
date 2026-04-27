@@ -113,17 +113,17 @@ export class ManageUserComponent implements OnInit {
   initForm() {
     this.form = this.fb.group({
       user_name: ['', [Validators.required, Validators.maxLength(100)]],
-      user_email: ['', [Validators.required, Validators.maxLength(100)]],
-      first_name: ['', [Validators.maxLength(100)]],
-      last_name: ['', [Validators.maxLength(100)]],
-      profession: ['', [Validators.maxLength(100)]],
-      nationality: ['', [Validators.maxLength(100)]],
-      aca_qualification: ['', [Validators.maxLength(100)]],
-      alt_email_id: ['', [Validators.maxLength(35)]],
-      user_state: ['', [Validators.maxLength(15)]],
-      gender: [''],
-      marital_status: [''],
-      dob: ['']
+      user_email: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/)]],
+      first_name: ['', [Validators.required, Validators.maxLength(100)]],
+      last_name: ['', [Validators.required, Validators.maxLength(100)]],
+      profession: ['', [Validators.required, Validators.maxLength(100)]],
+      nationality: ['', [Validators.required, Validators.maxLength(100)]],
+      aca_qualification: ['', [Validators.required, Validators.maxLength(100)]],
+      alt_email_id: ['', [Validators.required, Validators.maxLength(35)]],
+      user_state: ['', [Validators.required, Validators.maxLength(15)]],
+      gender: ['', Validators.required],
+      marital_status: ['', Validators.required],
+      dob: ['', Validators.required]
     });
   }
 
@@ -154,15 +154,15 @@ export class ManageUserComponent implements OnInit {
         this.selectedRoles = (user.roles || []).map((r: any) => r.user_role_id);
         
         this.form.patchValue({
-          user_name: user.user_name,
-          user_email: user.user_email,
-          first_name: user.first_name,
-          last_name: user.last_name,
-          profession: user.profession,
-          nationality: user.nationality,
-          aca_qualification: user.aca_qualification,
-          alt_email_id: user.alt_email_id,
-          user_state: user.user_state,
+          user_name: user.user_name || '',
+          user_email: user.user_email || '',
+          first_name: user.first_name || '',
+          last_name: user.last_name || '',
+          profession: user.profession || '',
+          nationality: user.nationality || '',
+          aca_qualification: user.aca_qualification || '',
+          alt_email_id: user.alt_email_id || '',
+          user_state: user.user_state || '',
           gender: user.gender || '',
           marital_status: user.marital_status || '',
           dob: user.dob ? new Date(user.dob) : null
@@ -183,6 +183,12 @@ export class ManageUserComponent implements OnInit {
     if (this.form.invalid) {
       this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('VALIDATION.VALIDATION_MSG') });
       this.activeTab = 0;
+      return;
+    }
+
+    if (this.selectedRoles.length === 0) {
+      this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('USER_MASTER.ROLE_REQUIRED') });
+      this.activeTab = 1;
       return;
     }
     

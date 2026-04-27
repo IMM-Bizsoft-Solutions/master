@@ -9,12 +9,11 @@ import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { Dialog } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
-import { WebApiService } from '@/app-services/app-web-api-service';
+import { HttpClient } from '@angular/common/http';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { AppLovService } from '@/app-services/app-lov.service';
-import { PlanTypeService } from '@/app-services/plan-type.service';
+
 @Component({
     selector: 'app-payment',
     imports: [CommonModule, DropdownModule, MessageModule, ConfirmDialogModule, FormsModule, Dialog, InputTextModule, TranslateModule, PasswordModule, ButtonModule],
@@ -31,6 +30,11 @@ export class PaymentComponent implements OnInit {
 
     private translate = inject(TranslatePipe);
     private confirmService = inject(ConfirmationService);
+    private http = inject(HttpClient);
+    private messageService = inject(MessageService);
+    private router = inject(Router);
+
+    private apiUrl = 'http://localhost:8000/api/auth';
 
     formSubmitted = false;
     payment: any = {};
@@ -38,36 +42,25 @@ export class PaymentComponent implements OnInit {
     cardTypeLOV: any;
     amount: any;
 
-    constructor(
-        private webApiService: WebApiService,
-        private messageService: MessageService,
-        private lovService: AppLovService,
-        private planService: PlanTypeService
-    ) {}
+    constructor() {}
 
     async ngOnInit(): Promise<void> {
-        const lov = await this.lovService.getLovByGrpCode(['CARD_TYPE']);
-        this.cardTypeLOV = (lov['CARD_TYPE'] || []).map((i: any) => ({
-            value: i.value ?? i.key_value ?? i.key, // this is the actual value ("cr/dr")
-            text: i.text ?? i.key_text ?? i.value
-        }));
+        // Stub dropdown values
+        this.cardTypeLOV = [
+            { value: 'CR', text: 'Credit Card' },
+            { value: 'DR', text: 'Debit Card' }
+        ];
 
-        this.planService.planType$.subscribe((plan) => {
-            this.planType = plan;
-            console.log('Dynamic PlanType in Signup:', this.planType);
-            this.SetAmount();
-        });
-
+        this.SetAmount();
         this.clearForm();
     }
+
     onDialogHide() {
         this.visible = false;
         this.visibleChange.emit(false);
     }
 
     SetAmount() {
-        console.log('Setting amount for plan:', this.planType);
-
         const amountType = this.planType.trim().toUpperCase();
         this.amount = amountType === 'BASIC' ? 2000 : 5000;
         this.payment.amount = this.amount;
@@ -84,9 +77,6 @@ export class PaymentComponent implements OnInit {
         };
     }
 
-    /**
-     * Validation Logic Similar to Signup
-     */
     isFieldInvalid(field: string): boolean {
         const value = this.payment[field];
         if (field === 'cardno') return !value || value.length > 19;
@@ -107,10 +97,8 @@ export class PaymentComponent implements OnInit {
             const value = this.payment[firstField];
 
             if (invalidFields.length === allFields.length) {
-                // All fields empty
                 messageDetail = this.translate.transform('SIGNUP.ALL_FLD_ERR_MSG');
             } else {
-                // Field-specific validation
                 switch (firstField) {
                     case 'cardno':
                         if (!value) {
@@ -142,27 +130,11 @@ export class PaymentComponent implements OnInit {
             return;
         }
 
-        // All validations passed
-        const payload = {
-            cardType: this.payment.cardtype,
-            cardNumber: this.payment.cardno,
-            expire: this.payment.expire,
-            cvv: this.payment.cvv,
-            holderName: this.payment.holdername,
-            amount: String(this.amount),
-            planType: this.planType
-        };
-
-        const res = await this.webApiService.post('Login/payment', payload);
-
-        if (res.status === 'FAILED') {
-            this.showError(res.message);
-        } else {
-            this.clearForm();
-            this.messageService.add({ severity: 'success', summary: res.message });
-            this.paymentSuccess.emit();
-            this.formSubmitted = false;
-        }
+        // Payment processing - stub for now (no backend endpoint)
+        this.messageService.add({ severity: 'success', summary: 'Payment submitted successfully' });
+        this.clearForm();
+        this.paymentSuccess.emit();
+        this.formSubmitted = false;
     }
 
     getFieldLabel(field: string): string {
@@ -198,7 +170,6 @@ export class PaymentComponent implements OnInit {
         }
     }
 
-    // Helpers
     NumberOnly(event: Event, field: keyof typeof this.payment): void {
         const input = event.target as HTMLInputElement;
         input.value = input.value.replace(/\D/g, '');
@@ -209,10 +180,10 @@ export class PaymentComponent implements OnInit {
         const input = event.target as HTMLInputElement;
         input.value = input.value.replace(/[^a-zA-Z\s]/g, '');
     }
+
     CardNoFormat(event: Event): void {
         const input = event.target as HTMLInputElement;
         var value = input.value.replace(/\D/g, '');
-
         if (value.length > 16) {
             value = value.slice(0, 16);
         }

@@ -3,17 +3,19 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
-import { Message } from 'primeng/message';
-import { Card } from 'primeng/card';
+import { MessageModule } from 'primeng/message';
+import { CardModule } from 'primeng/card';
 import { ActivatedRoute, Router } from '@angular/router';
-import { WebApiService } from '@/app-services/app-web-api-service';
+import { HttpClient } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-reset-password',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, PasswordModule, ButtonModule, Message, Card, TranslateModule],
-    templateUrl: './reset-password.component.html'
+    imports: [CommonModule, ReactiveFormsModule, PasswordModule, ButtonModule, MessageModule, CardModule, TranslateModule],
+    templateUrl: './reset-password.component.html',
+    providers: [MessageService]
 })
 export class ResetPasswordComponent implements OnInit {
     form = new FormGroup(
@@ -28,25 +30,39 @@ export class ResetPasswordComponent implements OnInit {
     token: string | null = null;
     loading = true;
     validToken = false;
-    messageService: any;
-    translate: any;
+    errorMessage: string = '';
+    successMessage: string = '';
+
+    private apiUrl = 'http://localhost:8000/api/auth';
 
     constructor(
         private route: ActivatedRoute,
-        private _webApiService: WebApiService,
-        private router: Router
+        private http: HttpClient,
+        private router: Router,
+        private messageService: MessageService
     ) {}
 
     async ngOnInit() {
         this.userId = this.route.snapshot.queryParamMap.get('u');
         this.token = this.route.snapshot.queryParamMap.get('t');
+
+        if (!this.userId || !this.token) {
+            this.errorMessage = 'Invalid link';
+            this.loading = false;
+            return;
+        }
+
         try {
-            const res: any = await this._webApiService.get(`Login/verify-user-token?userId=${this.userId}&token=${this.token}`);
+            const res: any = await this.http.get(`${this.apiUrl}/verify-token?user_id=${this.userId}&token=${this.token}`).toPromise();
             console.log('Verify Token Response:', res);
-            this.validToken = res.status === 'SUCCESS';
-        } catch (error) {
+            if (res && res.status === 'SUCCESS') {
+                this.validToken = true;
+            } else {
+                this.errorMessage = res?.message || 'Invalid or expired link';
+            }
+        } catch (error: any) {
             console.error('Error verifying token:', error);
-            this.validToken = false;
+            this.errorMessage = error?.error?.message || 'Link has expired';
         } finally {
             this.loading = false;
         }
@@ -62,31 +78,39 @@ export class ResetPasswordComponent implements OnInit {
     async onSubmit() {
         if (this.form.valid && this.userId) {
             const payload = {
-                userId: this.userId,
-                confirmPassword: this.form.value.confirmPassword
+                user_id: this.userId,
+                confirm_password: this.form.value.confirmPassword
             };
 
-            const res: any = await this._webApiService.post('Login/reset-password', payload);
+            try {
+                const res: any = await this.http.post(`${this.apiUrl}/reset-password`, payload).toPromise();
 
-            if (res.status === 'SUCCESS') {
-                this.router.navigate(['/web/home']);
-                this.messageService.add({
-                    severity: 'success',
-                    summary: this.translate.transform('RESET_PASSWORD.PWD_UPDATED_SUCCESS'),
-                    detail: res.message || this.translate.transform('RESET_PASSWORD.PLEASE_LOGIN')
-                });
-            } else {
+                if (res && res.status === 'SUCCESS') {
+                    this.messageService.add({
+                        severity: 'success',
+                        summary: 'Success',
+                        detail: 'Password created successfully'
+                    });
+                    this.router.navigate(['/ledgers']);
+                } else {
+                    this.messageService.add({
+                        severity: 'error',
+                        summary: 'Error',
+                        detail: res?.message || 'Failed to update password'
+                    });
+                }
+            } catch (error: any) {
                 this.messageService.add({
                     severity: 'error',
-                    summary: this.translate.transform('RESET_PASSWORD.FAILED_TO_UPDATE'),
-                    detail: res.message || this.translate.transform('RESET_PASSWORD.PLEASE_TRY_AGAIN')
+                    summary: 'Error',
+                    detail: error?.error?.message || 'Failed to update password'
                 });
             }
         } else {
             this.messageService.add({
                 severity: 'error',
-                summary: this.translate.transform('RESET_PASSWORD.FAILED_TO_UPDATE'),
-                detail: this.translate.transform('RESET_PASSWORD.PLEASE_TRY_AGAIN')
+                summary: 'Error',
+                detail: 'Please fill all fields correctly'
             });
         }
     }

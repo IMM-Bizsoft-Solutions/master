@@ -103,6 +103,7 @@
         "USER_LOAD_USERS_ERROR": "Failed to load users",
         "USER_DELETE_ERROR": "Failed to delete user",
         "ROLE_LOAD_ERROR": "Failed to load roles",
+        "ROLE_REQUIRED": "Please assign at least one role",
         "USER_DELETE_CONF": "Are you sure you want to delete this user?"
     }
 }

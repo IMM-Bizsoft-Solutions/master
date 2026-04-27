@@ -12,141 +12,208 @@
   <p-tabview [(activeIndex)]="activeTab">
     <p-tabPanel header="User">
       <form [formGroup]="form">
-        <div class="card grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="flex flex-column gap-2">
-            <label for="user_name">{{ 'USER_MASTER.USER_NAME' | translate }} *</label>
-            <input 
-              pInputText 
-              id="user_name" 
-              formControlName="user_name" 
-              placeholder="Enter user name"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
+  <div class="card">
+    <div class="grid">
 
-          <div class="flex flex-column gap-2">
-            <label for="user_email">{{ 'USER_MASTER.USER_EMAIL' | translate }} *</label>
-            <input 
-              pInputText 
-              id="user_email" 
-              formControlName="user_email" 
-              placeholder="Enter email"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="first_name">{{ 'USER_MASTER.FIRST_NAME' | translate }}</label>
-            <input 
-              pInputText 
-              id="first_name" 
-              formControlName="first_name" 
-              placeholder="Enter first name"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="last_name">{{ 'USER_MASTER.LAST_NAME' | translate }}</label>
-            <input 
-              pInputText 
-              id="last_name" 
-              formControlName="last_name" 
-              placeholder="Enter last name"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="gender">{{ 'USER_MASTER.GENDER' | translate }}</label>
-            <p-dropdown 
-              id="gender" 
-              formControlName="gender"
-              [options]="genderOptions" 
-              placeholder="Select gender"
-              [style]="{'width': '100%'}">
-            </p-dropdown>
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="marital_status">{{ 'USER_MASTER.MARITAL_STATUS' | translate }}</label>
-            <p-dropdown 
-              id="marital_status" 
-              formControlName="marital_status"
-              [options]="maritalStatusOptions" 
-              placeholder="Select marital status"
-              [style]="{'width': '100%'}">
-            </p-dropdown>
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="profession">{{ 'USER_MASTER.PROFESSION' | translate }}</label>
-            <input 
-              pInputText 
-              id="profession" 
-              formControlName="profession" 
-              placeholder="Enter profession"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="nationality">{{ 'USER_MASTER.NATIONALITY' | translate }}</label>
-            <input 
-              pInputText 
-              id="nationality" 
-              formControlName="nationality" 
-              placeholder="Enter nationality"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="aca_qualification">{{ 'USER_MASTER.ACA_QUALIFICATION' | translate }}</label>
-            <input 
-              pInputText 
-              id="aca_qualification" 
-              formControlName="aca_qualification" 
-              placeholder="Enter qualification"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="dob">{{ 'USER_MASTER.DOB' | translate }}</label>
-            <p-calendar 
-              id="dob" 
-              formControlName="dob" 
-              placeholder="Select date"
-              dateFormat="yy-mm-dd"
-              [showIcon]="true"
-              [style]="{'width': '100%'}">
-            </p-calendar>
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="alt_email_id">{{ 'USER_MASTER.ALT_EMAIL' | translate }}</label>
-            <input 
-              pInputText 
-              id="alt_email_id" 
-              formControlName="alt_email_id" 
-              placeholder="Enter alternate email"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
-
-          <div class="flex flex-column gap-2">
-            <label for="user_state">{{ 'USER_MASTER.USER_STATE' | translate }}</label>
-            <input 
-              pInputText 
-              id="user_state" 
-              formControlName="user_state" 
-              placeholder="Enter state"
-              class="p-inputtext p-component p-inputtext-fluid"
-            />
-          </div>
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="user_name">{{ 'USER_MASTER.USER_NAME' | translate }} *</label>
+          <input
+            pInputText
+            id="user_name"
+            class="w-full"
+            formControlName="user_name"
+            placeholder="{{ 'USER_MASTER.USER_NAME' | translate }}"
+          />
+          <small *ngIf="f['user_name'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
         </div>
-      </form>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="user_email">{{ 'USER_MASTER.USER_EMAIL' | translate }} *</label>
+          <input
+            pInputText
+            id="user_email"
+            class="w-full"
+            formControlName="user_email"
+            placeholder="{{ 'USER_MASTER.USER_EMAIL' | translate }}"
+          />
+          <small *ngIf="f['user_email'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="first_name">{{ 'USER_MASTER.FIRST_NAME' | translate }} *</label>
+          <input
+            pInputText
+            id="first_name"
+            class="w-full"
+            formControlName="first_name"
+            placeholder="{{ 'USER_MASTER.FIRST_NAME' | translate }}"
+          />
+          <small *ngIf="f['first_name'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="last_name">{{ 'USER_MASTER.LAST_NAME' | translate }} *</label>
+          <input
+            pInputText
+            id="last_name"
+            class="w-full"
+            formControlName="last_name"
+            placeholder="{{ 'USER_MASTER.LAST_NAME' | translate }}"
+          />
+          <small *ngIf="f['last_name'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="gender">{{ 'USER_MASTER.GENDER' | translate }} *</label>
+          <p-dropdown
+            id="gender"
+            styleClass="w-full"
+            formControlName="gender"
+            [options]="genderOptions"
+            placeholder="{{ 'USER_MASTER.GENDER' | translate }}"
+            [showClear]="true">
+          </p-dropdown>
+          <small *ngIf="f['gender'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="dob">{{ 'USER_MASTER.DOB' | translate }} *</label>
+          <p-calendar
+            id="dob"
+            styleClass="w-full"
+            formControlName="dob"
+            placeholder="{{ 'USER_MASTER.DOB' | translate }}"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true">
+          </p-calendar>
+          <small *ngIf="f['dob'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+      
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="marital_status">{{ 'USER_MASTER.MARITAL_STATUS' | translate }} *</label>
+          <p-dropdown
+            id="marital_status"
+            styleClass="w-full"
+            formControlName="marital_status"
+            [options]="maritalStatusOptions"
+            placeholder="{{ 'USER_MASTER.MARITAL_STATUS' | translate }}"
+            [showClear]="true">
+          </p-dropdown>
+          <small *ngIf="f['marital_status'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="profession">{{ 'USER_MASTER.PROFESSION' | translate }} *</label>
+          <input
+            pInputText
+            id="profession"
+            class="w-full"
+            formControlName="profession"
+            placeholder="{{ 'USER_MASTER.PROFESSION' | translate }}"
+          />
+          <small *ngIf="f['profession'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="nationality">{{ 'USER_MASTER.NATIONALITY' | translate }} *</label>
+          <input
+            pInputText
+            id="nationality"
+            class="w-full"
+            formControlName="nationality"
+            placeholder="{{ 'USER_MASTER.NATIONALITY' | translate }}"
+          />
+          <small *ngIf="f['nationality'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="aca_qualification">{{ 'USER_MASTER.ACA_QUALIFICATION' | translate }} *</label>
+          <input
+            pInputText
+            id="aca_qualification"
+            class="w-full"
+            formControlName="aca_qualification"
+            placeholder="{{ 'USER_MASTER.ACA_QUALIFICATION' | translate }}"
+          />
+          <small *ngIf="f['aca_qualification'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="alt_email_id">{{ 'USER_MASTER.ALT_EMAIL' | translate }} *</label>
+          <input
+            pInputText
+            id="alt_email_id"
+            class="w-full"
+            formControlName="alt_email_id"
+            placeholder="{{ 'USER_MASTER.ALT_EMAIL' | translate }}"
+          />
+          <small *ngIf="f['alt_email_id'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-3">
+        <div class="flex flex-column gap-2 mb-4">
+          <label for="user_state">{{ 'USER_MASTER.USER_STATE' | translate }} *</label>
+          <input
+            pInputText
+            id="user_state"
+            class="w-full"
+            formControlName="user_state"
+            placeholder="{{ 'USER_MASTER.USER_STATE' | translate }}"
+          />
+          <small *ngIf="f['user_state'].invalid && submitted" class="p-error">
+            {{ 'VALIDATION.REQUIRED' | translate }}
+          </small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>
     </p-tabPanel>
 
     <p-tabPanel header="Roles">

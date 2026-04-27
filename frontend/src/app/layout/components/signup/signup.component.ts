@@ -9,12 +9,9 @@ import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { Dialog } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
-import { WebApiService } from '@/app-services/app-web-api-service';
+import { HttpClient } from '@angular/common/http';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ActivatedRoute } from '@angular/router';
-import { PlanTypeService } from '@/app-services/plan-type.service';
-import { AppLovService } from '@/app-services/app-lov.service';
 import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
@@ -23,38 +20,27 @@ import { DropdownModule } from 'primeng/dropdown';
     imports: [CommonModule, DropdownModule, FormsModule, Dialog, MessageModule, ConfirmDialogModule, InputTextModule, TranslateModule, PasswordModule, ButtonModule],
     templateUrl: './signup.component.html',
     styleUrls: ['./signup.component.scss'],
-    providers: [TranslatePipe, ConfirmationService]
+    providers: [TranslatePipe, ConfirmationService, MessageService]
 })
 export class SignupComponent implements OnInit {
     @Output() signupSuccess = new EventEmitter<void>();
     @Output() closeSignup = new EventEmitter<void>();
     @Output() paymentSuccess = new EventEmitter<void>();
     @Input() planType: string = '';
-    @Input() visible: boolean = false;
+    @Input() visible: boolean = true;
 
     user: any = {};
     formSubmitted: boolean = false;
-    countryCodeLOV: any;
+    
     private translate = inject(TranslatePipe);
-    private confrimservice = inject(ConfirmationService);
-    private webapiService = inject(WebApiService);
+    private confirmService = inject(ConfirmationService);
+    private http = inject(HttpClient);
     private messageService = inject(MessageService);
-    private planservice = inject(PlanTypeService);
-    private lovService = inject(AppLovService);
-    private route = inject(Router);
-    authService: any;
+    private router = inject(Router);
+
+    private apiUrl = 'http://localhost:8000/api/auth';
 
     async ngOnInit(): Promise<void> {
-        const lov = await this.lovService.getLovByGrpCode(['COUNTRY_CODE']);
-        this.countryCodeLOV = (lov['COUNTRY_CODE'] || []).map((i: any) => ({
-            key: i.key_value ?? i.key ?? i.value,
-            text: i.key_text ?? i.text ?? i.value
-        }));
-
-        this.planservice.planType$.subscribe((plan) => {
-            this.planType = plan;
-            console.log('Dynamic PlanType in Signup:', this.planType);
-        });
         this.clearForm();
     }
 
@@ -62,36 +48,11 @@ export class SignupComponent implements OnInit {
         this.user = { firstName: '', lastName: '', username: '', email: '', mobile: '', countryCode: '' };
         this.formSubmitted = false;
     }
-    //     getMaxLength(): number {
-    //   if (this.user.countryCode === 'IND +91') {
-    //     return 10;
-    //   } else if (this.user.countryCode === 'US +1') {
-    //     return 10;
-    //   } else if (this.user.countryCode === 'UK +44') {
-    //     return 11;
-    //   }
-    //   return 10;
-    // }
 
-    // getMobilePattern(): string {
-    //   if (this.user.countryCode === 'IND +91') {
-    //     return '^\\d{10}$';
-    //   } else if (this.user.countryCode === 'US +1') {
-    //     return '^\\d{10}$';
-    //   } else if (this.user.countryCode === 'UK +44') {
-    //     return '^\\d{10,11}$';
-    //   }
-    //   return '^\\d{6,15}$';
-    // }
     isFieldInvalid(field: string): boolean {
         if (!this.formSubmitted) return false;
         const value = this.user[field];
         if (field === 'email') return !value || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-        // if (field === 'mobile') {
-        //     const pattern = new RegExp(this.getMobilePattern());
-        //     return !value || !pattern.test(value);
-        // }
-
         return !value;
     }
 
@@ -106,26 +67,15 @@ export class SignupComponent implements OnInit {
             const value = this.user[firstField];
 
             if (invalidFields.length === allFields.length) {
-                // All fields empty
                 messageDetail = this.translate.transform('SIGNUP.ALL_FLD_ERR_MSG');
             } else {
-                // specific validation messages
                 if (firstField === 'email') {
                     if (!value) {
                         messageDetail = this.translate.transform('SIGNUP.VALIDATION.EMAIL_REQUIRED');
                     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-                        messageDetail = this.translate.transform('SIGNUP.INVALID_EMAIL'); // "Invalid Email Format"
+                        messageDetail = this.translate.transform('SIGNUP.INVALID_EMAIL');
                     }
-                }
-                // else if (firstField === 'mobile') {
-                //     if (!value) {
-                //         messageDetail = this.translate.transform('SIGNUP.VALIDATION.MOBILE_REQUIRED');
-                //     } else  {
-                //         messageDetail = this.translate.transform('SIGNUP.INVALID_MOBILE'); // "Invalid Mobile Number"
-                //     }
-                // }
-                else {
-                    // For name and username
+                } else {
                     messageDetail = `${this.getFieldLabel(firstField)} ${this.translate.transform('SIGNUP.CHECK_FILED')}`;
                 }
             }
@@ -140,29 +90,30 @@ export class SignupComponent implements OnInit {
         }
 
         const payload = {
-            userName: this.user.username,
-            email: this.user.email,
-            mobile: this.user.mobile,
-            active: 'Y',
-            planType: this.planType,
-            firstName: this.user.firstName,
-            lastName: this.user.lastName,
-            countryCode: this.user.countryCode
+            user_name: this.user.username,
+            useremail: this.user.email,
+            first_name: this.user.firstName,
+            last_name: this.user.lastName,
+            mobile: this.user.mobile
         };
 
-        this.webapiService.post('Login/customersignup', payload).then((res) => {
-            if (res.status === 'SUCCESS') {
+        this.http.post(`${this.apiUrl}/signup`, payload).toPromise().then((res: any) => {
+            if (res && res.status === 'SUCCESS') {
                 this.clearForm();
                 this.messageService.add({ severity: 'success', summary: this.translate.transform('SIGNUP.SIGNUP_DONE'), detail: res.message });
-                this.signupSuccess.emit();
+                this.router.navigate(['/auth/login']);
             } else {
-                this.messageService.add({ severity: 'error', summary: this.translate.transform('SIGNUP.SIGNUP_FAILED'), detail: res.message });
+                this.messageService.add({ severity: 'error', summary: this.translate.transform('SIGNUP.SIGNUP_FAILED'), detail: res?.message });
             }
+        }).catch((error: any) => {
+            this.messageService.add({ severity: 'error', summary: this.translate.transform('SIGNUP.SIGNUP_FAILED'), detail: error?.error?.message });
         });
     }
+
     closeLoginWindow() {
-        this.authService.signOut(false);
+        this.router.navigate(['/auth/login']);
     }
+
     getFieldLabel(field: string): string {
         switch (field) {
             case 'firstName':
@@ -179,24 +130,15 @@ export class SignupComponent implements OnInit {
                 return field;
         }
     }
+
     allowOnlyText1(e: KeyboardEvent) {
         if (!/^[a-zA-Z\s]$/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key)) e.preventDefault();
     }
 
     allowOnlyNumber(event: KeyboardEvent): void {
-        const input = event.target as HTMLInputElement;
-        //const currentValue = input.value;
-
-        // Block non-numeric keys except backspace, delete, arrows
         if (!/[0-9]/.test(event.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.key)) {
             event.preventDefault();
-            return;
         }
-
-        // Prevent typing more than maxLength
-        //   if (maxLength && currentValue.length >= maxLength && !['Backspace', 'Delete'].includes(event.key)) {
-        //     event.preventDefault();
-        //   }
     }
 
     allowEmail(e: KeyboardEvent) {
@@ -206,16 +148,16 @@ export class SignupComponent implements OnInit {
             e.preventDefault();
         }
     }
+
     closeSignupPopup(confirm: boolean = true) {
         if (confirm) {
-            this.confrimservice.confirm({
+            this.confirmService.confirm({
                 message: this.translate.transform('APP_DELETE_CANCEL'),
                 key: 'Cancel',
-                accept: async () => this.closeSignup.emit()
+                accept: () => this.router.navigate(['/auth/login'])
             });
-        } else this.closeSignup.emit();
+        } else {
+            this.router.navigate(['/auth/login']);
+        }
     }
-}
-function closeLoginWindow() {
-    throw new Error('Function not implemented.');
 }

@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from './layout/components/app.layout';
+import { authRoutes } from './layout/auth.routes';
 
 export const routes: Routes = [
+  {
+    path: 'auth',
+    children: authRoutes
+  },
   {
     path: '',
     component: AppLayout,
@@ -99,6 +104,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'ledgers'
+    redirectTo: 'auth/login'
   }
 ];

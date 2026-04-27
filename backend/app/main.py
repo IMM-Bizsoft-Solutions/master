@@ -7,6 +7,8 @@ from app.routers import (
     lov,
     user_role,
     user_master,
+    system_setting,
+    auth,
 )
 
 app = FastAPI(
@@ -31,6 +33,8 @@ app.include_router(user_role.router)
 app.include_router(user_role.features_router)
 app.include_router(user_role.modules_router)
 app.include_router(user_master.router)
+app.include_router(system_setting.router)
+app.include_router(auth.router)
 
 
 @app.get("/")
