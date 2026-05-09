@@ -1,0 +1,267 @@
+<div class="card flex flex-col gap-4 w-full">
+  <div class="flex justify-between">
+    <div class="flex justify-content-start">
+      <div class="font-semibold text-xl mb-4">{{ 'CUSTOMER_MASTER.CUSTOMER-MASTER' | translate }}</div>
+    </div>
+   <div class="flex justify-content-end gap-4">
+        <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" (click)="showAddDrawer()" />
+      </div> 
+  </div>
+    
+      <p-table 
+        #dt 
+        [value]="customers" 
+        [paginator]="true" 
+        [rows]="10" 
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['name_contact_info.display_name', 'name_contact_info.company_name', 'name_contact_info.mobile_number']"
+        [tableStyle]="{ 'min-width': '50rem' }"
+        styleClass="p-datatable-striped"
+        [loading]="loading">
+        
+        <ng-template pTemplate="caption"> 
+          <div class="flex justify-between items-center flex-col sm:flex-row"> 
+            <button pButton label="Clear" class="p-button-outlined mb-2" icon="pi pi-filter-slash"
+              (click)="clear(dt)"></button> 
+            <p-iconfield iconPosition="left" class="ml-auto">
+              <p-inputicon><i class="pi pi-search"></i></p-inputicon> 
+              <input pInputText type="text" (input)="filterCustomers($event,dt)" placeholder="{{'APP_SEARCH' | translate}}" />
+            </p-iconfield>
+          </div> 
+        </ng-template>
+        
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="name_contact_info.display_name">
+              {{ 'CUSTOMER_MASTER.NAME' | translate }} <p-sortIcon field="name_contact_info.display_name"></p-sortIcon>
+            </th>
+            <th>{{ 'CUSTOMER_MASTER.COMPANY_NAME' | translate }}</th>
+            <th>{{ 'CUSTOMER_MASTER.PHONE' | translate }}</th>
+            <th>{{ 'CUSTOMER_MASTER.OPEN_BAL' | translate }}</th>
+            <th>{{ 'APP_ACTION' | translate }}</th>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-customer>
+          <tr>
+            <td>{{ customer.name_contact_info.display_name || '-' }}</td>
+            <td>{{ customer.name_contact_info.company_name || '-' }}</td>
+            <td>{{ customer.name_contact_info.mobile_number || '-' }}</td>
+            <td>{{ customer.additional_info?.opening_bal ?? '-' }}</td>
+            <td>
+              <div class="action-buttons">
+                <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="showEditDrawer(customer)"></button>
+                <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(customer)"></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+          <tr>
+              <td colspan="5" class="text-center">{{ 'APP_NO_DATA' | translate }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+<p-drawer 
+  [(visible)]="drawerVisible"
+  [header]="(isEditMode ? 'APP_EDIT' : 'APP_ADD') + ' ' + ('CUSTOMER_MASTER.CUSTOMER-MASTER' | translate)"
+  styleClass="!w-full sm:!w-[50vw]"
+  position="right"
+  (onHide)="closeDrawer()">
+
+  <p-fluid>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <p-panel header="{{ 'CUSTOMER_MASTER.NAME_CONTACT_SECTION' | translate }}" [toggleable]="true" [collapsed]="false">
+        <div formGroupName="name_contact_info">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+            <div class="flex flex-column gap-2">
+              <label for="title">{{ 'CUSTOMER_MASTER.TITLE' | translate }}</label>
+              <p-select id="title" formControlName="title" [options]="titleOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="first_name">{{ 'CUSTOMER_MASTER.FIRST_NAME' | translate }}</label>
+              <input pInputText id="first_name" formControlName="first_name" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="company_name">{{ 'CUSTOMER_MASTER.COMPANY_NAME' | translate }}</label>
+              <input pInputText id="company_name" formControlName="company_name" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="middle_name">{{ 'CUSTOMER_MASTER.MIDDLE_NAME' | translate }}</label>
+              <input pInputText id="middle_name" formControlName="middle_name" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="last_name">{{ 'CUSTOMER_MASTER.LAST_NAME' | translate }}</label>
+              <input pInputText id="last_name" formControlName="last_name" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="display_name">{{ 'CUSTOMER_MASTER.DISPLAY_NAME' | translate }} <span class="text-red-500">*</span></label>
+              <input pInputText id="display_name" formControlName="display_name" [class.ng-invalid]="submitted && form.get('name_contact_info.display_name')?.errors" />
+              <small class="text-red-500 block mt-1" *ngIf="submitted && form.get('name_contact_info.display_name')?.errors?.['required']">
+                {{ 'CUSTOMER_MASTER.FIELD_REQUIRED' | translate }}
+              </small>
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="email">{{ 'CUSTOMER_MASTER.EMAIL' | translate }}</label>
+              <input pInputText id="email" formControlName="email" type="email" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="mobile_number">{{ 'CUSTOMER_MASTER.MOBILE' | translate }}</label>
+              <input pInputText id="mobile_number" formControlName="mobile_number" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="fax">{{ 'CUSTOMER_MASTER.FAX' | translate }}</label>
+              <input pInputText id="fax" formControlName="fax" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="website">{{ 'CUSTOMER_MASTER.WEBSITE' | translate }}</label>
+              <input pInputText id="website" formControlName="website" />
+            </div>
+            <div class="flex align-items-center gap-2 md:col-span-2">
+              <p-checkbox inputId="sub_customer" formControlName="sub_customer" [binary]="true"></p-checkbox>
+              <label for="sub_customer">{{ 'CUSTOMER_MASTER.SUB_CUSTOMER' | translate }}</label>
+            </div>
+          </div>
+        </div>
+      </p-panel>
+
+      <div class="mt-3"></div>
+
+      <p-panel header="{{ 'CUSTOMER_MASTER.ADDRESS_SECTION' | translate }}" [toggleable]="true" [collapsed]="true">
+        <div formGroupName="address_info">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+            <div class="md:col-span-2 font-medium text-md mb-2">{{ 'CUSTOMER_MASTER.BILLING_ADDRESS' | translate }}</div>
+            <div formGroupName="billing_address">
+              <div class="flex flex-column gap-2">
+                <label for="b_address_line1">{{ 'CUSTOMER_MASTER.ADDRESS_LINE1' | translate }}</label>
+                <input pInputText id="b_address_line1" formControlName="address_line1" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="b_address_line2">{{ 'CUSTOMER_MASTER.ADDRESS_LINE2' | translate }}</label>
+                <input pInputText id="b_address_line2" formControlName="address_line2" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="b_city">{{ 'CUSTOMER_MASTER.CITY' | translate }}</label>
+                <input pInputText id="b_city" formControlName="city" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="b_state">{{ 'CUSTOMER_MASTER.STATE' | translate }}</label>
+                <input pInputText id="b_state" formControlName="state" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="b_country">{{ 'CUSTOMER_MASTER.COUNTRY' | translate }}</label>
+                <input pInputText id="b_country" formControlName="country" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="b_pincode">{{ 'CUSTOMER_MASTER.PINCODE' | translate }}</label>
+                <input pInputText id="b_pincode" formControlName="pincode" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex align-items-center gap-2 mt-3 md:col-span-2">
+            <p-checkbox inputId="same_as_billing" formControlName="same_as_billing" [binary]="true"></p-checkbox>
+            <label for="same_as_billing">{{ 'CUSTOMER_MASTER.SAME_AS_BILLING' | translate }}</label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+            <div class="md:col-span-2 font-medium text-md mb-2 mt-2">{{ 'CUSTOMER_MASTER.SHIPPING_ADDRESS' | translate }}</div>
+            <div formGroupName="shipping_address">
+              <div class="flex flex-column gap-2">
+                <label for="s_address_line1">{{ 'CUSTOMER_MASTER.ADDRESS_LINE1' | translate }}</label>
+                <input pInputText id="s_address_line1" formControlName="address_line1" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="s_address_line2">{{ 'CUSTOMER_MASTER.ADDRESS_LINE2' | translate }}</label>
+                <input pInputText id="s_address_line2" formControlName="address_line2" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="s_city">{{ 'CUSTOMER_MASTER.CITY' | translate }}</label>
+                <input pInputText id="s_city" formControlName="city" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="s_state">{{ 'CUSTOMER_MASTER.STATE' | translate }}</label>
+                <input pInputText id="s_state" formControlName="state" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="s_country">{{ 'CUSTOMER_MASTER.COUNTRY' | translate }}</label>
+                <input pInputText id="s_country" formControlName="country" />
+              </div>
+              <div class="flex flex-column gap-2 mt-2">
+                <label for="s_pincode">{{ 'CUSTOMER_MASTER.PINCODE' | translate }}</label>
+                <input pInputText id="s_pincode" formControlName="pincode" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-panel>
+
+      <div class="mt-3"></div>
+
+      <p-panel header="{{ 'CUSTOMER_MASTER.PAYMENT_SECTION' | translate }}" [toggleable]="true" [collapsed]="true">
+        <div formGroupName="payment_info">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+            <div class="flex flex-column gap-2">
+              <label for="payment_method">{{ 'CUSTOMER_MASTER.PAYMENT_METHOD' | translate }}</label>
+              <p-select id="payment_method" formControlName="payment_method" [options]="paymentMethodOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="terms">{{ 'CUSTOMER_MASTER.TERMS' | translate }}</label>
+              <p-select id="terms" formControlName="terms" [options]="termsOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="delivery_options">{{ 'CUSTOMER_MASTER.DELIVERY_OPTIONS' | translate }}</label>
+              <p-select id="delivery_options" formControlName="delivery_options" [options]="deliveryOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="language">{{ 'CUSTOMER_MASTER.LANGUAGE' | translate }}</label>
+              <p-select id="language" formControlName="language" [options]="languageOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="credit_limit">{{ 'CUSTOMER_MASTER.CREDIT_LIMIT' | translate }}</label>
+              <p-inputNumber id="credit_limit" formControlName="credit_limit" mode="currency" currency="INR" locale="en-IN" styleClass="w-full" />
+            </div>
+          </div>
+        </div>
+      </p-panel>
+
+      <div class="mt-3"></div>
+
+      <p-panel header="{{ 'CUSTOMER_MASTER.ADDITIONAL_SECTION' | translate }}" [toggleable]="true" [collapsed]="true">
+        <div formGroupName="additional_info">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+            <div class="flex flex-column gap-2">
+              <label for="customer_type">{{ 'CUSTOMER_MASTER.CUSTOMER_TYPE' | translate }}</label>
+              <p-select id="customer_type" formControlName="customer_type" [options]="customerTypeOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="taxes">{{ 'CUSTOMER_MASTER.TAXES' | translate }}</label>
+              <p-select id="taxes" formControlName="taxes" [options]="taxOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="opening_bal">{{ 'CUSTOMER_MASTER.OPENING_BAL' | translate }}</label>
+              <p-inputNumber id="opening_bal" formControlName="opening_bal" mode="currency" currency="INR" locale="en-IN" styleClass="w-full" />
+            </div>
+            <div class="flex flex-column gap-2">
+              <label for="date">{{ 'CUSTOMER_MASTER.DATE' | translate }}</label>
+              <p-calendar id="date" formControlName="date" dateFormat="dd/mm/yy" styleClass="w-full" />
+            </div>
+          </div>
+        </div>
+      </p-panel>
+
+      <div class="flex justify-content-end gap-4 mt-4">
+        <p-button type="submit" [label]="(isEditMode ? 'APP_EDIT' : 'APP_SAVE') | translate" severity="success" [loading]="loading" />
+        <p-button type="button" [label]="'APP_CANCEL' | translate" severity="secondary" (click)="closeDrawer()" />
+      </div>
+
+    </form>
+  </p-fluid>
+</p-drawer>
+
+<p-confirmDialog key="DeleteCustomer"></p-confirmDialog>
+<p-toast></p-toast>
+</div>

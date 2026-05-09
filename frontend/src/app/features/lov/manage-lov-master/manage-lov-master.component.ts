@@ -108,7 +108,15 @@ export class ManageLovMasterComponent implements OnInit {
   }
 
   removeRow(index: number) {
-    this.items[index].active = 'N';
+     const item = this.items[index];
+
+  // If it is newly added row, remove from array fully
+  if (!item.id) {
+    this.items.splice(index, 1);
+  } 
+    else {
+    item.active = 'N';
+  }
     this.hasChanges = true;
   }
 
@@ -184,7 +192,8 @@ export class ManageLovMasterComponent implements OnInit {
 
     this.loading = true;
 
-    const payload = this.items.map(item => ({
+    const payload = this.items.filter(item => item.active !== 'N' || item.id).
+    map(item => ({
       id: item.id || null,
       group: this.group.trim(),
       value: item.value.trim(),

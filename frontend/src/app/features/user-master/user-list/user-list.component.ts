@@ -45,7 +45,6 @@ export class UserListComponent implements OnInit {
   users: UserMaster[] = [];
   searchTerm: string = '';
   loading: boolean = false;
-
   private userMasterService = inject(UserMasterService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);

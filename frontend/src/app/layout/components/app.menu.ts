@@ -29,6 +29,14 @@ export class AppMenu {
                 { label: 'User Role Master', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] },
                 { label: 'User Master', icon: 'pi pi-fw pi-user', routerLink: ['/user-master'] }
             ]
+        },
+        { separator: true },
+        {
+            label: 'Account',
+            icon: 'pi pi-fw pi-user',
+            items: [
+                { label: 'Login', icon: 'pi pi-fw pi-sign-in', routerLink: ['/auth/login'] }
+            ]
         }
     ];
 }

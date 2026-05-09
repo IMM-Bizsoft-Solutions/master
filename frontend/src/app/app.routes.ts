@@ -65,6 +65,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/masters/product-item-master/form/item-form.component').then(m => m.ItemFormComponent)
       },
       {
+        path: 'customers',
+        loadComponent: () => import('./features/masters/customer/customer-list.component').then(m => m.CustomerListComponent)
+      },
+      {
         path: 'lov',
         loadComponent: () => import('./features/lov/lov-master/lov-master.component').then(m => m.LovMasterComponent)
       },
