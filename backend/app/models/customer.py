@@ -21,3 +21,4 @@ class Customer(Base):
     modified_date = Column(
         DateTime(timezone=True), default=func.now(), onupdate=func.now()
     )
+    key_group = Column(String(1))

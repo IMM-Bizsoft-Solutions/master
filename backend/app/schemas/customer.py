@@ -16,6 +16,8 @@ class NameContactInfo(BaseModel):
     fax: Optional[str] = None
     website: Optional[str] = None
     sub_customer: Optional[bool] = False
+    parent_customer: Optional[str] = None
+    billing_address_customer: Optional[bool] = False
 
 
 class SingleAddress(BaseModel):
@@ -56,6 +58,7 @@ class CustomerBase(BaseModel):
     active: str = "Y"
     created_by: Optional[int] = None
     modified_by: Optional[int] = None
+    key_group: str
 
 
 class CustomerCreate(CustomerBase):

@@ -150,6 +150,8 @@
         "TAXES": "Taxes",
         "OPENING_BAL": "Opening Balance",
         "DATE": "Date",
+        "PARENT_CUSTOMER": "Parent Customer",
+        "BILLING_PARENT_ADDRESS": "Use Parent's Billing Address",
         "FIELD_REQUIRED": "This field is required",
         "CUSTOMER_SAVE_SUCCESS": "Customer created successfully",
         "CUSTOMER_SAVE_ERROR": "Failed to create customer",

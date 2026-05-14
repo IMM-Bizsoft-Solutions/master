@@ -15,9 +15,10 @@ router = APIRouter(prefix="/api/customers", tags=["Customer"])
 def get_customers(
     skip: int = 0,
     limit: int = 100,
+    key_group: Optional[str] = Query(None),
     db: Session = Depends(get_db),
 ):
-    data, status_val, message = CustomerService.get_all(db, skip, limit)
+    data, status_val, message = CustomerService.get_all(db, skip, limit, key_group)
     return JSONResponse(
         content=AppResponse(
             status=status_val, message=message, result=data

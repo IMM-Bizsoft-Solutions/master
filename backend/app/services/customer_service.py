@@ -16,6 +16,7 @@ class CustomerService:
             "payment_info": customer.payment_info,
             "additional_info": customer.additional_info,
             "active": customer.active,
+            "key_group":customer.key_group,
             "created_by": customer.created_by,
             "modified_by": customer.modified_by,
             "created_date": customer.created_date.isoformat()
@@ -28,11 +29,11 @@ class CustomerService:
 
     @staticmethod
     def get_all(
-        db: Session, skip: int = 0, limit: int = 100
+        db: Session, skip: int = 0, limit: int = 100, key_group: Optional[str] = None 
     ) -> Tuple[List[Dict[str, Any]], str, str]:
         customers = (
             db.query(Customer)
-            .filter(Customer.active == "Y")
+            .filter(Customer.active == "Y" ,Customer.key_group == key_group)
             .offset(skip)
             .limit(limit)
             .all()
@@ -54,18 +55,20 @@ class CustomerService:
         )
 
     @staticmethod
-    def get_by_email(db: Session, email: str) -> Optional[Customer]:
+    def get_by_email(db: Session, email: str,key_group:str) -> Optional[Customer]:
         return (
             db.query(Customer)
-            .filter(Customer.name_contact_info["email"].astext == email)
+            .filter(Customer.name_contact_info["email"].astext == email,
+                    Customer.key_group == key_group)
             .first()
         )
 
     @staticmethod
-    def get_by_mobile(db: Session, mobile_number: str) -> Optional[Customer]:
+    def get_by_mobile(db: Session, mobile_number: str,key_group:str) -> Optional[Customer]:
         return (
             db.query(Customer)
-            .filter(Customer.name_contact_info["mobile_number"].astext == mobile_number)
+            .filter(Customer.name_contact_info["mobile_number"].astext == mobile_number,
+                    Customer.key_group == key_group)
             .first()
         )
 
@@ -75,14 +78,14 @@ class CustomerService:
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
         email = customer.name_contact_info.email
         mobile = customer.name_contact_info.mobile_number
-
+        key_group = customer.key_group
         if email:
-            existing = CustomerService.get_by_email(db, email)
+            existing = CustomerService.get_by_email(db, email,key_group)
             if existing:
                 return (None, Status.ERROR, "Email already exists")
 
         if mobile:
-            existing = CustomerService.get_by_mobile(db, mobile)
+            existing = CustomerService.get_by_mobile(db, mobile,key_group)
             if existing:
                 return (None, Status.ERROR, "Mobile number already exists")
 
@@ -106,14 +109,14 @@ class CustomerService:
 
         email = customer.name_contact_info.email
         mobile = customer.name_contact_info.mobile_number
-
+        key_group = customer.key_group
         if email:
-            existing = CustomerService.get_by_email(db, email)
+            existing = CustomerService.get_by_email(db, email,key_group)
             if existing and existing.id != customer_id:
                 return (None, Status.ERROR, "Email already exists")
 
         if mobile:
-            existing = CustomerService.get_by_mobile(db, mobile)
+            existing = CustomerService.get_by_mobile(db, mobile,key_group)
             if existing and existing.id != customer_id:
                 return (None, Status.ERROR, "Mobile number already exists")
 

@@ -9,7 +9,7 @@ export class CustomerService {
   private http = inject(HttpClient);
 
   getAll(): Observable<Customer[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
+    return this.http.get<any>(this.apiUrl,{params:{key_group:'C'}}).pipe(
       map(res => res.result as Customer[])
     );
   }

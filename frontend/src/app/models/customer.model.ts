@@ -10,6 +10,8 @@ export interface NameContactInfo {
   fax?: string;
   website?: string;
   sub_customer?: boolean;
+  parent_customer?: string;
+  billing_address_customer?: boolean;
 }
 
 export interface SingleAddress {
@@ -39,7 +41,7 @@ export interface AdditionalInfo {
   customer_type?: string;
   taxes?: string;
   opening_bal?: number;
-  date?: string;
+  date?: any;
 }
 
 export interface Customer {
@@ -49,6 +51,7 @@ export interface Customer {
   payment_info: PaymentInfo | null;
   additional_info: AdditionalInfo | null;
   active: string;
+  key_group: string;
   created_by: number | null;
   modified_by: number | null;
   created_date: string | null;
@@ -61,6 +64,7 @@ export interface CustomerFormData {
   payment_info?: PaymentInfo;
   additional_info?: AdditionalInfo;
   active: string;
+  key_group: string;
   created_by?: number;
   modified_by?: number;
 }

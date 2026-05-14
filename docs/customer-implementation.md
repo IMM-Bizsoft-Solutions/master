@@ -190,3 +190,7 @@ User clicks Add/Edit
 | Frontend i18n | `en.json` -> `CUSTOMER_MASTER` | Translation keys used in template via `| translate` |
 | PrimeNG Modules | `@Component.imports` in `.ts` | PrimeNG docs v19 for component API |
 | Styling | Tailwind utility classes in `.html` | Tailwind CSS v3 docs |
+
+
+  Session   Customer implementation guide
+  Continue  opencode -s ses_1e537c883ffecmRs3IHuNzMOHU
