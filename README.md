@@ -1,4 +1,4 @@
-# Masters Module - Accounting System
+## Masters Module - Accounting System
 
 ## Overview
 This is the Masters Module of the accounting system.
