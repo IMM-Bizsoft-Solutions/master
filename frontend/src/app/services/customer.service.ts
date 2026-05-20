@@ -14,6 +14,12 @@ export class CustomerService {
     );
   }
 
+  getAllVendor(): Observable<Customer[]>{
+    return this.http.get<any>(this.apiUrl,{params:{key_group:'V'}}).pipe(
+      map(res => res.result as Customer[])
+    )
+  }
+
   getById(id: string): Observable<Customer> {
     return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
       map(res => res.result as Customer)

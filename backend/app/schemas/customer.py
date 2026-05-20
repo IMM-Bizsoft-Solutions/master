@@ -41,6 +41,8 @@ class PaymentInfo(BaseModel):
     delivery_options: Optional[str] = None
     language: Optional[str] = None
     credit_limit: Optional[float] = 0
+    bank_account_number: Optional[str] = None
+    IFSC_code: Optional[str] = None
 
 
 class AdditionalInfo(BaseModel):
@@ -48,6 +50,11 @@ class AdditionalInfo(BaseModel):
     taxes: Optional[str] = None
     opening_bal: Optional[float] = 0
     date: Optional[dt.date] = None
+    business_id: Optional[str] = None
+    billing_rate: Optional[float] = 0
+    terms: Optional[str] = None
+    account_number: Optional[str] = None
+    expense_category: Optional[str] = None
 
 
 class CustomerBase(BaseModel):

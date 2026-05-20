@@ -35,6 +35,8 @@ export interface PaymentInfo {
   delivery_options?: string;
   language?: string;
   credit_limit?: number;
+  bank_account_number?: string;
+  IFSC_code?: string;
 }
 
 export interface AdditionalInfo {
@@ -42,6 +44,11 @@ export interface AdditionalInfo {
   taxes?: string;
   opening_bal?: number;
   date?: any;
+  business_id?: string;
+  billing_rate?: number;
+  terms?: string;
+  account_number?: string;
+  expense_category?: string;
 }
 
 export interface Customer {

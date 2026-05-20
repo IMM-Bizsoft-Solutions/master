@@ -23,7 +23,8 @@ export class AppMenu {
             icon: 'pi pi-fw pi-database',
             items: [
                 { label: 'Ledger Master', icon: 'pi pi-fw pi-book', routerLink: ['/ledgers'] },
-                { label: 'Customer/Vendor Master', icon: 'pi pi-fw pi-users', routerLink: ['/parties'] },
+                { label: 'Customer Master', icon: 'pi pi-fw pi-users', routerLink: ['/customers'] },
+                { label: 'Vendor Master', icon: 'pi pi-fw pi-truck', routerLink: ['/vendors'] },
                 { label: 'Product/Item Master', icon: 'pi pi-fw pi-box', routerLink: ['/items'] },
                 { label: 'LOV Master', icon: 'pi pi-fw pi-list', routerLink: ['/lov'] },
                 { label: 'User Role Master', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] },

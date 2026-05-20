@@ -37,6 +37,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/masters/customer/customer-list.component').then(m => m.CustomerListComponent)
       },
       {
+        path: 'vendors',
+        loadComponent: () => import('./features/masters/vendor/vendor.component').then(m => m.VendorComponent)
+      },
+      {
         path: 'lov',
         loadComponent: () => import('./features/lov/lov-master/lov-master.component').then(m => m.LovMasterComponent)
       },
