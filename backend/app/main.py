@@ -7,12 +7,13 @@ from app.routers import (
     user_master,
     system_setting,
     auth,
-    customer,
+    party,
+    ledger_group,
 )
 
 app = FastAPI(
     title="Masters Module API",
-    description="API for Product/Item, Customer, and LOV masters",
+    description="API for Product/Item, Party, and LOV masters",
     version="1.0.0",
 )
 
@@ -32,7 +33,8 @@ app.include_router(user_role.modules_router)
 app.include_router(user_master.router)
 app.include_router(system_setting.router)
 app.include_router(auth.router)
-app.include_router(customer.router)
+app.include_router(party.router)
+app.include_router(ledger_group.router)
 
 
 @app.get("/")

@@ -5,7 +5,7 @@ import { Customer, CustomerFormData } from '../models/customer.model';
 
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
-  private apiUrl = 'http://localhost:8000/api/customers';
+  private apiUrl = 'http://localhost:8000/api/parties';
   private http = inject(HttpClient);
 
   getAll(): Observable<Customer[]> {

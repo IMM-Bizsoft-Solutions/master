@@ -33,6 +33,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/masters/product-item-master/form/item-form.component').then(m => m.ItemFormComponent)
       },
       {
+        path: 'ledger-groups',
+        loadComponent: () => import('./features/masters/ledger-group/ledger-group.component').then(m => m.LedgerGroupComponent)
+      },
+      {
         path: 'customers',
         loadComponent: () => import('./features/masters/customer/customer-list.component').then(m => m.CustomerListComponent)
       },

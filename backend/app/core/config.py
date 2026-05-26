@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings
 from typing import Optional
 
@@ -8,6 +9,9 @@ class Settings(BaseSettings):
     DATABASE_NAME: str = "masters_db"
     DATABASE_USER: str = "postgres"
     DATABASE_PASSWORD: str = "Admin01"
+
+    # Allow direct DATABASE_URL override from env/.env
+    database_url_direct: Optional[str] = Field(default=None, alias="DATABASE_URL")
 
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000
@@ -20,6 +24,8 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
+        if self.database_url_direct:
+            return self.database_url_direct
         return f"postgresql://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
 
     model_config = {"env_file": "../.env", "case_sensitive": True, "extra": "ignore"}

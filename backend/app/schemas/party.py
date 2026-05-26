@@ -57,7 +57,7 @@ class AdditionalInfo(BaseModel):
     expense_category: Optional[str] = None
 
 
-class CustomerBase(BaseModel):
+class PartyBase(BaseModel):
     name_contact_info: NameContactInfo
     address_info: Optional[AddressInfo] = None
     payment_info: Optional[PaymentInfo] = None
@@ -68,15 +68,15 @@ class CustomerBase(BaseModel):
     key_group: str
 
 
-class CustomerCreate(CustomerBase):
+class PartyCreate(PartyBase):
     pass
 
 
-class CustomerUpdate(CustomerBase):
+class PartyUpdate(PartyBase):
     pass
 
 
-class CustomerResponse(CustomerBase):
+class PartyResponse(PartyBase):
     id: UUID
     created_date: Optional[dt.datetime] = None
     modified_date: Optional[dt.datetime] = None

@@ -1,0 +1,133 @@
+<div class="card flex flex-col gap-4 w-full">
+  <div class="flex justify-between">
+    <div class="flex justify-content-start">
+      <div class="font-semibold text-xl mb-4">{{ 'LEDGER_GROUP_MASTER.LEDGER-GROUP-MASTER' | translate }}</div>
+    </div>
+  </div>
+    
+  <p-table 
+    #dt 
+    [value]="ledgerGroups" 
+    [paginator]="true" 
+    [rows]="10" 
+    [rowsPerPageOptions]="[10, 25, 50]"
+    [globalFilterFields]="['name', 'key_group', 'balance_type']"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    styleClass="p-datatable-striped"
+    [loading]="loading"
+    editMode="row"
+    dataKey="id"
+    [editingRowKeys]="editingRowKeys"
+    (onRowEditInit)="onRowEditInit($event)"
+    (onRowEditSave)="onRowEditSave($event)"
+    (onRowEditCancel)="onRowEditCancel($event)">
+    
+    <ng-template pTemplate="caption"> 
+      <div class="flex justify-between items-center flex-col sm:flex-row"> 
+        <button pButton label="Clear" class="p-button-outlined mb-2" icon="pi pi-filter-slash"
+          (click)="clear(dt)"></button> 
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon><i class="pi pi-search"></i></p-inputicon> 
+          <input pInputText type="text" (input)="filterLedgerGroups($event,dt)" placeholder="{{'APP_SEARCH' | translate}}" />
+        </p-iconfield>
+      </div> 
+    </ng-template>
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="name" style="width: 40%">
+          {{ 'LEDGER_GROUP_MASTER.NAME' | translate }} <p-sortIcon field="name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="key_group" style="width: 25%">
+          {{ 'LEDGER_GROUP_MASTER.CATEGORY' | translate }} <p-sortIcon field="key_group"></p-sortIcon>
+        </th>
+        <th pSortableColumn="balance_type" style="width: 15%">
+          {{ 'LEDGER_GROUP_MASTER.BALANCE_TYPE' | translate }} <p-sortIcon field="balance_type"></p-sortIcon>
+        </th>
+        <th style="width: 20%">{{ 'APP_ACTION' | translate }}</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-rowData let-editing="editing" let-ri="rowIndex">
+      <tr [pEditableRow]="rowData">
+        <td>
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <input 
+                pInputText 
+                type="text" 
+                [(ngModel)]="rowData.name" 
+                required 
+                class="w-full" />
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ rowData.name }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td>
+          {{ getCategoryLabel(rowData.key_group) }}
+        </td>
+        <td>
+          {{ rowData.balance_type || '-' }}
+        </td>
+        <td>
+          <div class="flex align-items-center gap-2">
+            <!-- Edit Row Buttons -->
+            <button 
+              *ngIf="!editing" 
+              pButton 
+              pRipple 
+              type="button" 
+              pRowEditorInit 
+              icon="pi pi-pencil" 
+              class="p-button-sm p-button-text" 
+              [pTooltip]="'APP_EDIT' | translate">
+            </button>
+            <button 
+              *ngIf="editing" 
+              pButton 
+              pRipple 
+              type="button" 
+              pRowEditorSave 
+              icon="pi pi-check" 
+              class="p-button-sm p-button-text p-button-success" 
+              [pTooltip]="'APP_SAVE' | translate">
+            </button>
+            <button 
+              *ngIf="editing" 
+              pButton 
+              pRipple 
+              type="button" 
+              pRowEditorCancel 
+              icon="pi pi-times" 
+              class="p-button-sm p-button-text p-button-danger" 
+              [pTooltip]="'APP_CANCEL' | translate">
+            </button>
+
+            <!-- Delete Button (Hidden if is_system is Y) -->
+            <button 
+              *ngIf="!editing && rowData.is_system !== 'Y'" 
+              pButton 
+              pRipple 
+              type="button" 
+              icon="pi pi-trash" 
+              class="p-button-sm p-button-text p-button-danger" 
+              [pTooltip]="'APP_DELETE' | translate" 
+              (click)="confirmDelete(rowData)">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="text-center">{{ 'APP_NO_DATA' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-confirmDialog key="DeleteLedgerGroup"></p-confirmDialog>
+  <p-toast></p-toast>
+</div>

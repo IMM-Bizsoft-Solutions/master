@@ -4,21 +4,21 @@ from sqlalchemy.orm import Session
 from typing import Optional
 from uuid import UUID
 from app.core.database import get_db
-from app.schemas.customer import CustomerCreate, CustomerUpdate
+from app.schemas.party import PartyCreate, PartyUpdate
 from app.schemas.response import AppResponse, Status
-from app.services.customer_service import CustomerService
+from app.services.party_service import PartyService
 
-router = APIRouter(prefix="/api/customers", tags=["Customer"])
+router = APIRouter(prefix="/api/parties", tags=["Party"])
 
 
 @router.get("")
-def get_customers(
+def get_parties(
     skip: int = 0,
     limit: int = 100,
     key_group: Optional[str] = Query(None),
     db: Session = Depends(get_db),
 ):
-    data, status_val, message = CustomerService.get_all(db, skip, limit, key_group)
+    data, status_val, message = PartyService.get_all(db, skip, limit, key_group)
     return JSONResponse(
         content=AppResponse(
             status=status_val, message=message, result=data
@@ -26,9 +26,9 @@ def get_customers(
     )
 
 
-@router.get("/{customer_id}")
-def get_customer(customer_id: UUID, db: Session = Depends(get_db)):
-    data, status_val, message = CustomerService.get_by_id(db, customer_id)
+@router.get("/{party_id}")
+def get_party(party_id: UUID, db: Session = Depends(get_db)):
+    data, status_val, message = PartyService.get_by_id(db, party_id)
     status_code = 404 if status_val == Status.ERROR else 200
     return JSONResponse(
         content=AppResponse(
@@ -39,8 +39,8 @@ def get_customer(customer_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.post("", status_code=201)
-def create_customer(customer: CustomerCreate, db: Session = Depends(get_db)):
-    data, status_val, message = CustomerService.create(db, customer)
+def create_party(party: PartyCreate, db: Session = Depends(get_db)):
+    data, status_val, message = PartyService.create(db, party)
     status_code = 400 if status_val == Status.ERROR else 201
     return JSONResponse(
         content=AppResponse(
@@ -50,11 +50,9 @@ def create_customer(customer: CustomerCreate, db: Session = Depends(get_db)):
     )
 
 
-@router.put("/{customer_id}")
-def update_customer(
-    customer_id: UUID, customer: CustomerUpdate, db: Session = Depends(get_db)
-):
-    data, status_val, message = CustomerService.update(db, customer_id, customer)
+@router.put("/{party_id}")
+def update_party(party_id: UUID, party: PartyUpdate, db: Session = Depends(get_db)):
+    data, status_val, message = PartyService.update(db, party_id, party)
     status_code = 404 if status_val == Status.ERROR else 200
     return JSONResponse(
         content=AppResponse(
@@ -64,11 +62,11 @@ def update_customer(
     )
 
 
-@router.patch("/{customer_id}/active")
-def update_customer_active(
-    customer_id: UUID, active: str = Query(...), db: Session = Depends(get_db)
+@router.patch("/{party_id}/active")
+def update_party_active(
+    party_id: UUID, active: str = Query(...), db: Session = Depends(get_db)
 ):
-    data, status_val, message = CustomerService.update_active(db, customer_id, active)
+    data, status_val, message = PartyService.update_active(db, party_id, active)
     status_code = 400 if status_val == Status.ERROR else 200
     return JSONResponse(
         content=AppResponse(
@@ -78,9 +76,9 @@ def update_customer_active(
     )
 
 
-@router.delete("/{customer_id}")
-def delete_customer(customer_id: UUID, db: Session = Depends(get_db)):
-    _, status_val, message = CustomerService.delete(db, customer_id)
+@router.delete("/{party_id}")
+def delete_party(party_id: UUID, db: Session = Depends(get_db)):
+    _, status_val, message = PartyService.delete(db, party_id)
     status_code = 404 if status_val == Status.ERROR else 200
     return JSONResponse(
         content=AppResponse(
