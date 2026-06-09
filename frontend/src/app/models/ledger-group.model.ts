@@ -1,4 +1,5 @@
 export interface LedgerGroup {
+  isNew: any;
   id: string;
   name: string;
   parent_id?: string | null;

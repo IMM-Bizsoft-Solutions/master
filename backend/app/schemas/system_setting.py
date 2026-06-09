@@ -6,7 +6,6 @@ from uuid import UUID
 
 class SystemSettingBase(BaseModel):
     key_name: str = Field(..., max_length=100)
-    key_text: str = Field(..., max_length=500)
     key_value: str = Field(..., max_length=100)
     key_type: str = "U"
     active: str = "Y"
@@ -19,7 +18,6 @@ class SystemSettingCreate(SystemSettingBase):
 
 class SystemSettingUpdate(BaseModel):
     key_name: Optional[str] = Field(None, max_length=100)
-    key_text: Optional[str] = Field(None, max_length=500)
     key_value: Optional[str] = Field(None, max_length=100)
     key_type: Optional[str] = None
     active: Optional[str] = None

@@ -59,6 +59,7 @@ export interface Customer {
   additional_info: AdditionalInfo | null;
   active: string;
   key_group: string;
+  ledger_id: string | null;
   created_by: number | null;
   modified_by: number | null;
   created_date: string | null;

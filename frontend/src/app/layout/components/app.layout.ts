@@ -112,8 +112,7 @@ export class AppLayout {
     }
 
     containerClass = computed(() => {
-        const layoutConfig =   this.layoutService.layoutConfig();
-        layoutConfig.menuMode = 'horizontal'
+        const layoutConfig = this.layoutService.layoutConfig();
         const layoutState = this.layoutService.layoutState();
 
         return {

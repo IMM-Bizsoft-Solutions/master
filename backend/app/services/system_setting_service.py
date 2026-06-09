@@ -32,7 +32,6 @@ class SystemSettingService:
                         ).update(
                             {
                                 "key_name": item.get("keyName", ""),
-                                "key_text": item.get("keyText", ""),
                                 "key_value": item.get("keyValue", ""),
                                 "key_type": item.get("keyType", "S"),
                                 "active": item.get("active", "Y"),
@@ -44,7 +43,6 @@ class SystemSettingService:
                 else:
                     db_setting = SystemSetting(
                         key_name=item.get("keyName", ""),
-                        key_text=item.get("keyText", ""),
                         key_value=item.get("keyValue", ""),
                         key_type=item.get("keyType", "S"),
                         active=item.get("active", "Y"),
@@ -64,7 +62,6 @@ class SystemSettingService:
         return {
             "id": str(setting.id),
             "keyName": setting.key_name,
-            "keyText": setting.key_text,
             "keyValue": setting.key_value,
             "keyType": setting.key_type,
             "active": setting.active,

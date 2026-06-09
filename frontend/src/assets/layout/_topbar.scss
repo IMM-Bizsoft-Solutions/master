@@ -1,3 +1,33 @@
+.menu-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    line-height: 2.5rem;
+    text-align: center;
+    color: var(--text-color);
+    overflow: hidden;
+    border-radius: 99px;
+    background: transparent;
+    transition:
+        background-color var(--transition-duration),
+        box-shadow var(--transition-duration);
+    display: block;
+    cursor: pointer;
+    outline: 0 none;
+
+    &:hover {
+        @apply hover:bg-white dark:hover:bg-surface-800;
+    }
+
+    &:focus {
+        box-shadow: var(--focus-ring-shadow);
+    }
+
+    i {
+        line-height: inherit;
+        font-size: 1.125rem;
+    }
+}
+
 .layout-topbar {
     padding: 0.75rem 0.5rem;
     position: static;
@@ -16,36 +46,6 @@
 
         .horizontal-logo {
             display: none;
-        }
-    }
-
-    .menu-button {
-        width: 2.5rem;
-        height: 2.5rem;
-        line-height: 2.5rem;
-        text-align: center;
-        color: var(--text-color);
-        overflow: hidden;
-        border-radius: 99px;
-        background: transparent;
-        transition:
-            background-color var(--transition-duration),
-            box-shadow var(--transition-duration);
-        display: block;
-        cursor: pointer;
-        outline: 0 none;
-
-        &:hover {
-            @apply hover:bg-white dark:hover:bg-surface-800;
-        }
-
-        &:focus {
-            box-shadow: var(--focus-ring-shadow);
-        }
-
-        i {
-            line-height: inherit;
-            font-size: 1.125rem;
         }
     }
 
@@ -73,7 +73,7 @@
         display: flex;
         align-items: center;
 
-        > li {
+        >li {
             margin-left: 1rem;
             position: relative;
 
@@ -82,7 +82,7 @@
             }
 
             &.profile-item {
-                > a {
+                >a {
                     width: auto;
                     height: auto;
                     display: flex;
@@ -97,7 +97,7 @@
                 }
             }
 
-            > a {
+            >a {
                 width: 2.5rem;
                 height: 2.5rem;
                 line-height: 2.5rem;

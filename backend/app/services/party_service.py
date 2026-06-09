@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from app.models.party import Party
+from app.models.ledger import Ledger
+from app.models.ledger_group import LedgerGroup
 from app.schemas.party import PartyCreate, PartyUpdate
 from app.schemas.response import Status
 from typing import List, Optional, Tuple, Any, Dict
@@ -17,6 +19,7 @@ class PartyService:
             "additional_info": party.additional_info,
             "active": party.active,
             "key_group": party.key_group,
+            "ledger_id": str(party.ledger_id) if party.ledger_id else None,
             "created_by": party.created_by,
             "modified_by": party.modified_by,
             "created_date": party.created_date.isoformat()
@@ -26,6 +29,25 @@ class PartyService:
             if party.modified_date
             else None,
         }
+
+    @staticmethod
+    def _get_ledger_group_for_party(
+        db: Session, key_group: str
+    ) -> Optional[LedgerGroup]:
+        name = "Sundry Debtors" if key_group == "C" else "Sundry Creditors"
+        return (
+            db.query(LedgerGroup)
+            .filter(LedgerGroup.name == name, LedgerGroup.active == "Y")
+            .first()
+        )
+
+    @staticmethod
+    def _derive_ledger_name(name_contact_info: Any) -> str:
+        return (
+            name_contact_info.get("display_name")
+            or f"{name_contact_info.get('first_name', '')} {name_contact_info.get('last_name', '')}".strip()
+            or name_contact_info.get("company_name", "")
+        )
 
     @staticmethod
     def get_all(
@@ -97,6 +119,31 @@ class PartyService:
 
         db_party = Party(**party.model_dump(mode="json"))
         db.add(db_party)
+        db.flush()
+
+        group = PartyService._get_ledger_group_for_party(db, party.key_group)
+        if group:
+            name = PartyService._derive_ledger_name(
+                party.name_contact_info.model_dump()
+            )
+            db_ledger = Ledger(
+                name=name,
+                ledger_group_id=group.id,
+                balance_type=group.balance_type,
+                opening_balance=party.additional_info.opening_bal
+                if party.additional_info
+                else None,
+                opening_balance_date=party.additional_info.date
+                if party.additional_info
+                else None,
+                active=party.active,
+                created_by=party.created_by,
+                is_system="N",
+            )
+            db.add(db_ledger)
+            db.flush()
+            db_party.ledger_id = db_ledger.id
+
         db.commit()
         db.refresh(db_party)
         return (
@@ -129,6 +176,21 @@ class PartyService:
         for key, value in party.model_dump(mode="json").items():
             setattr(db_party, key, value)
 
+        if db_party.ledger_id:
+            db_ledger = db.query(Ledger).filter(Ledger.id == db_party.ledger_id).first()
+            if db_ledger:
+                db_ledger.name = PartyService._derive_ledger_name(
+                    party.name_contact_info.model_dump()
+                )
+                db_ledger.opening_balance = (
+                    party.additional_info.opening_bal if party.additional_info else None
+                )
+                db_ledger.opening_balance_date = (
+                    party.additional_info.date if party.additional_info else None
+                )
+                db_ledger.active = party.active
+                db_ledger.modified_by = party.modified_by
+
         db.commit()
         db.refresh(db_party)
         return (
@@ -149,6 +211,12 @@ class PartyService:
             return (None, Status.ERROR, "Customer not found")
 
         db_party.active = active
+
+        if db_party.ledger_id:
+            db_ledger = db.query(Ledger).filter(Ledger.id == db_party.ledger_id).first()
+            if db_ledger:
+                db_ledger.active = active
+
         db.commit()
         db.refresh(db_party)
         return (
@@ -164,5 +232,11 @@ class PartyService:
             return (False, Status.ERROR, "Customer not found")
 
         db_party.active = "N"
+
+        if db_party.ledger_id:
+            db_ledger = db.query(Ledger).filter(Ledger.id == db_party.ledger_id).first()
+            if db_ledger:
+                db_ledger.active = "N"
+
         db.commit()
         return (True, Status.SUCCESS, "Customer data removed successfully")

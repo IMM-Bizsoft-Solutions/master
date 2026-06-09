@@ -37,6 +37,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/masters/ledger-group/ledger-group.component').then(m => m.LedgerGroupComponent)
       },
       {
+        path: 'ledgers',
+        loadComponent: () => import('./features/masters/ledger/ledger.component').then(m => m.LedgerComponent)
+      },
+      {
         path: 'customers',
         loadComponent: () => import('./features/masters/customer/customer-list.component').then(m => m.CustomerListComponent)
       },
@@ -79,6 +83,10 @@ export const routes: Routes = [
       {
         path: 'user-master/manage/:id',
         loadComponent: () => import('./features/user-master/manage-user/manage-user.component').then(m => m.ManageUserComponent)
+      },
+      {
+        path: 'system-setting',
+        loadComponent: () => import('./features/system-setting/system-setting.component').then(m => m.SystemSettingComponent)
       }
     ]
   },

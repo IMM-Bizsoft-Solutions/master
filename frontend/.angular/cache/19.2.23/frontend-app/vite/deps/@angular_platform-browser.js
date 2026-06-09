@@ -28,8 +28,7 @@ import {
   withI18nSupport,
   withIncrementalHydration,
   withNoHttpTransferCache
-} from "./chunk-GXNUBKPF.js";
-import "./chunk-RYM2UAB6.js";
+} from "./chunk-WQ4H454X.js";
 import {
   DomRendererFactory2,
   EVENT_MANAGER_PLUGINS,
@@ -41,10 +40,11 @@ import {
 import {
   getDOM
 } from "./chunk-PP5S64EH.js";
+import "./chunk-RYM2UAB6.js";
 import "./chunk-DQ3G4XHE.js";
 import "./chunk-EDQVI4WG.js";
-import "./chunk-WPM5VTLQ.js";
 import "./chunk-PEBH6BBU.js";
+import "./chunk-WPM5VTLQ.js";
 import "./chunk-4S3KYZTJ.js";
 import "./chunk-WDMUDEB6.js";
 export {

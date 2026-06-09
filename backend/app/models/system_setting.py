@@ -10,7 +10,6 @@ class SystemSetting(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     key_name = Column(String(100))
-    key_text = Column(String(500))
     key_value = Column(String(100))
     key_type = Column(String(1))
     active = Column(String(1), default="Y")

@@ -8,13 +8,14 @@ import { CommonModule } from '@angular/common';
     selector: '[app-sidebar]',
     standalone: true,
     imports: [CommonModule, AppMenu, RouterModule],
-    template: ` <div class="layout-sidebar" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+    template: ` 
+    <div class="layout-sidebar" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
         <div class="sidebar-header">
-            <a class="logo" [routerLink]="['/']">
-                <span class="app-name text-4xl font-bold leading-normal">[TEST NAME]</span></a
-            >
+           <a class="logo" [routerLink]="['/']">  
+           <span class="app-name text-2xl font-bold leading-normal">Company name</span></a>
             <button class="layout-sidebar-anchor z-2" type="button" (click)="anchor()"></button>
         </div>
+        
 
         <div #menuContainer class="layout-menu-container">
             <div app-menu></div>

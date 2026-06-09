@@ -117,7 +117,7 @@ export class AppMenuitem implements OnInit, OnDestroy {
 
     @HostBinding('class.active-menuitem')
     get activeClass() {
-        return this.active && !this.root;
+        return this.active;
     }
 
     active = false;
@@ -131,7 +131,7 @@ export class AppMenuitem implements OnInit, OnDestroy {
     get submenuAnimation() {
         if (this.layoutService.isDesktop() && (this.layoutService.isHorizontal() || this.layoutService.isSlim() || this.layoutService.isCompact())) {
             return this.active ? 'visible' : 'hidden';
-        } else return this.root ? 'expanded' : this.active ? 'expanded' : 'collapsed';
+        } else return this.active ? 'expanded' : 'collapsed';
     }
 
     isSlim = computed(() => this.layoutService.isSlim());

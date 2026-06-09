@@ -18,7 +18,7 @@
     "APP_SUCCESS": "Success",
     "APP_ERROR": "Error",
     "APP_WARNING": "Warning",
-    "APP_NO_DATA":"No Data",
+    "APP_NO_DATA": "No Data",
     "LOV_MASTER": {
         "LOV-MASTER": "LOV Master",
         "CREATE_LOV": "Create LOV",
@@ -41,7 +41,6 @@
         "NO_ITEMS_GROUP": "No items in this group",
         "SEARCH_LOV": "Search LOV"
     },
-
     "ROLE_MASTER": {
         "ROLE-MASTER": "Role Master",
         "SERACH_ROLE": "Search Role",
@@ -66,14 +65,12 @@
         "ROLE_LOAD_FEATURES_ERROR": "Failed to load features",
         "ROLE_DELETE_CONF": "Are you sure you want to delete this role?"
     },
-
     "VALIDATION": {
         "REQUIRED": "This field is required",
         "ROLE_CODE_REQUIRED": "Role Code is required",
         "ROLE_NAME_REQUIRED": "Role Name is required",
         "VALIDATION_MSG": "Please fill all required fields"
     },
-
     "USER_MASTER": {
         "USER-MASTER": "User Master",
         "USER_LIST": "User List",
@@ -106,7 +103,6 @@
         "ROLE_REQUIRED": "Please assign at least one role",
         "USER_DELETE_CONF": "Are you sure you want to delete this user?"
     },
-
     "CUSTOMER_MASTER": {
         "CUSTOMER-MASTER": "Customer Master",
         "NAME": "Name",
@@ -158,7 +154,6 @@
         "CUSTOMER_UPDATE_SUCCESS": "Customer updated successfully",
         "CUSTOMER_UPDATE_ERROR": "Failed to update customer"
     },
-
     "VENDOR_MASTER": {
         "VENDOR-MASTER": "Vendor Master",
         "NAME": "Name",
@@ -225,6 +220,41 @@
         "SAVE_ERROR": "Failed to create ledger group",
         "UPDATE_SUCCESS": "Ledger group updated successfully",
         "UPDATE_ERROR": "Failed to update ledger group",
-        "FIELD_REQUIRED": "This field is required"
+        "NAME_REQUIRED": "Name field is required",
+        "CAT_REQUIRED": "Category field is required",
+        "BAL_REQUIRED": "Balance Type must be DR or CR"
+    },
+    "LEDGER_MASTER": {
+        "LEDGER": "Ledger",
+        "LEDGER-MASTER": "Ledger Master",
+        "NAME": "Name",
+        "LEDGER_GROUP": "Ledger Group",
+        "BALANCE_TYPE": "Balance Type",
+        "OPENING_BAL": "Opening Balance",
+        "PRIMARY_CATEGORY": "Primary Category",
+        "MAIN_CATEGORY": "Main Category",
+        "SUB_CATEGORY": "Sub Category",
+        "DATE": "Date",
+        "DESCRIPTION": "Description",
+        "FIELD_REQUIRED": "This field is required",
+        "LEDGER_LOAD_ERROR": "Failed to load ledgers",
+        "LEDGER_LOAD_GROUPS_ERROR": "Failed to load ledger groups",
+        "LEDGER_SAVE_SUCCESS": "Ledger created successfully",
+        "LEDGER_SAVE_ERROR": "Failed to create ledger",
+        "LEDGER_UPDATE_SUCCESS": "Ledger updated successfully",
+        "LEDGER_UPDATE_ERROR": "Failed to update ledger",
+        "LEDGER_DELETE_CONF": "Are you sure you want to delete this ledger?",
+        "LEDGER_DELETE_SUCCESS": "Ledger deleted successfully",
+        "LEDGER_DELETE_ERROR": "Failed to delete ledger"
+    },
+    "SYSTEM_SETTING": {
+        "SYS_NAME": "System Setting",
+        "NAME": "Name",
+        "VALUE": "Value",
+        "SMS_EMAIL": "Sms&Email",
+        "SYSTEM": "System",
+        "SYSTEM_ERR_MSG": "Enter the value",
+        "SYSTM_SUCS": "Data saved Successfully.",
+        "SEARCH_SYSTM_NAME": "Search KeyName"
     }
 }

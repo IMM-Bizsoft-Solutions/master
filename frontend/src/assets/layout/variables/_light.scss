@@ -1,5 +1,5 @@
 :root {
-    --surface-ground: linear-gradient(180deg, #e0f5e1 0%, rgba(170, 239, 172, 0.06) 111.26%);
+    --surface-ground: linear-gradient(180deg, #e6fbe7 0%, rgba(220, 31, 31, 0.06) 111.26%);
     --surface-card: rgba(255, 255, 255, 0.95);
     --popover-background: #ffffff;
     --popover-border-color: var(--surface-border);
@@ -10,12 +10,12 @@
     --menu-bg-color: #115500;
     --menu-bg-color-alt: #18590A;
     --topbar-bg-color: #ffffff;
-        /* ADD THESE — referenced in layout SCSS but missing in yours */
+    /* ADD THESE — referenced in layout SCSS but missing in yours */
     --text-color: #495057;
     --text-color-secondary: #6c757d;
     --surface-border: #dee2e6;
     --icon-primary-color: #115500;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
     --radius-md: 8px;
     --scrollbar-track: #f1f1f1;
     --scrollbar-thumb: #c1c1c1;

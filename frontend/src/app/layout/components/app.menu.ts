@@ -19,24 +19,42 @@ import { AppMenuitem } from './app.menuitem';
 export class AppMenu {
     model: any[] = [
         {
-            label: 'Masters',
-            icon: 'pi pi-fw pi-database',
+            label: 'Sales',
+            icon: 'pi pi-fw pi-shopping-cart',
             items: [
-                { label: 'Ledger Master', icon: 'pi pi-fw pi-book', routerLink: ['/ledgers'] },
-                { label: 'Customer Master', icon: 'pi pi-fw pi-users', routerLink: ['/customers'] },
-                { label: 'Vendor Master', icon: 'pi pi-fw pi-truck', routerLink: ['/vendors'] },
-                { label: 'Product/Item Master', icon: 'pi pi-fw pi-box', routerLink: ['/items'] },
-                { label: 'LOV Master', icon: 'pi pi-fw pi-list', routerLink: ['/lov'] },
-                { label: 'User Role Master', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] },
-                { label: 'User Master', icon: 'pi pi-fw pi-user', routerLink: ['/user-master'] }
+                { label: 'Customer', icon: 'pi pi-fw pi-users', routerLink: ['/customers'] }
             ]
         },
-        { separator: true },
         {
-            label: 'Account',
-            icon: 'pi pi-fw pi-user',
+            label: 'Expenses',
+            icon: 'pi pi-fw pi-wallet',
             items: [
-                { label: 'Login', icon: 'pi pi-fw pi-sign-in', routerLink: ['/auth/login'] }
+                { label: 'Vendor', icon: 'pi pi-fw pi-truck', routerLink: ['/vendors'] }
+            ]
+        },
+        {
+            label: 'Chart of Accounts',
+            icon: 'pi pi-fw pi-chart-bar',
+            items: [
+                { label: 'Ledger Group', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ledger-groups'] },
+                { label: 'Ledger', icon: 'pi pi-fw pi-book', routerLink: ['/ledgers'] }
+            ]
+        },
+        {
+            label: 'Inventory',
+            icon: 'pi pi-fw pi-box',
+            items: [
+                { label: 'Product', icon: 'pi pi-fw pi-tag', routerLink: ['/items'] }
+            ]
+        },
+        {
+            label: 'User Management',
+            icon: 'pi pi-fw pi-cog',
+            items: [
+                { label: 'LOV', icon: 'pi pi-fw pi-list', routerLink: ['/lov'] },
+                { label: 'User Role', icon: 'pi pi-fw pi-shield', routerLink: ['/user-role'] },
+                { label: 'User Master', icon: 'pi pi-fw pi-user', routerLink: ['/user-master'] },
+                { label: 'System Setting', icon: 'pi pi-fw pi-sliders-h', routerLink: ['/system-setting'] }
             ]
         }
     ];

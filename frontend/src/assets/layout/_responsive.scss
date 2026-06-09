@@ -5,21 +5,17 @@
         .layout-sidebar {
             margin-left: -17rem;
         }
-        .layout-topbar {
-            .menu-button {
-                i:before {
-                    content: '\e901';
-                }
+        .layout-topbar .menu-button {
+            i:before {
+                content: '\e901';
             }
         }
     }
 
     .layout-overlay {
-        .layout-topbar {
-            .menu-button {
-                i:before {
-                    content: '\e901';
-                }
+        .layout-topbar .menu-button {
+            i:before {
+                content: '\e901';
             }
         }
         .layout-sidebar {

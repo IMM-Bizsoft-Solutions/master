@@ -9,6 +9,7 @@ from app.routers import (
     auth,
     party,
     ledger_group,
+    ledger,
 )
 
 app = FastAPI(
@@ -35,6 +36,7 @@ app.include_router(system_setting.router)
 app.include_router(auth.router)
 app.include_router(party.router)
 app.include_router(ledger_group.router)
+app.include_router(ledger.router)
 
 
 @app.get("/")

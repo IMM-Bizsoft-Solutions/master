@@ -1,0 +1,151 @@
+<div class="card flex flex-col gap-4 w-full">
+  <div class="flex justify-between">
+    <div class="flex justify-content-start">
+      <div class="font-semibold text-xl mb-4">{{ 'LEDGER_MASTER.LEDGER-MASTER' | translate }}</div>
+    </div>
+    <div class="flex justify-content-end gap-4">
+      <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" (click)="showAddDrawer()" />
+    </div>
+  </div>
+
+  <p-table
+    #dt
+    [value]="ledgers"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    [globalFilterFields]="['name']"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    styleClass="p-datatable-striped"
+    [loading]="loading">
+
+    <ng-template pTemplate="caption">
+      <div class="flex justify-between items-center flex-col sm:flex-row">
+        <button pButton label="Clear" class="p-button-outlined mb-2" icon="pi pi-filter-slash"
+          (click)="clear(dt)"></button>
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon><i class="pi pi-search"></i></p-inputicon>
+          <input pInputText type="text" (input)="filterLedgers($event,dt)" placeholder="{{'APP_SEARCH' | translate}}" />
+        </p-iconfield>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="name">
+          {{ 'LEDGER_MASTER.NAME' | translate }} <p-sortIcon field="name"></p-sortIcon>
+        </th>
+        <th>{{ 'LEDGER_MASTER.LEDGER_GROUP' | translate }}</th>
+        <th>{{ 'LEDGER_MASTER.BALANCE_TYPE' | translate }}</th>
+        <th>{{ 'LEDGER_MASTER.OPENING_BAL' | translate }}</th>
+        <th>{{ 'APP_ACTION' | translate }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-ledger>
+      <tr>
+        <td>{{ ledger.name || '-' }}</td>
+        <td>{{ getLedgerGroupName(ledger.ledger_group_id) }}</td>
+        <td>{{ ledger.balance_type === 'DR' ? 'Debit' : ledger.balance_type === 'CR' ? 'Credit' : '-' }}</td>
+        <td>{{ ledger.opening_balance ?? '-' }}</td>
+        <td>
+          <div class="action-buttons">
+            <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="showEditDrawer(ledger)"></button>
+            <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(ledger)"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center">{{ 'APP_NO_DATA' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-drawer
+    [(visible)]="drawerVisible"
+    [header]="(isEditMode ? ('APP_EDIT' | translate) : ('APP_ADD' | translate)) + ' ' + ('LEDGER_MASTER.LEDGER-MASTER' | translate)"
+    styleClass="!w-full sm:!w-[50vw]"
+    position="right"
+    (onHide)="closeDrawer()">
+
+    <p-fluid>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="grid pt-3">
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="name">{{ 'LEDGER_MASTER.NAME' | translate }} <span class="text-red-500">*</span></label>
+              <input pInputText id="name" formControlName="name" placeholder="{{ 'LEDGER_MASTER.NAME' | translate }}" [class.ng-invalid]="submitted && f['name'].errors" />
+              <small class="text-red-500 block mt-1" *ngIf="submitted && f['name']?.errors?.['required']">
+                {{ 'LEDGER_MASTER.FIELD_REQUIRED' | translate }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="primary_id">{{ 'LEDGER_MASTER.PRIMARY_CATEGORY' | translate }}</label>
+              <p-select id="primary_id" [options]="primaryOptions" [(ngModel)]="selectedPrimaryId" (onChange)="onPrimaryChange($event)" placeholder="Select Primary" styleClass="w-full" [ngModelOptions]="{standalone: true}" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="main_id">{{ 'LEDGER_MASTER.MAIN_CATEGORY' | translate }}</label>
+              <p-select id="main_id" [options]="mainOptions" [(ngModel)]="selectedMainId" (onChange)="onMainChange($event)" placeholder="Select Main" styleClass="w-full" [ngModelOptions]="{standalone: true}" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="ledger_group_id">{{ 'LEDGER_MASTER.SUB_CATEGORY' | translate }}</label>
+              <p-select id="ledger_group_id" formControlName="ledger_group_id" [options]="subOptions" placeholder="Select Sub" styleClass="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="opening_balance">{{ 'LEDGER_MASTER.OPENING_BAL' | translate }}</label>
+              <p-inputNumber id="opening_balance" formControlName="opening_balance" mode="currency" currency="INR" locale="en-IN" styleClass="w-full" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="balance_type">{{ 'LEDGER_MASTER.BALANCE_TYPE' | translate }}</label>
+              <p-select id="balance_type" formControlName="balance_type" [options]="balanceTypeOptions" placeholder="Select" styleClass="w-full" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="opening_balance_date">{{ 'LEDGER_MASTER.DATE' | translate }}</label>
+              <p-calendar id="opening_balance_date" formControlName="opening_balance_date" dateFormat="dd-mm-yy" [showIcon]="true" styleClass="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="col-12 md:col-4">
+            <div class="flex flex-column gap-2 mb-4">
+              <label for="description">{{ 'LEDGER_MASTER.DESCRIPTION' | translate }}</label>
+              <textarea pInputTextarea id="description" formControlName="description" rows="1" placeholder="{{ 'LEDGER_MASTER.DESCRIPTION' | translate }}"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-content-end gap-4 mt-4">
+          <p-button type="submit" [label]="(isEditMode ? 'APP_EDIT' : 'APP_SAVE') | translate" severity="success" [loading]="loading" />
+          <p-button type="button" [label]="'APP_CANCEL' | translate" severity="secondary" (click)="closeDrawer()" />
+        </div>
+
+      </form>
+    </p-fluid>
+  </p-drawer>
+
+  <p-confirmDialog key="DeleteLedger"></p-confirmDialog>
+  <p-toast></p-toast>
+</div>

@@ -52,4 +52,12 @@ export class AppTopbar {
     onMenuButtonClick() {
         this.layoutService.onMenuToggle();
     }
+
+
+    anchor() {
+        this.layoutService.layoutState.update((state) => ({
+            ...state,
+            anchored: !state.anchored
+        }));
+    }
 }

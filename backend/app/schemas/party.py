@@ -78,6 +78,7 @@ class PartyUpdate(PartyBase):
 
 class PartyResponse(PartyBase):
     id: UUID
+    ledger_id: Optional[UUID] = None
     created_date: Optional[dt.datetime] = None
     modified_date: Optional[dt.datetime] = None
 
