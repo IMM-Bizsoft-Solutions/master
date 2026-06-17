@@ -4,7 +4,7 @@
       <div class="font-semibold text-xl mb-4">{{'LOV_MASTER.LOV-MASTER' | translate }}</div>
     </div>
     <div class="flex-justify-content-end gap-4">
-      <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" routerLink="/lov/manage"></p-button>
+      <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" routerLink="/lov/manage" *appHasPermission="'LOV'; action 'write'"></p-button>
     </div>
   </div>
 
@@ -57,8 +57,8 @@
             {{ item.group }}
           </td>
           <td>
-            <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="editGroup(item)" pTooltip="{{ 'APP_EDIT' | translate }}"></button>
-            <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="confirmDelete(item)" pTooltip="{{ 'APP_DELETE' | translate }}"></button>
+            <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="editGroup(item)" pTooltip="{{ 'APP_EDIT' | translate }}" *appHasPermission="'LOV'; action 'write'"></button>
+            <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="confirmDelete(item)" pTooltip="{{ 'APP_DELETE' | translate }}" *appHasPermission="'LOV'; action 'delete'"></button>
           </td>
         </tr>
       </ng-template>

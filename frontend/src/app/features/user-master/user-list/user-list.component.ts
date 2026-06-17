@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -12,11 +12,12 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ToolbarModule } from 'primeng/toolbar';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { UserMasterService } from '../../../services/user-master.service';
+import { WebApiService } from '../../../services/app-web-api.service';
 import { UserMaster } from '../../../models/user-master.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from "primeng/inputicon";
 import { IconFieldModule } from "primeng/iconfield";
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-user-list',
@@ -36,7 +37,8 @@ import { IconFieldModule } from "primeng/iconfield";
     FluidModule,
     TranslateModule,
     InputIconModule,
-    IconFieldModule
+    IconFieldModule,
+    HasPermissionDirective
   ],
   templateUrl: './user-list.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -45,27 +47,26 @@ export class UserListComponent implements OnInit {
   users: UserMaster[] = [];
   searchTerm: string = '';
   loading: boolean = false;
-  private userMasterService = inject(UserMasterService);
+  private api = inject(WebApiService);
+  private router = inject(Router);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
-    this.loadUsers();
+  async ngOnInit() {
+    await this.loadUsers();
   }
 
-  loadUsers() {
+  async loadUsers() {
     this.loading = true;
-    this.userMasterService.getAll().subscribe({
-next: (data: UserMaster[]) => {
-        this.users = data;
-        this.loading = false;
-      },
-      error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('USER_MASTER.USER_LOAD_USERS_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('users');
+      this.users = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('USER_MASTER.USER_LOAD_USERS_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   filterUsers(event: any, dt: any) {
@@ -84,24 +85,22 @@ next: (data: UserMaster[]) => {
     });
   }
 
-  deleteUser(user: UserMaster) {
+  async deleteUser(user: UserMaster) {
     if (!user.id) return;
-    
     this.loading = true;
-    this.userMasterService.delete(user.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_DELETE_SUCCESS') });
-        this.loadUsers();
-      },
-      error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('USER_MASTER.USER_DELETE_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('users/' + user.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_DELETE_SUCCESS') });
+      await this.loadUsers();
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('USER_MASTER.USER_DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   editUser(user: UserMaster) {
-    window.location.href = `/user-master/manage/${user.id}`;
+    this.router.navigate(['/app/user-master/manage', user.id]);
   }
 
   clear(table: any) {

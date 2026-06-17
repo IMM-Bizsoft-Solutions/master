@@ -18,12 +18,13 @@ import { SelectModule } from 'primeng/select';
 import { CheckboxModule } from 'primeng/checkbox';
 import { CalendarModule } from 'primeng/calendar';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { CustomerService } from '../../../services/customer.service';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
+import { AppLovService } from '../../../services/app-lov.service';
 import { Customer, CustomerFormData } from '../../../models/customer.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from "primeng/inputicon";
 import { IconFieldModule } from "primeng/iconfield";
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-vendor',
@@ -34,7 +35,8 @@ import { IconFieldModule } from "primeng/iconfield";
     ToastModule, ConfirmDialogModule, TooltipModule, ToolbarModule,
     FluidModule, DrawerModule, PanelModule, InputNumberModule,
     SelectModule, CheckboxModule, CalendarModule, TranslateModule,
-    InputIconModule, IconFieldModule
+    InputIconModule, IconFieldModule,
+    HasPermissionDirective
   ],
   templateUrl: './vendor.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -56,17 +58,17 @@ export class VendorComponent implements OnInit {
   languageOptions: any[] = [];
   taxOptions: any[] = [];
 
-  private customerService = inject(CustomerService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
   private fb = inject(FormBuilder);
-  private lovService = inject(LovService);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
-    this.loadLovOptions();
-    this.loadVendors();
+    await this.loadLovOptions();
+    await this.loadVendors();
   }
 
   initForm() {
@@ -113,32 +115,32 @@ export class VendorComponent implements OnInit {
     });
   }
 
-  loadLovOptions() {
-    const load = (group: string, target: string) => {
-      this.lovService.getByGroup(group).subscribe({
-        next: (res: any) => {
-          const items = res.result || [];
-          (this as any)[target] = items.map((i: any) => ({ label: i.text, value: i.value }));
-        }
-      });
-    };
-    load('TITLE', 'titleOptions');
-    load('PAYMENT_METHODS', 'paymentMethodOptions');
-    load('TERMS', 'termsOptions');
-    load('DELIVERY_OPTIONS', 'deliveryOptions');
-    load('LANGUAGES', 'languageOptions');
-    load('TAX', 'taxOptions');
+  async loadLovOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode([
+        'TITLE', 'PAYMENT_METHODS', 'TERMS', 'DELIVERY_OPTIONS', 'LANGUAGES', 'TAX'
+      ]);
+      this.titleOptions = (data['TITLE'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.paymentMethodOptions = (data['PAYMENT_METHODS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.termsOptions = (data['TERMS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.deliveryOptions = (data['DELIVERY_OPTIONS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.languageOptions = (data['LANGUAGES'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.taxOptions = (data['TAX'] || []).map(i => ({ label: i.text, value: i.value }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load options' });
+    }
   }
 
-  loadVendors() {
+  async loadVendors() {
     this.loading = true;
-    this.customerService.getAllVendor().subscribe({
-      next: (data: Customer[]) => { this.vendors = data; this.loading = false; },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_LOAD_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('parties?key_group=V');
+      this.vendors = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   filterVendors(event: any, dt: any) {
@@ -183,7 +185,7 @@ export class VendorComponent implements OnInit {
     this.submitted = false;
   }
 
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
     if (this.form.invalid) return;
     this.loading = true;
@@ -202,24 +204,22 @@ export class VendorComponent implements OnInit {
       key_group: 'V'
     };
 
-    const obs = this.isEditMode && this.selectedVendorId
-      ? this.customerService.update(this.selectedVendorId, formData)
-      : this.customerService.create(formData);
-    const successKey = this.isEditMode ? 'VENDOR_MASTER.VENDOR_UPDATE_SUCCESS' : 'VENDOR_MASTER.VENDOR_SAVE_SUCCESS';
-    const errorKey = this.isEditMode ? 'VENDOR_MASTER.VENDOR_UPDATE_ERROR' : 'VENDOR_MASTER.VENDOR_SAVE_ERROR';
-
-    obs.subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform(successKey) });
-        this.closeDrawer();
-        this.loadVendors();
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform(errorKey) });
-        this.loading = false;
+    try {
+      if (this.isEditMode && this.selectedVendorId) {
+        await this.api.put('parties/' + this.selectedVendorId, formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_UPDATE_SUCCESS') });
+      } else {
+        await this.api.post('parties', formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_SAVE_SUCCESS') });
       }
-    });
+      this.closeDrawer();
+      await this.loadVendors();
+    } catch {
+      const key = this.isEditMode ? 'VENDOR_MASTER.VENDOR_UPDATE_ERROR' : 'VENDOR_MASTER.VENDOR_SAVE_ERROR';
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform(key) });
+    } finally {
+      this.loading = false;
+    }
   }
 
   confirmDelete(vendor: Customer) {
@@ -232,19 +232,18 @@ export class VendorComponent implements OnInit {
     });
   }
 
-  deleteVendor(vendor: Customer) {
+  async deleteVendor(vendor: Customer) {
     if (!vendor.id) return;
     this.loading = true;
-    this.customerService.delete(vendor.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_DELETE_SUCCESS') });
-        this.loadVendors();
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_DELETE_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('parties/' + vendor.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_DELETE_SUCCESS') });
+      await this.loadVendors();
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('VENDOR_MASTER.VENDOR_DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   clear(table: any) { table.clear(); }

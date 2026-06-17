@@ -23,7 +23,7 @@
                 <input pInputText type="text" (input)="filterLedgerGroups($event,primarytable)"
                   placeholder="{{'APP_SEARCH' | translate}}" />
               </p-iconfield>
-              <p-button label="Add New" icon="pi pi-plus" severity="success" class="ml-2 "></p-button>
+              <p-button label="Add New" icon="pi pi-plus" severity="success" class="ml-2 " *appHasPermission="'LEDGER_GROUP'; action 'write'"></p-button>
             </div>
           </ng-template>
           <ng-template pTemplate="header">
@@ -63,7 +63,7 @@
                 <input pInputText type="text" (input)="filterLedgerGroups($event,maintable)"
                   placeholder="{{'APP_SEARCH' | translate}}" />
               </p-iconfield>
-              <p-button label="Add New" icon="pi pi-plus" severity="success" class="ml-2 "></p-button>
+              <p-button label="Add New" icon="pi pi-plus" severity="success" class="ml-2 " *appHasPermission="'LEDGER_GROUP'; action 'write'"></p-button>
             </div>
           </ng-template>
           <ng-template pTemplate="header">
@@ -109,7 +109,7 @@
                   placeholder="{{'APP_SEARCH' | translate}}" />
               </p-iconfield>
               <p-button label="Add New" icon="pi pi-plus" severity="success" class="ml-2 "
-                (onClick)="addNewSubCategory()"></p-button>
+                (onClick)="addNewSubCategory()" *appHasPermission="'LEDGER_GROUP'; action 'write'"></p-button>
             </div>
           </ng-template>
 
@@ -165,9 +165,9 @@
                   <ng-container *ngIf="!editing">
                     <button pButton pRipple type="button" type="button" icon="pi pi-pencil"
                       class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate"
-                      (click)="onRowEditInit(row)"></button>
+                      (click)="onRowEditInit(row)" *appHasPermission="'LEDGER_GROUP'; action 'write'"></button>
                     <button pButton pRipple type="button" icon="pi pi-trash" class="p-button-sm p-button-text"
-                      [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(row)" severity="danger"></button>
+                      [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(row)" severity="danger" *appHasPermission="'LEDGER_GROUP'; action 'delete'"></button>
                   </ng-container>
 
                   <ng-container *ngIf="editing">

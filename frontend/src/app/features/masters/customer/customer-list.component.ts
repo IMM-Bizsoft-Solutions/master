@@ -18,12 +18,13 @@ import { SelectModule } from 'primeng/select';
 import { CheckboxModule } from 'primeng/checkbox';
 import { CalendarModule } from 'primeng/calendar';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { CustomerService } from '../../../services/customer.service';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
+import { AppLovService } from '../../../services/app-lov.service';
 import { Customer, CustomerFormData } from '../../../models/customer.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from "primeng/inputicon";
 import { IconFieldModule } from "primeng/iconfield";
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-customer-list',
@@ -50,7 +51,8 @@ import { IconFieldModule } from "primeng/iconfield";
     CalendarModule,
     TranslateModule,
     InputIconModule,
-    IconFieldModule
+    IconFieldModule,
+    HasPermissionDirective
   ],
   templateUrl: './customer-list.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -75,17 +77,17 @@ export class CustomerListComponent implements OnInit {
   parentCustomerOptions: any[] = [];
   parentCustomersLoaded = false;
 
-  private customerService = inject(CustomerService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
   private fb = inject(FormBuilder);
-  private lovService = inject(LovService);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
-    this.loadLovOptions();
-    this.loadCustomers();
+    await this.loadLovOptions();
+    await this.loadCustomers();
   }
 
   initForm() {
@@ -189,78 +191,49 @@ export class CustomerListComponent implements OnInit {
     });
   }
 
-  loadLovOptions() {
-    this.lovService.getByGroup('TITLE').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.titleOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('PAYMENT_METHODS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.paymentMethodOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('TERMS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.termsOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('DELIVERY_OPTIONS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.deliveryOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('LANGUAGES').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.languageOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('CUSTOMER_TYPE').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.customerTypeOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
-
-    this.lovService.getByGroup('TAX').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.taxOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
+  async loadLovOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode([
+        'TITLE', 'PAYMENT_METHODS', 'TERMS', 'DELIVERY_OPTIONS',
+        'LANGUAGES', 'CUSTOMER_TYPE', 'TAX'
+      ]);
+      this.titleOptions = (data['TITLE'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.paymentMethodOptions = (data['PAYMENT_METHODS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.termsOptions = (data['TERMS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.deliveryOptions = (data['DELIVERY_OPTIONS'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.languageOptions = (data['LANGUAGES'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.customerTypeOptions = (data['CUSTOMER_TYPE'] || []).map(i => ({ label: i.text, value: i.value }));
+      this.taxOptions = (data['TAX'] || []).map(i => ({ label: i.text, value: i.value }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load options' });
+    }
   }
 
-  loadParentCustomers() {
-    this.customerService.getAll().subscribe({
-      next: (customers: Customer[]) => {
-        this.parentCustomerOptions = customers
-          .filter(c => !this.isEditMode || c.id !== this.selectedCustomerId)
-          .map(c => ({ label: c.name_contact_info.display_name, value: c.id }));
-        this.parentCustomersLoaded = true;
-      }
-    });
+  async loadParentCustomers() {
+    try {
+      const res: any = await this.api.get('parties?key_group=C');
+      const customers: Customer[] = res.result || res;
+      this.parentCustomerOptions = customers
+        .filter((c: Customer) => !this.isEditMode || c.id !== this.selectedCustomerId)
+        .map((c: Customer) => ({ label: c.name_contact_info.display_name, value: c.id }));
+      this.parentCustomersLoaded = true;
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load parent customers' });
+    }
   }
 
-  copyBillingFromParent(parentId: string) {
-    this.customerService.getById(parentId).subscribe({
-      next: (parent) => {
-        const billing = parent.address_info?.billing_address;
-        if (billing) {
-          this.form.get('address_info.billing_address')?.patchValue(billing);
-          this.disableBillingFields();
-        }
+  async copyBillingFromParent(parentId: string) {
+    try {
+      const res: any = await this.api.get('parties/' + parentId);
+      const parent: Customer = res.result || res;
+      const billing = parent.address_info?.billing_address;
+      if (billing) {
+        this.form.get('address_info.billing_address')?.patchValue(billing);
+        this.disableBillingFields();
       }
-    });
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load parent customer' });
+    }
   }
 
   disableBillingFields() {
@@ -281,18 +254,16 @@ export class CustomerListComponent implements OnInit {
     }
   }
 
-  loadCustomers() {
+  async loadCustomers() {
     this.loading = true;
-    this.customerService.getAll().subscribe({
-      next: (data: Customer[]) => {
-        this.customers = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_LOAD_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('parties?key_group=C');
+      this.customers = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   filterCustomers(event: any, dt: any) {
@@ -350,7 +321,7 @@ export class CustomerListComponent implements OnInit {
     this.parentCustomersLoaded = false;
   }
 
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
 
     if (this.form.invalid) {
@@ -375,32 +346,21 @@ export class CustomerListComponent implements OnInit {
       key_group: 'C'
     };
 
-    if (this.isEditMode && this.selectedCustomerId) {
-      this.customerService.update(this.selectedCustomerId, formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_UPDATE_SUCCESS') });
-          this.closeDrawer();
-          this.loadCustomers();
-          this.loading = false;
-        },
-        error: () => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_UPDATE_ERROR') });
-          this.loading = false;
-        }
-      });
-    } else {
-      this.customerService.create(formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_SAVE_SUCCESS') });
-          this.closeDrawer();
-          this.loadCustomers();
-          this.loading = false;
-        },
-        error: () => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_SAVE_ERROR') });
-          this.loading = false;
-        }
-      });
+    try {
+      if (this.isEditMode && this.selectedCustomerId) {
+        await this.api.put('parties/' + this.selectedCustomerId, formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_UPDATE_SUCCESS') });
+      } else {
+        await this.api.post('parties', formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_SAVE_SUCCESS') });
+      }
+      this.closeDrawer();
+      await this.loadCustomers();
+    } catch {
+      const key = this.isEditMode ? 'CUSTOMER_MASTER.CUSTOMER_UPDATE_ERROR' : 'CUSTOMER_MASTER.CUSTOMER_SAVE_ERROR';
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform(key) });
+    } finally {
+      this.loading = false;
     }
   }
 
@@ -416,20 +376,18 @@ export class CustomerListComponent implements OnInit {
     });
   }
 
-  deleteCustomer(customer: Customer) {
+  async deleteCustomer(customer: Customer) {
     if (!customer.id) return;
-
     this.loading = true;
-    this.customerService.delete(customer.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_DELETE_SUCCESS') });
-        this.loadCustomers();
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_DELETE_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('parties/' + customer.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_DELETE_SUCCESS') });
+      await this.loadCustomers();
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('CUSTOMER_MASTER.CUSTOMER_DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   clear(table: any) {

@@ -16,15 +16,15 @@ import { RouterModule } from '@angular/router';
       </div>
       
       <nav class="sidebar-nav">
-        <a routerLink="/user-role" class="sidebar-link">
+        <a routerLink="/app/user-role" class="sidebar-link">
           <i class="pi pi-users"></i>
           <span *ngIf="!collapsed()">Role</span>
         </a>
-        <a routerLink="/ledgers" class="sidebar-link">
+        <a routerLink="/app/ledgers" class="sidebar-link">
           <i class="pi pi-book"></i>
           <span *ngIf="!collapsed()">Ledger</span>
         </a>
-        <a routerLink="/lov" class="sidebar-link">
+        <a routerLink="/app/lov" class="sidebar-link">
           <i class="pi pi-list"></i>
           <span *ngIf="!collapsed()">LOV</span>
         </a>

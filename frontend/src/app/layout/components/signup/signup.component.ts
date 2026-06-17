@@ -1,46 +1,51 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { Location } from '@angular/common';
-import { Router } from '@angular/router';
-import { Dialog } from 'primeng/dialog';
-import { MessageModule } from 'primeng/message';
-import { HttpClient } from '@angular/common/http';
-import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
+import { Router, RouterModule } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DropdownModule } from 'primeng/dropdown';
+import { ToastModule } from 'primeng/toast';
+import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
+import { WebApiService } from '../../../services/app-web-api.service';
 
 @Component({
     selector: 'app-signup',
     standalone: true,
-    imports: [CommonModule, DropdownModule, FormsModule, Dialog, MessageModule, ConfirmDialogModule, InputTextModule, TranslateModule, PasswordModule, ButtonModule],
+    imports: [
+        CommonModule,
+        DropdownModule,
+        FormsModule,
+        RouterModule,
+        ConfirmDialogModule,
+        InputTextModule,
+        TranslateModule,
+        PasswordModule,
+        ButtonModule,
+        ToastModule
+    ],
     templateUrl: './signup.component.html',
     styleUrls: ['./signup.component.scss'],
     providers: [TranslatePipe, ConfirmationService, MessageService]
 })
 export class SignupComponent implements OnInit {
-    @Output() signupSuccess = new EventEmitter<void>();
-    @Output() closeSignup = new EventEmitter<void>();
-    @Output() paymentSuccess = new EventEmitter<void>();
-    @Input() planType: string = '';
-    @Input() visible: boolean = true;
-
     user: any = {};
     formSubmitted: boolean = false;
     
     private translate = inject(TranslatePipe);
     private confirmService = inject(ConfirmationService);
-    private http = inject(HttpClient);
+    private api = inject(WebApiService);
     private messageService = inject(MessageService);
     private router = inject(Router);
 
-    private apiUrl = 'http://localhost:8000/api/auth';
-
     async ngOnInit(): Promise<void> {
+        if (localStorage.getItem('access_token')) {
+            this.router.navigate(['/app/ledgers']);
+            return;
+        }
         this.clearForm();
     }
 
@@ -56,7 +61,7 @@ export class SignupComponent implements OnInit {
         return !value;
     }
 
-    register() {
+    async register() {
         this.formSubmitted = true;
 
         const allFields = ['firstName', 'lastName', 'username', 'email', 'mobile'];
@@ -97,7 +102,8 @@ export class SignupComponent implements OnInit {
             mobile: this.user.mobile
         };
 
-        this.http.post(`${this.apiUrl}/signup`, payload).toPromise().then((res: any) => {
+        try {
+            const res: any = await this.api.post('auth/signup', payload);
             if (res && res.status === 'SUCCESS') {
                 this.clearForm();
                 this.messageService.add({ severity: 'success', summary: this.translate.transform('SIGNUP.SIGNUP_DONE'), detail: res.message });
@@ -105,9 +111,9 @@ export class SignupComponent implements OnInit {
             } else {
                 this.messageService.add({ severity: 'error', summary: this.translate.transform('SIGNUP.SIGNUP_FAILED'), detail: res?.message });
             }
-        }).catch((error: any) => {
+        } catch (error: any) {
             this.messageService.add({ severity: 'error', summary: this.translate.transform('SIGNUP.SIGNUP_FAILED'), detail: error?.error?.message });
-        });
+        }
     }
 
     closeLoginWindow() {

@@ -5,15 +5,27 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { CardModule } from 'primeng/card';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 @Component({
     selector: 'app-reset-password',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, PasswordModule, ButtonModule, MessageModule, CardModule, TranslateModule],
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        PasswordModule,
+        ButtonModule,
+        MessageModule,
+        CardModule,
+        ToastModule,
+        RouterModule,
+        TranslateModule
+    ],
     templateUrl: './reset-password.component.html',
     providers: [MessageService]
 })
@@ -33,7 +45,7 @@ export class ResetPasswordComponent implements OnInit {
     errorMessage: string = '';
     successMessage: string = '';
 
-    private apiUrl = 'http://localhost:8000/api/auth';
+    private apiUrl = `${environment.apiUrl}/auth`;
 
     constructor(
         private route: ActivatedRoute,
@@ -91,7 +103,7 @@ export class ResetPasswordComponent implements OnInit {
                         summary: 'Success',
                         detail: 'Password created successfully'
                     });
-                    this.router.navigate(['/ledgers']);
+                    this.router.navigate(['/app/ledgers']);
                 } else {
                     this.messageService.add({
                         severity: 'error',

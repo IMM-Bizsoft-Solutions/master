@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -11,11 +11,12 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ToolbarModule } from 'primeng/toolbar';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { UserRoleService } from '../../../services/user-role.service';
+import { WebApiService } from '../../../services/app-web-api.service';
 import { Role } from '../../../models/user-role.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from "primeng/inputicon";
 import { IconFieldModule } from "primeng/iconfield";
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-role-list',
@@ -34,7 +35,8 @@ import { IconFieldModule } from "primeng/iconfield";
     FluidModule,
     TranslateModule,
     InputIconModule,
-    IconFieldModule
+    IconFieldModule,
+    HasPermissionDirective
 ],
   templateUrl: './role-list.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -45,36 +47,36 @@ export class RoleListComponent implements OnInit {
   searchTerm: string = '';
   loading: boolean = false;
 
-  private userRoleService = inject(UserRoleService);
+  private api = inject(WebApiService);
+  private router = inject(Router);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
-    this.loadRoles();
+  async ngOnInit() {
+    await this.loadRoles();
   }
 
-  loadRoles() {
+  async loadRoles() {
     this.loading = true;
-    this.userRoleService.getAll().subscribe({
-      next: (data: any[]) => {
-        this.roles = data.map(role => ({
-          ...role,
-          permissions: (role.permissions || []).map((p: any) => ({
-            ...p,
-            active: p.allow_view === 'Y',
-            allowWrite: p.allow_write === 'Y',
-            allowDelete: p.allow_delete === 'Y'
-          }))
-        }));
-        this.filteredRoles = [...this.roles];
-        this.loading = false;
-      },
-      error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_ROLES_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('roles');
+      const data: any[] = res.result || res || [];
+      this.roles = data.map(role => ({
+        ...role,
+        permissions: (role.permissions || []).map((p: any) => ({
+          ...p,
+          active: p.allow_view === 'Y',
+          allowWrite: p.allow_write === 'Y',
+          allowDelete: p.allow_delete === 'Y'
+        }))
+      }));
+      this.filteredRoles = [...this.roles];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_ROLES_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   filterRoles(event: any, dt: any) {
@@ -93,24 +95,22 @@ export class RoleListComponent implements OnInit {
     });
   }
 
-  deleteRole(role: Role) {
+  async deleteRole(role: Role) {
     if (!role.id) return;
-    
     this.loading = true;
-    this.userRoleService.delete(role.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_DELETE_SUCCESS') });
-        this.loadRoles();
-      },
-      error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('ROLE_MASTER.ROLE_DELETE_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('roles/' + role.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_DELETE_SUCCESS') });
+      await this.loadRoles();
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('ROLE_MASTER.ROLE_DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   editRole(role: Role) {
-    window.location.href = `/user-role/manage/${role.id}`;
+    this.router.navigate(['/app/user-role/manage', role.id]);
   }
 
   clear(table: any) {

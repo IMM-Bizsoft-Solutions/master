@@ -1,10 +1,15 @@
 from sqlalchemy.orm import Session
-from app.models.user_master import UserMaster
+from app.models.user_master import UserMaster, UserRoleMap
+from app.models.user_role import UserRole
+from app.models.app_features import AppFeature
+from app.models.app_feature_rolemap import AppFeatureRolemap
+from app.models.app_module import AppModule
 from app.models.auth import CustomerSignup, UserAttr, UserLoginAudit
 from app.schemas.auth import (
     LoginRequest,
     LoginData,
     UserInfo,
+    PermissionItem,
     SignupRequest,
     ResetPasswordRequest,
 )
@@ -138,12 +143,89 @@ class AuthService:
             }
         )
 
+        permissions = AuthService.get_user_permissions(db, user.id)
+
         return LoginData(
             user=user_info,
             access_token=access_token,
             token_type="Bearer",
             expires_in=1800,
+            permissions=permissions,
         )
+
+    @staticmethod
+    def get_user_permissions(db: Session, user_id: UUID) -> list[PermissionItem]:
+        role_ids = (
+            db.query(UserRoleMap.user_role_id)
+            .filter(
+                UserRoleMap.user_id == user_id,
+                UserRoleMap.active == "Y",
+            )
+            .all()
+        )
+        role_ids = [r[0] for r in role_ids if r[0] is not None]
+        if not role_ids:
+            return []
+
+        rolemaps = (
+            db.query(AppFeatureRolemap)
+            .filter(
+                AppFeatureRolemap.user_role_id.in_(role_ids),
+                AppFeatureRolemap.active == "Y",
+            )
+            .all()
+        )
+
+        feature_perms = {}
+        for rolemap in rolemaps:
+            feature = (
+                db.query(AppFeature)
+                .filter(AppFeature.id == rolemap.app_feature_id)
+                .first()
+            )
+            if not feature or feature.active != "Y":
+                continue
+
+            module = (
+                db.query(AppModule)
+                .filter(AppModule.id == feature.app_module_id)
+                .first()
+            )
+            module_name = module.module_name if module else ""
+            module_order = module.module_dis_order if module else 0
+
+            fc = feature.feature_code
+            if fc not in feature_perms:
+                feature_perms[fc] = {
+                    "module": module_name,
+                    "module_order": module_order,
+                    "feature": feature.feature_name,
+                    "feature_code": fc,
+                    "feature_url": feature.feature_url or "",
+                    "view": False,
+                    "write": False,
+                    "delete": False,
+                }
+            existing = feature_perms[fc]
+            existing["view"] = existing["view"] or (rolemap.active == "Y")
+            existing["write"] = existing["write"] or (rolemap.allow_write == "Y")
+            existing["delete"] = existing["delete"] or (rolemap.allow_delete == "Y")
+
+        return [
+            PermissionItem(
+                module=p["module"],
+                module_order=p["module_order"],
+                feature=p["feature"],
+                feature_code=p["feature_code"],
+                feature_url=p["feature_url"],
+                view=p["view"],
+                write=p["write"],
+                delete=p["delete"],
+            )
+            for p in sorted(
+                feature_perms.values(), key=lambda x: (x["module_order"], x["feature"])
+            )
+        ]
 
     @staticmethod
     def _log_login(db: Session, user_id):

@@ -1,7 +1,7 @@
 <div class="item-list-container">
   <div class="page-header">
     <h1>📦 Product / Item Master</h1>
-    <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-primary"></button>
+    <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-primary" *appHasPermission="'ITEMS'; action 'write'"></button>
   </div>
 
   <div class="stats-row">
@@ -108,7 +108,8 @@
               class="p-button-text p-button-sm action-btn" 
               [routerLink]="['edit', item.id]"
               pTooltip="Edit"
-              tooltipPosition="top">
+              tooltipPosition="top"
+              *appHasPermission="'ITEMS'; action 'write'">
             </button>
             <button 
               pButton 
@@ -116,7 +117,8 @@
               class="p-button-text p-button-sm p-button-danger action-btn" 
               (click)="confirmDelete(item)"
               pTooltip="Delete"
-              tooltipPosition="top">
+              tooltipPosition="top"
+              *appHasPermission="'ITEMS'; action 'delete'">
             </button>
           </td>
         </tr>
@@ -129,7 +131,7 @@
               <i class="pi pi-inbox empty-icon"></i>
               <h3>No Items Found</h3>
               <p>Create your first item to get started</p>
-              <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-outlined"></button>
+              <button pButton label="Add New Item" icon="pi pi-plus" routerLink="new" class="p-button-outlined" *appHasPermission="'ITEMS'; action 'write'"></button>
             </div>
           </td>
         </tr>

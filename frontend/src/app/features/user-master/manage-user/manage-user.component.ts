@@ -2,7 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
 import { TabViewModule } from 'primeng/tabview';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
@@ -18,8 +17,8 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { FluidModule } from 'primeng/fluid';
 import { DatePipe } from '@angular/common';
 import { MessageService } from 'primeng/api';
-import { UserMasterService } from '../../../services/user-master.service';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
+import { AppLovService } from '../../../services/app-lov.service';
 import { UserMaster, UserRoleMap, UserMasterFormData, UserRoleMapFormData } from '../../../models/user-master.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 
@@ -66,48 +65,34 @@ export class ManageUserComponent implements OnInit {
   maritalStatusOptions: any[] = [];
 
   private fb = inject(FormBuilder);
-  private userMasterService = inject(UserMasterService);
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
   private translate = inject(TranslatePipe);
   private datePipe = inject(DatePipe);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
-    this.loadGenderOptions();
+    await this.loadGenderOptions();
     
     this.userId = this.route.snapshot.params['id'] || null;
     this.isEditMode = !!this.userId;
     
     if (this.isEditMode) {
-      this.loadDataForEdit();
+      await this.loadDataForEdit();
     } else {
-      this.loadRoles();
+      await this.loadRoles();
     }
   }
   
-  loadGenderOptions() {
-    this.lovService.getByGroup('GENDER').subscribe({
-      next: (res: any) => {
-        this.genderOptions = (res.result || []).map((item: any) => ({
-          label: item.text,
-          value: item.value
-        }));
-      },
-      error: () => {}
-    });
-    
-    this.lovService.getByGroup('MARITAL_STATUS').subscribe({
-      next: (res: any) => {
-        this.maritalStatusOptions = (res.result || []).map((item: any) => ({
-          label: item.text,
-          value: item.value
-        }));
-      },
-      error: () => {}
-    });
+  async loadGenderOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode(['GENDER', 'MARITAL_STATUS']);
+      this.genderOptions = (data['GENDER'] || []).map((item: any) => ({ label: item.text, value: item.value }));
+      this.maritalStatusOptions = (data['MARITAL_STATUS'] || []).map((item: any) => ({ label: item.text, value: item.value }));
+    } catch {}
   }
 
   initForm() {
@@ -127,57 +112,53 @@ export class ManageUserComponent implements OnInit {
     });
   }
 
-  loadRoles() {
-    this.userMasterService.getRoles().subscribe({
-      next: (data: any[]) => {
-        this.roles = data;
-        this.selectedRoles = [];
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('USER_MASTER.ROLE_LOAD_ERROR') });
-      }
-    });
+  async loadRoles() {
+    try {
+      const res: any = await this.api.get('roles');
+      this.roles = res.result || res || [];
+      this.selectedRoles = [];
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('USER_MASTER.ROLE_LOAD_ERROR') });
+    }
   }
 
-  loadDataForEdit() {
+  async loadDataForEdit() {
     if (!this.userId) return;
     
     this.loading = true;
     
-    forkJoin({
-      roles: this.userMasterService.getRoles(),
-      user: this.userMasterService.getById(this.userId)
-    }).subscribe({
-      next: ({ roles, user }) => {
-        this.roles = roles;
-        
-        this.selectedRoles = (user.roles || []).map((r: any) => r.user_role_id);
-        
-        this.form.patchValue({
-          user_name: user.user_name || '',
-          user_email: user.user_email || '',
-          first_name: user.first_name || '',
-          last_name: user.last_name || '',
-          profession: user.profession || '',
-          nationality: user.nationality || '',
-          aca_qualification: user.aca_qualification || '',
-          alt_email_id: user.alt_email_id || '',
-          user_state: user.user_state || '',
-          gender: user.gender || '',
-          marital_status: user.marital_status || '',
-          dob: user.dob ? new Date(user.dob) : null
-        });
-        
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('USER_MASTER.USER_LOAD_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const [rolesRes, userRes] = await Promise.all([
+        this.api.get<any>('roles'),
+        this.api.get<any>('users/' + this.userId)
+      ]);
+      this.roles = rolesRes.result || rolesRes || [];
+      const user: any = userRes.result || userRes;
+      
+      this.selectedRoles = (user.roles || []).map((r: any) => r.user_role_id);
+      
+      this.form.patchValue({
+        user_name: user.user_name || '',
+        user_email: user.user_email || '',
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
+        profession: user.profession || '',
+        nationality: user.nationality || '',
+        aca_qualification: user.aca_qualification || '',
+        alt_email_id: user.alt_email_id || '',
+        user_state: user.user_state || '',
+        gender: user.gender || '',
+        marital_status: user.marital_status || '',
+        dob: user.dob ? new Date(user.dob) : null
+      });
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('USER_MASTER.USER_LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
     
     if (this.form.invalid) {
@@ -215,49 +196,33 @@ export class ManageUserComponent implements OnInit {
       roles: this.selectedRoles.map(roleId => ({ user_role_id: roleId }))
     };
 
-    if (this.isEditMode && this.userId) {
-      // For edit mode: restructure payload with id at top level
-      const updatePayload = {
-        id: this.userId,
-        user: userPayload.user,
-        roles: userPayload.roles
-      };
-      this.userMasterService.update(this.userId, updatePayload).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_UPDATE_SUCCESS') });
-          this.saving = false;
-          setTimeout(() => this.router.navigate(['/user-master']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('USER_MASTER.USER_SAVE_ERROR') });
-          this.saving = false;
-        }
-      });
-    } else {
-      // For create mode: remove id from user object (set to undefined)
-      const createPayload = {
-        user: {
-          ...userPayload.user,
-          id: undefined
-        },
-        roles: userPayload.roles
-      };
-      this.userMasterService.create(createPayload).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_SUCCESS') });
-          this.saving = false;
-          setTimeout(() => this.router.navigate(['/user-master']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('USER_MASTER.USER_SAVE_ERROR') });
-          this.saving = false;
-        }
-      });
+    try {
+      if (this.isEditMode && this.userId) {
+        const updatePayload = {
+          id: this.userId,
+          user: userPayload.user,
+          roles: userPayload.roles
+        };
+        await this.api.put('users/' + this.userId, updatePayload);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_UPDATE_SUCCESS') });
+      } else {
+        const createPayload = {
+          user: { ...userPayload.user, id: undefined },
+          roles: userPayload.roles
+        };
+        await this.api.post('users', createPayload);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('USER_MASTER.USER_SUCCESS') });
+      }
+      this.saving = false;
+      setTimeout(() => this.router.navigate(['/app/user-master']), 1500);
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('USER_MASTER.USER_SAVE_ERROR') });
+      this.saving = false;
     }
   }
 
   onCancel() {
-    this.router.navigate(['/user-master']);
+    this.router.navigate(['/app/user-master']);
   }
 
   onRoleChange(roleId: string, checked: boolean) {

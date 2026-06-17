@@ -122,20 +122,29 @@ loadLovOptions() {
 ## Pending Issues
 - None
 
+## Pending Issues
+- None
+
 ## Completed Work
 
-### UI Modernization
-- [x] Applied new UI design pattern to all forms
-- [x] Added Tailwind-style grid utilities to styles.css
-- [x] Responsive 2-column layout implemented
-- [x] Green button theme (.grn-btn, .grn-outline-btn)
-- [x] Gradient background (#e0f5e1)
+### Phase 1: Backend RBAC
+- [x] Created `backend/app/core/feature_codes.py` — centralized constants: FEATURE_LOV, FEATURE_LEDGER, FEATURE_LEDGER_GROUP, FEATURE_USER_ROLE, FEATURE_USER_MASTER, FEATURE_SYSTEM_SETTING, FEATURE_ITEMS, FEATURE_CUSTOMER, FEATURE_VENDOR
+- [x] Created `backend/app/core/deps.py` — `get_current_user()` (HTTPBearer → JWT → UserMaster) + `require_permission(feature_code, action)` (view/write/delete check, 403 on failure)
+- [x] Modified `backend/app/schemas/auth.py` — added `PermissionItem` schema + `permissions` field to `LoginData`
+- [x] Modified `backend/app/services/auth_service.py` — added `get_user_permissions()` + enhanced `login()` to return permissions
+- [x] Modified `backend/app/routers/auth.py` — added `GET /api/auth/permissions`
+- [x] Applied auth deps to ALL routers: lov, product_item, ledger, ledger_group, party, user_role, user_master, system_setting
+- [x] Inserted missing DB features: ITEMS, CUSTOMER, VENDOR, LEDGER_GROUP, USER_MASTER, SYSTEM_SETTING
+- [x] Updated feature_urls to `/app/*` prefix
 
-### Updated Components
-- [x] item-form.component.* (Create/Edit Item)
-- [x] ledger-form.component.* (Create/Edit Ledger)
-- [x] party-form.component.* (Create/Edit Party)
-- [x] ledger-list.component.* (List with search/filter)
+### Phase 2: Frontend Auth Infrastructure
+- [x] Created `frontend/src/app/services/auth.service.ts` — AuthService with signals, login/logout/hasPermission, localStorage persistence
+- [x] Created `frontend/src/app/services/auth.interceptor.ts` — JWT attachment + 401 handling
+- [x] Registered AuthInterceptor in `app.config.ts`
+- [x] Updated `login.component.ts` — uses AuthService instead of raw API call
+- [x] Updated `auth.guard.ts` — uses AuthService.isAuthenticated()
+- [x] Created `permission.guard.ts` — checks feature_code view permission, redirects to /not-found
+- [x] Updated `apps.routes.ts` — added feature_code data + permissionGuard to all routes
 
 ## Important Notes
 1. Always check database for exact LOV group codes

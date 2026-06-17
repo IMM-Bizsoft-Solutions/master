@@ -256,5 +256,50 @@
         "SYSTEM_ERR_MSG": "Enter the value",
         "SYSTM_SUCS": "Data saved Successfully.",
         "SEARCH_SYSTM_NAME": "Search KeyName"
+    },
+    "DASHBOARD": {
+        "TITLE": "Dashboard",
+        "WELCOME": "Welcome, {{name}}",
+        "QUICK_ACCESS": "Quick Access",
+        "NO_ACCESS": "No modules are currently accessible. Please contact your administrator."
+    },
+    "LOGIN": {
+        "TITLE": "Login",
+        "VALIDATION": "Validation",
+        "PLEASE_ENTER_USER_PWD": "Please enter username and password",
+        "LOGIN_SUCCESS": "Login Successful",
+        "LOGIN_FAILED": "Login Failed",
+        "INVALID_CRED": "Invalid username or password",
+        "PLEASE_ENTER_USER_EMAIL": "Please enter your email address"
+    },
+    "SIGNUP": {
+        "TITLE": "Sign Up",
+        "PLAN_TYPE": "Plan Type",
+        "FIRST_NAME": "First Name",
+        "LAST_NAME": "Last Name",
+        "USERNAME": "Username",
+        "EMAIL": "Email",
+        "MOBILE": "Mobile Number",
+        "ALL_FLD_ERR_MSG": "Please fill all required fields",
+        "INVALID_EMAIL": "Please enter a valid email address",
+        "CHECK_FILED": "is required",
+        "SIGNUP_DONE": "Registration Successful",
+        "SIGNUP_FAILED": "Registration Failed",
+        "VALIDATION": {
+            "FIRST_NAME_REQUIRED": "First Name is required",
+            "LAST_NAME_REQUIRED": "Last Name is required",
+            "USERNAME_REQUIRED": "Username is required",
+            "EMAIL_REQUIRED": "Email is required"
+        }
+    },
+    "RESET_PASSWORD": {
+        "RESET_PASSWORD_HEADER": "Reset Password",
+        "PASSWORD": "Password",
+        "CONFIRM_PASSWORD": "Confirm Password",
+        "PASSWORD_VALIDATION": "Password must be at least 8 characters",
+        "PASSWORD_MISMATCH": "Passwords do not match",
+        "RESET_PASSWORD_BTN": "Reset Password",
+        "INVALID_LINK_HEADER": "Invalid or Expired Link",
+        "INVALID_LINK_MSG": "This password reset link is invalid or has expired."
     }
 }

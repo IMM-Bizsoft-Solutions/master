@@ -15,13 +15,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { CalendarModule } from 'primeng/calendar';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { LedgerService } from '../../../services/ledger.service';
-import { LedgerGroupService } from '../../../services/ledger-group.service';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
+import { AppLovService } from '../../../services/app-lov.service';
 import { Ledger, LedgerFormData } from '../../../models/ledger.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from 'primeng/inputicon';
 import { IconFieldModule } from 'primeng/iconfield';
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-ledger',
@@ -45,7 +45,8 @@ import { IconFieldModule } from 'primeng/iconfield';
     CalendarModule,
     TranslateModule,
     InputIconModule,
-    IconFieldModule
+    IconFieldModule,
+    HasPermissionDirective
   ],
   templateUrl: './ledger.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe, DatePipe]
@@ -69,29 +70,28 @@ export class LedgerComponent implements OnInit {
 
   balanceTypeOptions: any[] = [];
 
-  private ledgerService = inject(LedgerService);
-  private ledgerGroupService = inject(LedgerGroupService);
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
   private fb = inject(FormBuilder);
   private datePipe = inject(DatePipe);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
-    this.loadLedgerGroups();
-    this.loadBalanceTypeOptions();
-    this.loadLedgers();
+    await this.loadLedgerGroups();
+    await this.loadBalanceTypeOptions();
+    await this.loadLedgers();
   }
 
-  loadBalanceTypeOptions() {
-    this.lovService.getByGroup('BALANCE_TYPE').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.balanceTypeOptions = items.map((item: any) => ({ label: item.text, value: item.value }));
-      }
-    });
+  async loadBalanceTypeOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode(['BALANCE_TYPE']);
+      this.balanceTypeOptions = (data['BALANCE_TYPE'] || []).map(item => ({ label: item.text, value: item.value }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load balance type options' });
+    }
   }
 
   initForm() {
@@ -105,32 +105,28 @@ export class LedgerComponent implements OnInit {
     });
   }
 
-  loadLedgerGroups() {
-    this.ledgerGroupService.getAll().subscribe({
-      next: (data: any[]) => {
-        this.allLedgerGroups = data || [];
-        this.primaryOptions = this.allLedgerGroups
-          .filter((g: any) => g.key_group === 'P')
-          .map((g: any) => ({ label: g.name, value: g.id }));
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_LOAD_GROUPS_ERROR') });
-      }
-    });
+  async loadLedgerGroups() {
+    try {
+      const res: any = await this.api.get('ledger-groups');
+      this.allLedgerGroups = res.result || res || [];
+      this.primaryOptions = this.allLedgerGroups
+        .filter((g: any) => g.key_group === 'P')
+        .map((g: any) => ({ label: g.name, value: g.id }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_LOAD_GROUPS_ERROR') });
+    }
   }
 
-  loadLedgers() {
+  async loadLedgers() {
     this.loading = true;
-    this.ledgerService.getAll().subscribe({
-      next: (data: Ledger[]) => {
-        this.ledgers = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_LOAD_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('ledgers');
+      this.ledgers = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   filterLedgers(event: any, dt: any) {
@@ -230,7 +226,7 @@ export class LedgerComponent implements OnInit {
     return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
   }
 
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
     if (this.form.invalid) return;
 
@@ -246,32 +242,21 @@ export class LedgerComponent implements OnInit {
       active: 'Y'
     };
 
-    if (this.isEditMode && this.selectedLedgerId) {
-      this.ledgerService.update(this.selectedLedgerId, formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_UPDATE_SUCCESS') });
-          this.closeDrawer();
-          this.loadLedgers();
-          this.loading = false;
-        },
-        error: () => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_UPDATE_ERROR') });
-          this.loading = false;
-        }
-      });
-    } else {
-      this.ledgerService.create(formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_SAVE_SUCCESS') });
-          this.closeDrawer();
-          this.loadLedgers();
-          this.loading = false;
-        },
-        error: () => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_SAVE_ERROR') });
-          this.loading = false;
-        }
-      });
+    try {
+      if (this.isEditMode && this.selectedLedgerId) {
+        await this.api.put('ledgers/' + this.selectedLedgerId, formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_UPDATE_SUCCESS') });
+      } else {
+        await this.api.post('ledgers', formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_SAVE_SUCCESS') });
+      }
+      this.closeDrawer();
+      await this.loadLedgers();
+    } catch {
+      const key = this.isEditMode ? 'LEDGER_MASTER.LEDGER_UPDATE_ERROR' : 'LEDGER_MASTER.LEDGER_SAVE_ERROR';
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform(key) });
+    } finally {
+      this.loading = false;
     }
   }
 
@@ -285,19 +270,18 @@ export class LedgerComponent implements OnInit {
     });
   }
 
-  deleteLedger(ledger: Ledger) {
+  async deleteLedger(ledger: Ledger) {
     if (!ledger.id) return;
     this.loading = true;
-    this.ledgerService.delete(ledger.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_DELETE_SUCCESS') });
-        this.loadLedgers();
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_DELETE_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('ledgers/' + ledger.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_DELETE_SUCCESS') });
+      await this.loadLedgers();
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_MASTER.LEDGER_DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   clear(table: any) {

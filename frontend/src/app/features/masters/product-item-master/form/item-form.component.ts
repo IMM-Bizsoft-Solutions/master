@@ -10,8 +10,8 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
-import { ItemService } from '../../../../services/item.service';
-import { LovService } from '../../../../services/lov.service';
+import { WebApiService } from '../../../../services/app-web-api.service';
+import { AppLovService } from '../../../../services/app-lov.service';
 import { ItemFormData } from '../../../../models/item.model';
 
 @Component({
@@ -45,49 +45,31 @@ export class ItemFormComponent implements OnInit {
   statusOptions: any[] = [];
 
   private fb = inject(FormBuilder);
-  private itemService = inject(ItemService);
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
-    this.loadLovOptions();
+    await this.loadLovOptions();
     this.itemId = this.route.snapshot.params['id'] ? +this.route.snapshot.params['id'] : null;
     this.isEditMode = !!this.itemId;
     
     if (this.isEditMode) {
-      this.loadItem();
+      await this.loadItem();
     }
   }
 
-  loadLovOptions() {
-    this.lovService.getByGroup('ITEM_UNITS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.unitOptions = items.map((item: any) => ({
-          label: item.text,
-          value: item.value
-        }));
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load unit options' });
-      }
-    });
-
-    this.lovService.getByGroup('STATUS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.statusOptions = items.map((item: any) => ({
-          label: item.text,
-          value: item.value
-        }));
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
-      }
-    });
+  async loadLovOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode(['ITEM_UNITS', 'STATUS']);
+      this.unitOptions = (data['ITEM_UNITS'] || []).map(item => ({ label: item.text, value: item.value }));
+      this.statusOptions = (data['STATUS'] || []).map(item => ({ label: item.text, value: item.value }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load options' });
+    }
   }
 
   initForm() {
@@ -107,21 +89,19 @@ export class ItemFormComponent implements OnInit {
     });
   }
 
-  loadItem() {
+  async loadItem() {
     this.loading = true;
-    this.itemService.getById(this.itemId!).subscribe({
-      next: (data) => {
-        this.form.patchValue(data);
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load item data' });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('items/' + this.itemId!);
+      this.form.patchValue(res.result || res);
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load item data' });
+    } finally {
+      this.loading = false;
+    }
   }
 
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
     
     if (this.form.invalid) {
@@ -131,33 +111,24 @@ export class ItemFormComponent implements OnInit {
     this.loading = true;
     const formData: ItemFormData = this.form.value;
 
-    if (this.isEditMode) {
-      this.itemService.update(this.itemId!, formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item updated successfully' });
-          setTimeout(() => this.router.navigate(['/items']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.detail || 'Failed to update item' });
-          this.loading = false;
-        }
-      });
-    } else {
-      this.itemService.create(formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item created successfully' });
-          setTimeout(() => this.router.navigate(['/items']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.detail || 'Failed to create item' });
-          this.loading = false;
-        }
-      });
+    try {
+      if (this.isEditMode) {
+        await this.api.put('items/' + this.itemId!, formData);
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item updated successfully' });
+      } else {
+        await this.api.post('items', formData);
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item created successfully' });
+      }
+      setTimeout(() => this.router.navigate(['/app/items']), 1500);
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.detail || 'Operation failed' });
+    } finally {
+      this.loading = false;
     }
   }
 
   onCancel() {
-    this.router.navigate(['/items']);
+    this.router.navigate(['/app/items']);
   }
 
   get f() {

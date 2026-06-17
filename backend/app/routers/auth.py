@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.deps import get_current_user
 from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
@@ -165,3 +166,12 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
                 result=None,
             )
         raise e
+
+
+@router.get("/permissions")
+def get_permissions(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    permissions = AuthService.get_user_permissions(db, current_user.id)
+    return {"status": "SUCCESS", "result": permissions}

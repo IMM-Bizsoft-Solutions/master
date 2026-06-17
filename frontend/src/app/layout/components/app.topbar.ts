@@ -3,6 +3,7 @@ import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '../service/layout.service';
+import { AuthService } from '../../services/auth.service';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -21,6 +22,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class AppTopbar {
     layoutService = inject(LayoutService);
+    private authService = inject(AuthService);
 
     isDarkTheme = computed(() => this.layoutService.isDarkTheme());
 
@@ -59,5 +61,10 @@ export class AppTopbar {
             ...state,
             anchored: !state.anchored
         }));
+    }
+
+    logout() {
+        this.hideMenu();
+        this.authService.logout();
     }
 }

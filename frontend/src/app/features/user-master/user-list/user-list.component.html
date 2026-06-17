@@ -4,7 +4,7 @@
       <div class="font-semibold text-xl mb-4">{{ 'USER_MASTER.USER-MASTER' | translate }}</div>
     </div>
    <div class="flex  justify-content-end  gap-4">
-        <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" routerLink="/user-master/manage" />
+        <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" routerLink="/user-master/manage" *appHasPermission="'USER_MASTER'; action 'write'" />
       </div> 
   </div>
     
@@ -54,8 +54,8 @@
             <td>{{ getRolesDisplay(user.roles) }}</td>
             <td>
               <div class="action-buttons">
-                <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="editUser(user)"></button>
-                <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(user)"></button>
+                <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="editUser(user)" *appHasPermission="'USER_MASTER'; action 'write'"></button>
+                <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(user)" *appHasPermission="'USER_MASTER'; action 'delete'"></button>
               </div>
             </td>
           </tr>

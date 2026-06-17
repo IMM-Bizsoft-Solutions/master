@@ -25,6 +25,17 @@ class ResetPasswordRequest(BaseModel):
     confirm_password: str
 
 
+class PermissionItem(BaseModel):
+    module: str
+    module_order: int
+    feature: str
+    feature_code: str
+    feature_url: str
+    view: bool
+    write: bool
+    delete: bool
+
+
 class UserInfo(BaseModel):
     id: UUID
     user_name: Optional[str] = None
@@ -39,6 +50,7 @@ class LoginData(BaseModel):
     access_token: str
     token_type: str = "Bearer"
     expires_in: int
+    permissions: list[PermissionItem] = []
 
 
 class LoginResponse(BaseModel):

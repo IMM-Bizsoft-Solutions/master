@@ -13,12 +13,13 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ToolbarModule } from 'primeng/toolbar';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { LedgerGroupService } from '../../../services/ledger-group.service';
+import { WebApiService } from '../../../services/app-web-api.service';
 import { LedgerGroup } from '../../../models/ledger-group.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { InputIconModule } from "primeng/inputicon";
 import { IconFieldModule } from "primeng/iconfield";
 import { SelectModule } from 'primeng/select';
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-ledger-group',
@@ -41,7 +42,8 @@ import { SelectModule } from 'primeng/select';
     TranslateModule,
     InputIconModule,
     IconFieldModule,
-    SelectModule
+    SelectModule,
+    HasPermissionDirective
   ],
   templateUrl: './ledger-group.component.html',
   styleUrl: './ledger-group.component.css',
@@ -60,14 +62,14 @@ export class LedgerGroupComponent implements OnInit {
   primaryData: any[] = [];
   mainData: any[] = [];
   subData: any[] = [];
-  private ledgerGroupService = inject(LedgerGroupService);
+  private api = inject(WebApiService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
-    this.loadtab(); 
-    this.loadLedgerGroups();
+  async ngOnInit() {
+    await this.loadtab();
+    await this.loadLedgerGroups();
     this.initOptions();
   }
 
@@ -84,23 +86,21 @@ export class LedgerGroupComponent implements OnInit {
       { label: 'CR', value: 'CR' }
     ];
   }
-  loadtab(){
-    this.ledgerGroupService.getAll().subscribe((res:any[]) =>{
-      this.allData = res;
-      this.primaryData = res.filter((item) => item.key_group == 'P')
+  async loadtab(){
+    try {
+      const res: any = await this.api.get('ledger-groups');
+      const data: any[] = res.result || res || [];
+      this.allData = data;
+      this.primaryData = data.filter((item) => item.key_group == 'P');
       this.mainData = this.allData
-      .filter(x => x.key_group === 'M')
-      .map(x => ({
-        ...x,
-        parent_name: this.getParentName(x.parent_id)
-      }));
-      this.subData = res.filter((item) => item.key_group == 'S').
-      map(x => ({
-        ...x,
-        parent_name: this.getParentName(x.parent_id)
-      }))
+        .filter(x => x.key_group === 'M')
+        .map(x => ({ ...x, parent_name: this.getParentName(x.parent_id) }));
+      this.subData = data.filter((item) => item.key_group == 'S')
+        .map(x => ({ ...x, parent_name: this.getParentName(x.parent_id) }));
       this.subParentOptions = this.allData.filter(x => x.key_group === 'M');
-    })
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_GROUP_MASTER.LOAD_ERROR') });
+    }
   }
   getParentName(id: string): string {
     const parent = this.allData.find(x => x.id === id);
@@ -136,7 +136,7 @@ export class LedgerGroupComponent implements OnInit {
     this.editingRows[newRow.id] = true;
   }
 
-  saveSubCategory(row:LedgerGroup){
+  async saveSubCategory(row:LedgerGroup){
     if(!row.name?.trim()){
       this.messageService.add({
         severity:'warn',
@@ -173,62 +173,32 @@ export class LedgerGroupComponent implements OnInit {
       is_system: 'Y',
     }
 
-    if(row.isNew){
-      this.ledgerGroupService.create(payload).subscribe({
-        next : () => {
-          this.messageService.add({
-            severity: 'success',
-            summary: this.translate.transform('APP_SUCCESS'),
-            detail: this.translate.transform('LEDGER_GROUP_MASTER.SAVE_SUCCESS')
-          })
-          this.loadtab()
-        },
-        error : () => {
-            this.messageService.add({
-              severity:'error',
-              summary:this.translate.transform('LEDGER_GROUP_MASTER.SAVE_ERROR')
-            })
-          }
-      })
-    }
-
-    else {
-      this.ledgerGroupService.update(row.id,payload).subscribe({
-        next : () => {
-          this.messageService.add({
-            severity : 'success',
-            summary : this.translate.transform('APP_SUCCESS'),
-            detail : this.translate.transform('LEDGER_GROUP_MASTER.UPDATE_SUCCESS')
-          })
-          this.loadtab();
-        },
-        error : () => {
-          this.messageService.add({
-            severity : 'error',
-            summary : this.translate.transform('LEDGER_GROUP_MASTER.UPDATE_ERROR')
-          })
-        }
-      })
+    try {
+      if (row.isNew) {
+        await this.api.post('ledger-groups', payload);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_GROUP_MASTER.SAVE_SUCCESS') });
+      } else {
+        await this.api.put('ledger-groups/' + row.id, payload);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_GROUP_MASTER.UPDATE_SUCCESS') });
+      }
+      await this.loadtab();
+    } catch {
+      const key = row.isNew ? 'LEDGER_GROUP_MASTER.SAVE_ERROR' : 'LEDGER_GROUP_MASTER.UPDATE_ERROR';
+      this.messageService.add({ severity: 'error', summary: this.translate.transform(key) });
     }
   }
 
 
-  loadLedgerGroups() {
+  async loadLedgerGroups() {
     this.loading = true;
-    this.ledgerGroupService.getAll().subscribe({
-      next: (data: LedgerGroup[]) => {
-        this.ledgerGroups = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: this.translate.transform('APP_ERROR'),
-          detail: this.translate.transform('LEDGER_GROUP_MASTER.LOAD_ERROR')
-        });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('ledger-groups');
+      this.ledgerGroups = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_GROUP_MASTER.LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
 
@@ -317,26 +287,17 @@ export class LedgerGroupComponent implements OnInit {
     });
   }
 
-  deleteLedgerGroup(lg: LedgerGroup) {
+  async deleteLedgerGroup(lg: LedgerGroup) {
     this.loading = true;
-    this.ledgerGroupService.delete(lg.id).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: this.translate.transform('APP_SUCCESS'),
-          detail: this.translate.transform('LEDGER_GROUP_MASTER.DELETE_SUCCESS')
-        });
-        this.loadLedgerGroups();
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: this.translate.transform('APP_ERROR'),
-          detail: this.translate.transform('LEDGER_GROUP_MASTER.DELETE_ERROR')
-        });
-        this.loading = false;
-      }
-    });
+    try {
+      await this.api.delete('ledger-groups/' + lg.id);
+      this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LEDGER_GROUP_MASTER.DELETE_SUCCESS') });
+      await this.loadLedgerGroups();
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LEDGER_GROUP_MASTER.DELETE_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   // getCategoryLabel(keyGroup: string | null | undefined): string {

@@ -4,7 +4,7 @@
       <div class="font-semibold text-xl mb-4">{{ 'CUSTOMER_MASTER.CUSTOMER-MASTER' | translate }}</div>
     </div>
    <div class="flex justify-content-end gap-4">
-        <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" (click)="showAddDrawer()" />
+        <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" (click)="showAddDrawer()" *appHasPermission="'CUSTOMER'; action 'write'" />
       </div> 
   </div>
     
@@ -50,8 +50,8 @@
             <td>{{ customer.additional_info?.opening_bal ?? '-' }}</td>
             <td>
               <div class="action-buttons">
-                <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="showEditDrawer(customer)"></button>
-                <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(customer)"></button>
+                <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text" [pTooltip]="'APP_EDIT' | translate" (click)="showEditDrawer(customer)" *appHasPermission="'CUSTOMER'; action 'write'"></button>
+                <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger" [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(customer)" *appHasPermission="'CUSTOMER'; action 'delete'"></button>
               </div>
             </td>
           </tr>

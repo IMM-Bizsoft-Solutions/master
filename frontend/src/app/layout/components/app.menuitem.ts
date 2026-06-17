@@ -68,9 +68,9 @@ import { LayoutService } from '../service/layout.service';
             </a>
 
             <ul #submenu class="layout-root-submenulist !z-50" *ngIf="item.items && item.visible !== false" [@children]="submenuAnimation" (@children.done)="onSubmenuAnimated($event)">
-                <ng-template ngFor let-child let-i="index" [ngForOf]="item.items">
+                @for (child of item.items; track child.label + (child.routerLink ? child.routerLink.join('/') : ''); let i = $index) {
                     <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>
-                </ng-template>
+                }
             </ul>
         </ng-container>
     `,
@@ -312,4 +312,5 @@ export class AppMenuitem implements OnInit, OnDestroy {
             this.menuResetSubscription.unsubscribe();
         }
     }
+
 }

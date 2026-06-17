@@ -11,9 +11,10 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FluidModule } from 'primeng/fluid';
 import { ToolbarModule } from 'primeng/toolbar';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
 import { CardModule } from 'primeng/card';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 interface LovItem {
   id?: string;
@@ -40,7 +41,8 @@ interface LovItem {
     ConfirmDialogModule,
     FluidModule,
     ToolbarModule,
-    TranslateModule
+    TranslateModule,
+    HasPermissionDirective
   ],
   templateUrl: './manage-lov-master.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -53,47 +55,45 @@ export class ManageLovMasterComponent implements OnInit {
   hasChanges: boolean = false;
   editingGroupCode: string = '';
   showErrors = false;
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
+  async ngOnInit() {
     const groupCode = this.route.snapshot.params['id'];
     
     if (groupCode) {
       this.isEditMode = true;
       this.editingGroupCode = groupCode;
       this.group = groupCode;
-      this.loadGroupItems(groupCode);
+      await this.loadGroupItems(groupCode);
     } else {
       this.addRow();
     }
   }
 
-  loadGroupItems(groupCode: string) {
+  async loadGroupItems(groupCode: string) {
     this.loading = true;
-    this.lovService.getByGroup(groupCode).subscribe({
-      next: (data: any) => {
-        const result = data.result || [];
-        if (Array.isArray(result)) {
-          this.items = result.map((item: any) => ({
-            id: item.id,
-            value: item.value,
-            text: item.text,
-            dispOrder: item.dispOrder
-          }));
-        }
-        this.loading = false;
-        this.hasChanges = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
-        this.loading = false;
+    try {
+      const res: any = await this.api.get('lov/fetchLovGroupByCode/' + groupCode);
+      const result = res.result || [];
+      if (Array.isArray(result)) {
+        this.items = result.map((item: any) => ({
+          id: item.id,
+          value: item.value,
+          text: item.text,
+          dispOrder: item.dispOrder
+        }));
       }
-    });
+      this.hasChanges = false;
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
   addRow() {
@@ -185,7 +185,7 @@ export class ManageLovMasterComponent implements OnInit {
     return true;
   }
 
-  onSave() {
+  async onSave() {
     if (!this.validate()) {
       return;
     }
@@ -203,21 +203,19 @@ export class ManageLovMasterComponent implements OnInit {
       active: item.active || 'Y'
     }));
 
-    this.lovService.saveLov(payload).subscribe({
-      next: (res: any) => {
-        if (res.status === 'SUCCESS') {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_SUCCESS') });
-          setTimeout(() => this.router.navigate(['/lov']), 1500);
-        } else {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
-          this.loading = false;
-        }
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
+    try {
+      const res: any = await this.api.post('lov/saveLov', payload);
+      if (res.status === 'SUCCESS') {
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_SUCCESS') });
+        setTimeout(() => this.router.navigate(['/app/lov']), 1500);
+      } else {
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
         this.loading = false;
       }
-    });
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
+      this.loading = false;
+    }
   }
 
   onCancel() {
@@ -228,11 +226,11 @@ export class ManageLovMasterComponent implements OnInit {
         header: this.translate.transform('APP_CONFIRMATION'),
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
-          this.router.navigate(['/lov']);
+          this.router.navigate(['/app/lov']);
         }
       });
     } else {
-      this.router.navigate(['/lov']);
+      this.router.navigate(['/app/lov']);
     }
   }
 }

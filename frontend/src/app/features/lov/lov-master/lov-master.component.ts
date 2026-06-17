@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -14,8 +14,10 @@ import { InputIconModule } from 'primeng/inputicon';
 import { ToolbarModule } from 'primeng/toolbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { LovService } from '../../../services/lov.service';
+import { WebApiService } from '../../../services/app-web-api.service';
+import { AppLovService } from '../../../services/app-lov.service';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
+import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 interface LovMasterItem {
   group: string;
@@ -41,7 +43,8 @@ interface LovMasterItem {
     FluidModule,
     ToolbarModule,
     TooltipModule,
-    TranslateModule
+    TranslateModule,
+    HasPermissionDirective
   ],
   templateUrl: './lov-master.component.html',
   providers: [MessageService, ConfirmationService, TranslatePipe]
@@ -53,45 +56,43 @@ export class LovMasterComponent implements OnInit {
   loading: boolean = false;
   action: boolean = true;
 
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
+  private router = inject(Router);
+  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
-    this.showlov();
+  async ngOnInit() {
+    await this.showlov();
   }
 
-  showlov() {
+  async showlov() {
     this.loading = true;
-    this.lovService.getAllGroups().subscribe({
-      next: (response: any) => {
-        const groupCodes: string[] = response.result || [];
-        this.lovmasterlist = groupCodes.map((grp: string) => ({
-          group: grp,
-          description: '',
-          listExpended: []
-        }));
-        this.filteredGroups = [...this.lovmasterlist];
-        this.action = true;
-        this.loading = false;
-      },
-      error: (err: any) => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('lov/fetchLovGroup');
+      const groupCodes: string[] = res.result || [];
+      this.lovmasterlist = groupCodes.map((grp: string) => ({
+        group: grp,
+        description: '',
+        listExpended: []
+      }));
+      this.filteredGroups = [...this.lovmasterlist];
+      this.action = true;
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
-  listExpended(event: any): void {
-    this.lovService.getByGroup(event.data.group).subscribe({
-      next: (res: any) => {
-        event.data.listExpended = res.result || [];
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
-      }
-    });
+  async listExpended(event: any): Promise<void> {
+    try {
+      const res: any = await this.api.get('lov/fetchLovGroupByCode/' + event.data.group);
+      event.data.listExpended = res.result || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
+    }
   }
 
   filterGroups(event: any, dt: any) {
@@ -110,7 +111,7 @@ export class LovMasterComponent implements OnInit {
     });
   }
 
-  deleteGroup(item: LovMasterItem) {
+  async deleteGroup(item: LovMasterItem) {
     this.loading = true;
     const firstItem = item.listExpended?.[0];
     
@@ -125,31 +126,27 @@ export class LovMasterComponent implements OnInit {
         active: 'N'
       }];
 
-      this.lovService.saveLov(payload).subscribe({
-        next: (res: any) => {
-          if (res.status === 'SUCCESS') {
-            this.lovmasterlist = this.lovmasterlist.filter(g => g.group !== item.group);
-            this.filteredGroups = [...this.lovmasterlist];
-            this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_DEL_MSG') });
-          } else {
-            this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
-          }
-          this.loading = false;
-        },
-        error: () => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
-          this.loading = false;
+      try {
+        const res: any = await this.api.post('lov/saveLov', payload);
+        if (res.status === 'SUCCESS') {
+          this.lovmasterlist = this.lovmasterlist.filter(g => g.group !== item.group);
+          this.filteredGroups = [...this.lovmasterlist];
+          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_DEL_MSG') });
+        } else {
+          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || this.translate.transform('LOV_MASTER.LOV_ERROR') });
         }
-      });
+      } catch {
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
+      }
     } else {
       this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('LOV_MASTER.LOV_ERROR') });
-      this.loading = false;
     }
+    this.loading = false;
   }
   clear(dt: any): void {
         dt.clear();
     }
   editGroup(item: LovMasterItem) {
-    window.location.href = `/lov/manage/${item.group}`;
+    this.router.navigate(['/app/lov/manage', item.group]);
   }
 }

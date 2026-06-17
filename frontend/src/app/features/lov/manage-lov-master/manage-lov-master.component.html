@@ -6,7 +6,7 @@
             <div class="font-semibold text-xl mb-4">{{ 'LOV_MASTER.LOV-MASTER' | translate }}</div>
         </div>
         <div class="flex justify-content-end gap-4">
-            <p-button label="{{ 'APP_SAVE' | translate }}" icon="pi pi-save" (click)="onSave()" />
+            <p-button label="{{ 'APP_SAVE' | translate }}" icon="pi pi-save" (click)="onSave()" *appHasPermission="'LOV'; action 'write'" />
             <p-button label="{{ 'APP_CANCEL' | translate }}" severity="secondary" icon="pi pi-ban" (onClick)="onCancel()" />
         </div>
     </div>
@@ -28,7 +28,8 @@
       pButton 
       label="{{ 'APP_ADD' | translate }}" 
       icon="pi pi-plus" 
-      (click)="addRow()">
+      (click)="addRow()"
+      *appHasPermission="'LOV'; action 'write'">
     </button>
   </div>
 
@@ -96,7 +97,8 @@
             [text]="true"
             (click)="removeRow(i)" 
             [disabled]="getActiveItems().length === 1"
-            class="p-button-danger p-button-sm">
+            class="p-button-danger p-button-sm"
+            *appHasPermission="'LOV'; action 'delete'">
           </button>
           </span>
         </td>

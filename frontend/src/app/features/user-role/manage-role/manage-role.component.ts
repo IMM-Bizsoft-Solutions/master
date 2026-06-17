@@ -2,7 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
 import { TabViewModule } from 'primeng/tabview';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputSwitchModule } from 'primeng/inputswitch';
@@ -15,7 +14,7 @@ import { MessageModule } from 'primeng/message';
 import { ToolbarModule } from 'primeng/toolbar';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
-import { UserRoleService } from '../../../services/user-role.service';
+import { WebApiService } from '../../../services/app-web-api.service';
 import { Role, RoleFormData, AppFeature, Permission } from '../../../models/user-role.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 
@@ -57,22 +56,22 @@ export class ManageRoleComponent implements OnInit {
   permissions: Permission[] = [];
 
   private fb = inject(FormBuilder);
-  private userRoleService = inject(UserRoleService);
+  private api = inject(WebApiService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.initForm();
     
     this.roleId = this.route.snapshot.params['id'] || null;
     this.isEditMode = !!this.roleId;
     
     if (this.isEditMode) {
-      this.loadDataForEdit();
+      await this.loadDataForEdit();
     } else {
-      this.loadFeatures();
+      await this.loadFeatures();
     }
   }
 
@@ -83,62 +82,57 @@ export class ManageRoleComponent implements OnInit {
     });
   }
 
-  loadFeatures() {
-    this.userRoleService.getFeatures().subscribe({
-      next: (data) => {
-        this.features = data;
-        this.permissions = data.map(f => ({
+  async loadFeatures() {
+    try {
+      const res: any = await this.api.get('features');
+      this.features = res.result || res || [];
+      this.permissions = this.features.map(f => ({
+        feature_id: f.id,
+        feature_name: f.feature_name,
+        allow_view: 'N',
+        allow_write: 'N',
+        allow_delete: 'N'
+      }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_FEATURES_ERROR') });
+    }
+  }
+
+  async loadDataForEdit() {
+    if (!this.roleId) return;
+    this.loading = true;
+    
+    try {
+      const [featuresRes, roleRes] = await Promise.all([
+        this.api.get<any>('features'),
+        this.api.get<any>('roles/' + this.roleId)
+      ]);
+      this.features = featuresRes.result || featuresRes || [];
+      const role: any = roleRes.result || roleRes;
+      
+      this.permissions = this.features.map(f => {
+        const existing = role.permissions?.find((p: Permission) => p.feature_id === f.id);
+        return existing ? { ...existing } : {
           feature_id: f.id,
           feature_name: f.feature_name,
           allow_view: 'N',
           allow_write: 'N',
           allow_delete: 'N'
-        }));
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: this.translate.transform('APP_WARNING'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_FEATURES_ERROR') });
-      }
-    });
+        };
+      });
+      
+      this.form.patchValue({
+        role_code: role.role_code,
+        role_name: role.role_name
+      });
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_ERROR') });
+    } finally {
+      this.loading = false;
+    }
   }
 
-  loadDataForEdit() {
-    if (!this.roleId) return;
-    
-    this.loading = true;
-    
-    forkJoin({
-      features: this.userRoleService.getFeatures(),
-      role: this.userRoleService.getById(this.roleId)
-    }).subscribe({
-      next: ({ features, role }) => {
-        this.features = features;
-        
-        this.permissions = features.map(f => {
-          const existing = role.permissions.find((p: Permission) => p.feature_id === f.id);
-          return existing ? { ...existing } : {
-            feature_id: f.id,
-            feature_name: f.feature_name,
-            allow_view: 'N',
-            allow_write: 'N',
-            allow_delete: 'N'
-          };
-        });
-        
-        this.form.patchValue({
-          role_code: role.role_code,
-          role_name: role.role_name
-        });
-        
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: this.translate.transform('ROLE_MASTER.ROLE_LOAD_ERROR') });
-        this.loading = false;
-      }
-    });
-  }
-
-  onSubmit() {
+  async onSubmit() {
     this.submitted = true;
     
     if (this.form.invalid) {
@@ -163,35 +157,24 @@ export class ManageRoleComponent implements OnInit {
       permissions: this.permissions
     };
 
-    if (this.isEditMode && this.roleId) {
-      this.userRoleService.update(this.roleId, formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_UPDATE_SUCCESS') });
-          this.saving = false;
-          setTimeout(() => this.router.navigate(['/user-role']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('ROLE_MASTER.ROLE_SAVE_ERROR') });
-          this.saving = false;
-        }
-      });
-    } else {
-      this.userRoleService.create(formData).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_SUCCESS') });
-          this.saving = false;
-          setTimeout(() => this.router.navigate(['/user-role']), 1500);
-        },
-        error: (err) => {
-          this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('ROLE_MASTER.ROLE_SAVE_ERROR') });
-          this.saving = false;
-        }
-      });
+    try {
+      if (this.isEditMode && this.roleId) {
+        await this.api.put('roles/' + this.roleId, formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_UPDATE_SUCCESS') });
+      } else {
+        await this.api.post('roles', formData);
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('ROLE_MASTER.ROLE_SUCCESS') });
+      }
+      this.saving = false;
+      setTimeout(() => this.router.navigate(['/app/user-role']), 1500);
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || this.translate.transform('ROLE_MASTER.ROLE_SAVE_ERROR') });
+      this.saving = false;
     }
   }
 
   onCancel() {
-    this.router.navigate(['/user-role']);
+    this.router.navigate(['/app/user-role']);
   }
 
   onPermissionChange(featureId: string, type: 'view' | 'write' | 'delete', checked: boolean) {

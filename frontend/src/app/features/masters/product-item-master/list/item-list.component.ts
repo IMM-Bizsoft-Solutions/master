@@ -10,9 +10,10 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ItemService } from '../../../../services/item.service';
-import { LovService } from '../../../../services/lov.service';
+import { WebApiService } from '../../../../services/app-web-api.service';
+import { AppLovService } from '../../../../services/app-lov.service';
 import { Item } from '../../../../models/item.model';
+import { HasPermissionDirective } from '../../../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-item-list',
@@ -27,7 +28,8 @@ import { Item } from '../../../../models/item.model';
     DropdownModule,
     ToastModule,
     ConfirmDialogModule,
-    TooltipModule
+    TooltipModule,
+    HasPermissionDirective
   ],
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.css'],
@@ -42,8 +44,8 @@ export class ItemListComponent implements OnInit {
 
   statusOptions: any[] = [];
 
-  private itemService = inject(ItemService);
-  private lovService = inject(LovService);
+  private api = inject(WebApiService);
+  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
 
@@ -59,42 +61,32 @@ export class ItemListComponent implements OnInit {
     return this.items.filter(item => item.status === 'I').length;
   }
 
-  ngOnInit() {
-    this.loadItems();
-    this.loadStatusOptions();
+  async ngOnInit() {
+    await this.loadItems();
+    await this.loadStatusOptions();
   }
 
-  loadItems() {
+  async loadItems() {
     this.loading = true;
-    this.itemService.getAll().subscribe({
-      next: (data: any) => {
-        const responseData = data.result || data;
-        this.items = Array.isArray(responseData) ? responseData : [];
-        this.filterItems();
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load items' });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('items');
+      const responseData = res.result || res;
+      this.items = Array.isArray(responseData) ? responseData : [];
+      this.filterItems();
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load items' });
+    } finally {
+      this.loading = false;
+    }
   }
 
-  loadStatusOptions() {
-    this.lovService.getByGroup('STATUS').subscribe({
-      next: (res: any) => {
-        const items = res.result || [];
-        this.statusOptions = [
-          ...items.map((item: any) => ({
-            label: item.text,
-            value: item.value
-          }))
-        ];
-      },
-      error: () => {
-        this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load unit options' });
-      }
-    });
+  async loadStatusOptions() {
+    try {
+      const data = await this.appLov.getLovByGrpCode(['STATUS']);
+      this.statusOptions = (data['STATUS'] || []).map(item => ({ label: item.text, value: item.value }));
+    } catch {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Failed to load status options' });
+    }
   }
 
   filterItems() {
@@ -131,16 +123,14 @@ export class ItemListComponent implements OnInit {
     });
   }
 
-  deleteItem(item: Item) {
-    this.itemService.delete(item.id!).subscribe({
-      next: () => {
-        this.items = this.items.filter(i => i.id !== item.id);
-        this.filterItems();
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item deleted successfully' });
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete item' });
-      }
-    });
+  async deleteItem(item: Item) {
+    try {
+      await this.api.delete('items/' + item.id!);
+      this.items = this.items.filter(i => i.id !== item.id);
+      this.filterItems();
+      this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item deleted successfully' });
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete item' });
+    }
   }
 }

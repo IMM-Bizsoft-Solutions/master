@@ -11,9 +11,10 @@ import { FluidModule } from 'primeng/fluid';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { MessageService } from 'primeng/api';
-import { SystemSettingService } from '../../services/system-setting.service';
+import { WebApiService } from '../../services/app-web-api.service';
 import { SystemSetting } from '../../models/system-setting.model';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
+import { HasPermissionDirective } from '../../directives/has-permission.directive';
 
 @Component({
   selector: 'app-system-setting',
@@ -30,7 +31,8 @@ import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
     FluidModule,
     IconFieldModule,
     InputIconModule,
-    TranslateModule
+    TranslateModule,
+    HasPermissionDirective
   ],
   templateUrl: './system-setting.component.html',
   styleUrl: './system-setting.component.css',
@@ -42,31 +44,25 @@ export class SystemSettingComponent implements OnInit {
   sys: SystemSetting[] = [];
   loading: boolean = false;
 
-  private systemSettingService = inject(SystemSettingService);
+  private api = inject(WebApiService);
   private messageService = inject(MessageService);
   private translate = inject(TranslatePipe);
 
-  ngOnInit(): void {
-    this.configerlistdata();
+  async ngOnInit(): Promise<void> {
+    await this.configerlistdata();
   }
 
-  configerlistdata(): void {
+  async configerlistdata(): Promise<void> {
     this.loading = true;
-    this.systemSettingService.fetchSystemSettings().subscribe({
-      next: (res: any) => {
-        this.configureList = res.result || [];
-        this.splitSettings();
-        this.loading = false;
-      },
-      error: (err: any) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: this.translate.transform('APP_ERROR'),
-          detail: err.error?.detail || 'Failed to load system settings'
-        });
-        this.loading = false;
-      }
-    });
+    try {
+      const res: any = await this.api.get('systemSettings/fetchSystemSettings');
+      this.configureList = res.result || [];
+      this.splitSettings();
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || 'Failed to load system settings' });
+    } finally {
+      this.loading = false;
+    }
   }
 
   splitSettings(): void {
@@ -89,7 +85,7 @@ export class SystemSettingComponent implements OnInit {
     }
   }
 
-  savesystem(): void {
+  async savesystem(): Promise<void> {
     // Check if any keyValue is empty
     const hasEmptyValue = this.configureList.some(
       (item) => !item.keyValue || item.keyValue.trim() === ''
@@ -105,32 +101,18 @@ export class SystemSettingComponent implements OnInit {
     }
 
     this.loading = true;
-    this.systemSettingService.saveSystemSettings(this.configureList).subscribe({
-      next: (res: any) => {
-        if (res.status === 'SUCCESS') {
-          this.messageService.add({
-            severity: 'success',
-            summary: this.translate.transform('APP_SUCCESS'),
-            detail: this.translate.transform('SYSTEM_SETTING.SYSTM_SUCS')
-          });
-          this.configerlistdata();
-        } else {
-          this.messageService.add({
-            severity: 'error',
-            summary: this.translate.transform('APP_ERROR'),
-            detail: res.message || 'Failed to save settings'
-          });
-          this.loading = false;
-        }
-      },
-      error: (err: any) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: this.translate.transform('APP_ERROR'),
-          detail: err.error?.detail || 'An error occurred while saving'
-        });
+    try {
+      const res: any = await this.api.post('systemSettings/saveSystemSettings', this.configureList);
+      if (res.status === 'SUCCESS') {
+        this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('SYSTEM_SETTING.SYSTM_SUCS') });
+        await this.configerlistdata();
+      } else {
+        this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: res.message || 'Failed to save settings' });
         this.loading = false;
       }
-    });
+    } catch (err: any) {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: err.error?.detail || 'An error occurred while saving' });
+      this.loading = false;
+    }
   }
 }
