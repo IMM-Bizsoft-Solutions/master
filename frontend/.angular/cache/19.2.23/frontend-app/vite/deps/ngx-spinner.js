@@ -8,14 +8,14 @@ import {
 } from "./chunk-LRWUIL2S.js";
 import {
   DomSanitizer
-} from "./chunk-KPWIWL2S.js";
+} from "./chunk-6XEAZ6BP.js";
+import "./chunk-W7OVIPSS.js";
 import "./chunk-D4GEZP4Q.js";
 import {
   CommonModule,
   NgForOf,
   NgIf
 } from "./chunk-MA2COEUQ.js";
-import "./chunk-W7OVIPSS.js";
 import "./chunk-GDYCDF6K.js";
 import {
   ChangeDetectionStrategy,

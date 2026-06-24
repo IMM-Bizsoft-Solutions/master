@@ -1,10 +1,15 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from './layout/components/app.layout';
 import { AuthLayout } from './layout/components/app.authlayout';
+import { LandingLayout } from './layout/components/app.landinglayout';
 import { authGuard } from './services/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/app/dashboard', pathMatch: 'full' },
+  {
+    path: '',
+    component: LandingLayout,
+    loadChildren: () => import('./features/landing/landing.routes').then(m => m.landingRoutes)
+  },
   {
     path: 'app',
     component: AppLayout,

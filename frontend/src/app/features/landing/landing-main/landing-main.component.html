@@ -1,0 +1,292 @@
+<!-- Hero -->
+<section class="hero-section">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <span class="badge">{{ 'LANDING.HERO.BADGE' | translate }}</span>
+        <h1 class="text-gradient-green" [innerHTML]="'LANDING.HERO.TITLE' | translate"></h1>
+        <p class="hero-lead">{{ 'LANDING.HERO.LEAD' | translate }}</p>
+        <div class="hero-form">
+          <input pInputText [placeholder]="'LANDING.HERO.PLACEHOLDER' | translate" class="flex-1" />
+          <button pButton class="grn-btn">{{ 'LANDING.HERO.CTA' | translate }}</button>
+        </div>
+        <div class="hero-meta">
+          <span><i class="pi pi-check-circle" style="color: var(--brightGrn)"></i> {{ 'LANDING.HERO.TRIAL' | translate }}</span>
+          <span><i class="pi pi-check-circle" style="color: var(--brightGrn)"></i> {{ 'LANDING.HERO.NO_CREDIT' | translate }}</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="dashboard-mockup">
+          <div class="mockup-sidebar">
+            <div class="mockup-logo"></div>
+            <div class="mockup-nav-item"></div>
+            <div class="mockup-nav-item"></div>
+            <div class="mockup-nav-item"></div>
+          </div>
+          <div class="mockup-main">
+            <div class="mockup-header">
+              <div class="mockup-search"></div>
+              <div class="mockup-avatar"></div>
+            </div>
+            <div class="mockup-stats">
+              <div class="mockup-card">
+                <div class="card-label">{{ 'LANDING.MOCKUP.NET_PROFIT' | translate }}</div>
+                <div class="card-value">₹ 12,84,500</div>
+                <div class="card-change positive">+12.5%</div>
+              </div>
+              <div class="mockup-card">
+                <div class="card-label">{{ 'LANDING.MOCKUP.RECEIVABLES' | translate }}</div>
+                <div class="card-value">₹ 3,42,800</div>
+                <div class="card-change negative">-2.1%</div>
+              </div>
+              <div class="mockup-card">
+                <div class="card-label">{{ 'LANDING.MOCKUP.GST_LIABILITIES' | translate }}</div>
+                <div class="card-value">₹ 89,200</div>
+                <div class="card-change positive">+4.3%</div>
+              </div>
+            </div>
+            <div class="mockup-chart">
+              <div class="chart-bar" style="height: 60%"></div>
+              <div class="chart-bar" style="height: 80%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+              <div class="chart-bar" style="height: 90%"></div>
+              <div class="chart-bar" style="height: 65%"></div>
+              <div class="chart-bar" style="height: 75%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Logo Cloud -->
+<section class="logo-cloud">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <p class="text-center text-sm font-medium mb-8" style="color: var(--text-color-secondary)">{{ 'LANDING.LOGO_CLOUD.SUBTITLE' | translate }}</p>
+    <div class="logo-grid">
+      <div class="logo-item"><i class="pi pi-dollar text-3xl" style="color: var(--titleGrn)"></i> <span>FinCorp</span></div>
+      <div class="logo-item"><i class="pi pi-th-large text-3xl" style="color: var(--titleGrn)"></i> <span>TradeHub</span></div>
+      <div class="logo-item"><i class="pi pi-leaf text-3xl" style="color: var(--titleGrn)"></i> <span>EcoGrow</span></div>
+      <div class="logo-item"><i class="pi pi-microchip text-3xl" style="color: var(--titleGrn)"></i> <span>TechVista</span></div>
+      <div class="logo-item"><i class="pi pi-sitemap text-3xl" style="color: var(--titleGrn)"></i> <span>NetworkPro</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Grid -->
+<section class="features-section" id="features">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="section-header">
+      <span class="badge">{{ 'LANDING.FEATURES.BADGE' | translate }}</span>
+      <h2 style="color: var(--green)">{{ 'LANDING.FEATURES.TITLE' | translate }}</h2>
+      <p style="color: var(--text-color-secondary)">{{ 'LANDING.FEATURES.DESC' | translate }}</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-file text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.GST_COMPLIANCE' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.GST_COMPLIANCE' | translate }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-building text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.CONNECTED_BANKING' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.CONNECTED_BANKING' | translate }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-box text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.INVENTORY' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.INVENTORY' | translate }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-users text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.VENDOR_PORTALS' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.VENDOR_PORTALS' | translate }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-clock text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.TIME_TRACKING' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.TIME_TRACKING' | translate }}</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background: rgba(52, 194, 21, 0.1)">
+          <i class="pi pi-chart-bar text-2xl" style="color: var(--brightGrn)"></i>
+        </div>
+        <h3>{{ 'LANDING.FEATURES.FINANCIAL_REPORTS' | translate }}</h3>
+        <p>{{ 'LANDING.FEATURES.FINANCIAL_REPORTS' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Tour -->
+<section class="tour-section" id="gst-compliant">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="tour-grid">
+      <div class="tour-content">
+        <h2 style="color: var(--green)">{{ 'LANDING.TOUR.TITLE' | translate }}</h2>
+        <p style="color: var(--text-color-secondary)">{{ 'LANDING.TOUR.DESC' | translate }}</p>
+        <ul class="tour-bullets">
+          <li><i class="pi pi-check-circle" style="color: var(--brightGrn)"></i> {{ 'LANDING.TOUR.BULLET_1' | translate }}</li>
+          <li><i class="pi pi-check-circle" style="color: var(--brightGrn)"></i> {{ 'LANDING.TOUR.BULLET_2' | translate }}</li>
+          <li><i class="pi pi-check-circle" style="color: var(--brightGrn)"></i> {{ 'LANDING.TOUR.BULLET_3' | translate }}</li>
+        </ul>
+        <button pButton class="grn-btn">{{ 'LANDING.TOUR.CTA' | translate }}</button>
+      </div>
+      <div class="tour-visual">
+        <div class="invoice-mockup">
+          <div class="invoice-header">GST Invoice</div>
+          <div class="invoice-row"><span>Item</span><span>Amount</span></div>
+          <div class="invoice-row"><span>Consulting Services</span><span>₹ 50,000</span></div>
+          <div class="invoice-row"><span>GST &#64; 18%</span><span>₹ 9,000</span></div>
+          <div class="invoice-total">Total: ₹ 59,000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing-section" id="pricing">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="section-header">
+      <h2 style="color: var(--green)">{{ 'LANDING.PRICING.FREE.TITLE' | translate }}</h2>
+    </div>
+    <div class="pricing-toggle">
+      <span [ngClass]="{'font-semibold': !isYearly()}" style="color: var(--text-color)">Monthly</span>
+      <p-inputswitch [(ngModel)]="isYearly" />
+      <span [ngClass]="{'font-semibold': isYearly()}" style="color: var(--text-color)">Yearly</span>
+      @if (isYearly()) {
+        <span class="save-badge">Save 20%</span>
+      }
+    </div>
+    <div class="pricing-grid">
+      <p-card>
+        <ng-template pTemplate="title">{{ 'LANDING.PRICING.FREE.TITLE' | translate }}</ng-template>
+        <ng-template pTemplate="subtitle">{{ 'LANDING.PRICING.FREE.DESC' | translate }}</ng-template>
+        <ng-template pTemplate="content">
+          <div class="price">₹ 0</div>
+          <ul class="pricing-features">
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.FREE.FEATURE_1' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.FREE.FEATURE_2' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.FREE.FEATURE_3' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.FREE.FEATURE_4' | translate }}</li>
+          </ul>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <button pButton class="grn-btn w-full">{{ 'LANDING.HEADER.FREE_TRIAL' | translate }}</button>
+        </ng-template>
+      </p-card>
+      <p-card class="featured-card">
+        <ng-template pTemplate="title">
+          {{ 'LANDING.PRICING.STANDARD.TITLE' | translate }}
+          <span class="popular-tag">Popular</span>
+        </ng-template>
+        <ng-template pTemplate="subtitle">{{ 'LANDING.PRICING.STANDARD.DESC' | translate }}</ng-template>
+        <ng-template pTemplate="content">
+          <div class="price">₹ {{ prices().standard }}<span class="text-sm font-normal" style="color: var(--text-color-secondary)">/mo</span></div>
+          <ul class="pricing-features">
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.STANDARD.FEATURE_1' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.STANDARD.FEATURE_2' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.STANDARD.FEATURE_3' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.STANDARD.FEATURE_4' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.STANDARD.FEATURE_5' | translate }}</li>
+          </ul>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <button pButton class="grn-btn w-full">{{ 'LANDING.HEADER.FREE_TRIAL' | translate }}</button>
+        </ng-template>
+      </p-card>
+      <p-card>
+        <ng-template pTemplate="title">{{ 'LANDING.PRICING.PROFESSIONAL.TITLE' | translate }}</ng-template>
+        <ng-template pTemplate="subtitle">{{ 'LANDING.PRICING.PROFESSIONAL.DESC' | translate }}</ng-template>
+        <ng-template pTemplate="content">
+          <div class="price">₹ {{ prices().professional }}<span class="text-sm font-normal" style="color: var(--text-color-secondary)">/mo</span></div>
+          <ul class="pricing-features">
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.PROFESSIONAL.FEATURE_1' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.PROFESSIONAL.FEATURE_2' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.PROFESSIONAL.FEATURE_3' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.PROFESSIONAL.FEATURE_4' | translate }}</li>
+            <li><i class="pi pi-check" style="color: var(--brightGrn)"></i> {{ 'LANDING.PRICING.PROFESSIONAL.FEATURE_5' | translate }}</li>
+          </ul>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <button pButton class="grn-btn w-full">{{ 'LANDING.HEADER.FREE_TRIAL' | translate }}</button>
+        </ng-template>
+      </p-card>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-section" id="customers">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="section-header">
+      <h2 style="color: var(--green)">{{ 'LANDING.TESTIMONIALS.TITLE' | translate }}</h2>
+      <p style="color: var(--text-color-secondary)">{{ 'LANDING.TESTIMONIALS.DESC' | translate }}</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <i class="pi pi-quote-left text-3xl" style="color: var(--iconClr)"></i>
+        <p class="testimonial-quote">"{{ 'LANDING.TESTIMONIALS.QUOTE_1' | translate }}"</p>
+        <div class="testimonial-author">
+          <p-avatar icon="pi pi-user" styleClass="mr-3" [style]="{'background': 'var(--iconClr)', 'color': 'var(--green)'}" shape="circle" />
+          <div>
+            <div class="font-semibold" style="color: var(--green)">{{ 'LANDING.TESTIMONIALS.AUTHOR_1' | translate }}</div>
+            <div class="text-sm" style="color: var(--text-color-secondary)">{{ 'LANDING.TESTIMONIALS.ROLE_1' | translate }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <i class="pi pi-quote-left text-3xl" style="color: var(--iconClr)"></i>
+        <p class="testimonial-quote">"{{ 'LANDING.TESTIMONIALS.QUOTE_2' | translate }}"</p>
+        <div class="testimonial-author">
+          <p-avatar icon="pi pi-user" styleClass="mr-3" [style]="{'background': 'var(--iconClr)', 'color': 'var(--green)'}" shape="circle" />
+          <div>
+            <div class="font-semibold" style="color: var(--green)">{{ 'LANDING.TESTIMONIALS.AUTHOR_2' | translate }}</div>
+            <div class="text-sm" style="color: var(--text-color-secondary)">{{ 'LANDING.TESTIMONIALS.ROLE_2' | translate }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="section-header">
+      <h2 style="color: var(--green)">{{ 'LANDING.HEADER.FAQ' | translate }}</h2>
+    </div>
+    <p-accordion>
+      <p-accordion-panel value="0">
+        <p-accordion-header>{{ 'LANDING.FAQ.Q_1' | translate }}</p-accordion-header>
+        <p-accordion-content>
+          <p style="color: var(--text-color-secondary)">{{ 'LANDING.FAQ.A_1' | translate }}</p>
+        </p-accordion-content>
+      </p-accordion-panel>
+      <p-accordion-panel value="1">
+        <p-accordion-header>{{ 'LANDING.FAQ.Q_2' | translate }}</p-accordion-header>
+        <p-accordion-content>
+          <p style="color: var(--text-color-secondary)">{{ 'LANDING.FAQ.A_2' | translate }}</p>
+        </p-accordion-content>
+      </p-accordion-panel>
+      <p-accordion-panel value="2">
+        <p-accordion-header>{{ 'LANDING.FAQ.Q_3' | translate }}</p-accordion-header>
+        <p-accordion-content>
+          <p style="color: var(--text-color-secondary)">{{ 'LANDING.FAQ.A_3' | translate }}</p>
+        </p-accordion-content>
+      </p-accordion-panel>
+    </p-accordion>
+  </div>
+</section>

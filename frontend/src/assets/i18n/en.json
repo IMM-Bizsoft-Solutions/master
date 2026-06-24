@@ -301,5 +301,131 @@
         "RESET_PASSWORD_BTN": "Reset Password",
         "INVALID_LINK_HEADER": "Invalid or Expired Link",
         "INVALID_LINK_MSG": "This password reset link is invalid or has expired."
+    },
+    "LANDING": {
+        "ALERT": {
+            "TEXT": "New: Multi-company support now live!",
+            "LINK": "Learn more"
+        },
+        "HEADER": {
+            "FEATURES": "Features",
+            "PRICING": "Pricing",
+            "CUSTOMERS": "Customers",
+            "FAQ": "FAQ",
+            "SIGN_IN": "Sign In",
+            "FREE_TRIAL": "Start Free Trial"
+        },
+        "HERO": {
+            "BADGE": "Trusted by 500,000+ Indian Businesses",
+            "TITLE": "Smart Accounting<br>for Your Business",
+            "LEAD": "Streamline your finances, automate GST filing, and grow your business with India's most trusted accounting platform.",
+            "PLACEHOLDER": "Enter your work email",
+            "CTA": "Start Free Trial",
+            "TRIAL": "Free 14-day trial",
+            "NO_CREDIT": "No credit card required"
+        },
+        "MOCKUP": {
+            "NET_PROFIT": "Net Profit",
+            "RECEIVABLES": "Receivables",
+            "GST_LIABILITIES": "GST Liabilities"
+        },
+        "LOGO_CLOUD": {
+            "SUBTITLE": "Trusted by businesses across India"
+        },
+        "FEATURES": {
+            "BADGE": "Features",
+            "TITLE": "Everything You Need to Run Your Business",
+            "DESC": "From invoicing to compliance, we've got you covered.",
+            "GST_COMPLIANCE": "GST Compliance",
+            "CONNECTED_BANKING": "Connected Banking",
+            "INVENTORY": "Inventory Management",
+            "VENDOR_PORTALS": "Vendor Portals",
+            "TIME_TRACKING": "Time Tracking",
+            "FINANCIAL_REPORTS": "Financial Reports"
+        },
+        "TOUR": {
+            "TITLE": "Create GST-Compliant Invoices in Minutes",
+            "DESC": "Generate professional invoices that are fully compliant with Indian GST regulations. Auto-calculate taxes, apply reverse charge, and file returns seamlessly.",
+            "BULLET_1": "Auto-calculates GST, TDS, and other taxes",
+            "BULLET_2": "Supports e-invoicing and e-way bills",
+            "BULLET_3": "Direct integration with GST portal",
+            "CTA": "Start Free Trial"
+        },
+        "PRICING": {
+            "FREE": {
+                "TITLE": "Free",
+                "DESC": "Basic accounting for individuals",
+                "FEATURE_1": "Up to 10 invoices/month",
+                "FEATURE_2": "Basic expense tracking",
+                "FEATURE_3": "Bank reconciliation",
+                "FEATURE_4": "Email support"
+            },
+            "STANDARD": {
+                "TITLE": "Standard",
+                "DESC": "Complete accounting for small businesses",
+                "FEATURE_1": "Unlimited invoices",
+                "FEATURE_2": "GST filing & compliance",
+                "FEATURE_3": "Inventory management",
+                "FEATURE_4": "Multi-user access",
+                "FEATURE_5": "Priority support"
+            },
+            "PROFESSIONAL": {
+                "TITLE": "Professional",
+                "DESC": "Advanced tools for growing enterprises",
+                "FEATURE_1": "Everything in Standard",
+                "FEATURE_2": "Connected banking",
+                "FEATURE_3": "Vendor & customer portals",
+                "FEATURE_4": "Custom reports & analytics",
+                "FEATURE_5": "Dedicated account manager"
+            }
+        },
+        "TESTIMONIALS": {
+            "TITLE": "Loved by Thousands of Businesses",
+            "DESC": "Hear from our customers across India",
+            "QUOTE_1": "ImmBiz Books transformed how we manage our finances. GST filing used to take days; now it's done in minutes.",
+            "AUTHOR_1": "Rajesh Kumar",
+            "ROLE_1": "Founder, TechVista Solutions",
+            "QUOTE_2": "The inventory management and banking integration saved us countless hours. Highly recommended for any growing business.",
+            "AUTHOR_2": "Priya Sharma",
+            "ROLE_2": "CEO, EcoGrow Enterprises"
+        },
+        "FAQ": {
+            "Q_1": "Is ImmBiz Books compliant with Indian GST regulations?",
+            "A_1": "Yes, ImmBiz Books is fully compliant with Indian GST regulations. We support GST filing, e-invoicing, e-way bills, and all applicable tax calculations including reverse charge mechanism.",
+            "Q_2": "Can I import data from my existing accounting software?",
+            "A_2": "Absolutely! We support data import from popular accounting software like Tally, QuickBooks, Zoho Books, and Excel spreadsheets. Our migration team can assist with the transition.",
+            "Q_3": "Is my data secure with ImmBiz Books?",
+            "A_3": "Security is our top priority. We use 256-bit AES encryption, regular backups, and comply with Indian data protection laws. Your financial data is stored in secure data centers within India."
+        },
+        "CTA": {
+            "TITLE": "Ready to Transform Your Accounting?",
+            "DESC": "Join 500,000+ Indian businesses that trust ImmBiz Books for their accounting needs.",
+            "BTN_1": "Get Started Free",
+            "BTN_2": "Talk to Sales"
+        },
+        "FOOTER": {
+            "BRAND_DESC": "India's most trusted accounting platform for small and medium businesses. Streamline your finances, automate compliance, and focus on growth.",
+            "FEATURES_TITLE": "Features",
+            "FEATURES": {
+                "LINK_1": "GST Compliance",
+                "LINK_2": "Connected Banking",
+                "LINK_3": "Inventory",
+                "LINK_4": "Financial Reports"
+            },
+            "RESOURCES_TITLE": "Resources",
+            "RESOURCES": {
+                "LINK_1": "Help Center",
+                "LINK_2": "API Documentation",
+                "LINK_3": "Community Forum",
+                "LINK_4": "Blog"
+            },
+            "CONTACT_TITLE": "Contact",
+            "CONTACT": {
+                "PHONE": "+91 1800-123-4567",
+                "EMAIL": "support@immbizbooks.com",
+                "ADDRESS": "Bangalore, Karnataka, India"
+            },
+            "COPYRIGHT": "© 2026 ImmBiz Books. All rights reserved."
+        }
     }
 }

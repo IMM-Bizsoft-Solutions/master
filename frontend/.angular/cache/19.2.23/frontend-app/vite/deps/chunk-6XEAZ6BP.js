@@ -1,4 +1,7 @@
 import {
+  withHttpTransferCache
+} from "./chunk-W7OVIPSS.js";
+import {
   DomRendererFactory2,
   EVENT_MANAGER_PLUGINS,
   EventManager,
@@ -11,9 +14,6 @@ import {
   getDOM,
   setRootDomAdapter
 } from "./chunk-MA2COEUQ.js";
-import {
-  withHttpTransferCache
-} from "./chunk-W7OVIPSS.js";
 import {
   DOCUMENT,
   PLATFORM_BROWSER_ID,
@@ -1299,4 +1299,4 @@ export {
    * License: MIT
    *)
 */
-//# sourceMappingURL=chunk-KPWIWL2S.js.map
+//# sourceMappingURL=chunk-6XEAZ6BP.js.map

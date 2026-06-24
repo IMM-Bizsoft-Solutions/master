@@ -2,12 +2,12 @@ import {
   AutoFocus
 } from "./chunk-WQNNEHSA.js";
 import {
-  Ripple
-} from "./chunk-2HOEMRCM.js";
-import {
   Badge,
   BadgeModule
 } from "./chunk-3I5XRHXP.js";
+import {
+  Ripple
+} from "./chunk-2HOEMRCM.js";
 import {
   SpinnerIcon
 } from "./chunk-REJCCGGN.js";
@@ -1986,4 +1986,4 @@ export {
   Button,
   ButtonModule
 };
-//# sourceMappingURL=chunk-3EGJBL2T.js.map
+//# sourceMappingURL=chunk-QT5KBXJG.js.map
