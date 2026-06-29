@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <header class="topbar">
-      <h1 class="topbar-title">Master Module</h1>
+      <h1 class="topbar-title">ImmBiz Books</h1>
       <div class="topbar-right">
         <span class="topbar-user">Admin User</span>
         <div class="topbar-avatar">AU</div>

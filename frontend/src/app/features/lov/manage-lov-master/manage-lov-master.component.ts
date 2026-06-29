@@ -15,6 +15,7 @@ import { WebApiService } from '../../../services/app-web-api.service';
 import { CardModule } from 'primeng/card';
 import { TranslatePipe, TranslateModule } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../directives/has-permission.directive';
+import { AppLovService } from '@/services/app-lov.service';
 
 interface LovItem {
   id?: string;
@@ -55,8 +56,10 @@ export class ManageLovMasterComponent implements OnInit {
   hasChanges: boolean = false;
   editingGroupCode: string = '';
   showErrors = false;
+
   private api = inject(WebApiService);
   private router = inject(Router);
+   private appLov = inject(AppLovService);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
@@ -206,6 +209,7 @@ export class ManageLovMasterComponent implements OnInit {
     try {
       const res: any = await this.api.post('lov/saveLov', payload);
       if (res.status === 'SUCCESS') {
+        this.appLov.clearLovInLocal();
         this.messageService.add({ severity: 'success', summary: this.translate.transform('APP_SUCCESS'), detail: this.translate.transform('LOV_MASTER.LOV_SUCCESS') });
         setTimeout(() => this.router.navigate(['/app/lov']), 1500);
       } else {

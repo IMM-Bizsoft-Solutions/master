@@ -58,7 +58,6 @@ export class LovMasterComponent implements OnInit {
 
   private api = inject(WebApiService);
   private router = inject(Router);
-  private appLov = inject(AppLovService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private translate = inject(TranslatePipe);

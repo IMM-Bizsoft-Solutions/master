@@ -12,7 +12,7 @@ import { LayoutService } from '../service/layout.service';
         <div class="auth-layout-wrapper">
             <header class="auth-header">
                 <div class="auth-logo">
-                    <h1>Master Module</h1>
+                    <h1>ImmBiz Books</h1>
                 </div>
             </header>
             <main class="auth-content">

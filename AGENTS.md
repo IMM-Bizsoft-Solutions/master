@@ -165,7 +165,7 @@ loadLovOptions() {
 ```bash
 # Backend
 cd backend
-uvicorn app.main:app --reload
+uvicorn app.main:app
 
 # Frontend
 cd frontend

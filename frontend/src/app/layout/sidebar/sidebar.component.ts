@@ -9,7 +9,7 @@ import { RouterModule } from '@angular/router';
   template: `
     <aside class="sidebar" [class.collapsed]="collapsed()">
       <div class="sidebar-header">
-        <span *ngIf="!collapsed()" class="sidebar-title">Master Module</span>
+        <span *ngIf="!collapsed()" class="sidebar-title">ImmBiz Books</span>
         <button class="sidebar-toggle" (click)="toggle()">
           <i class="pi pi-bars"></i>
         </button>
