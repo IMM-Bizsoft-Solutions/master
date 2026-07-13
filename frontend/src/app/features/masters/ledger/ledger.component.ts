@@ -58,6 +58,11 @@ export class LedgerComponent implements OnInit {
   drawerVisible = false;
   isEditMode = false;
   selectedLedgerId: string | null = null;
+
+  activityDrawerVisible = false;
+  ledgerTransactions: any[] = [];
+  selectedLedgerName = '';
+  activityLoading = false;
   form!: FormGroup;
   submitted = false;
 
@@ -137,6 +142,27 @@ export class LedgerComponent implements OnInit {
     if (!id) return '-';
     const group = this.allLedgerGroups.find((g: any) => g.id === id);
     return group ? group.name : '-';
+  }
+
+  async showLedgerActivity(ledger: Ledger) {
+    this.selectedLedgerName = ledger.name;
+    this.ledgerTransactions = [];
+    this.activityLoading = true;
+    this.activityDrawerVisible = true;
+    try {
+      const res: any = await this.api.get('vouchers/ledger/' + ledger.id);
+      this.ledgerTransactions = res.result || res || [];
+    } catch {
+      this.messageService.add({ severity: 'error', summary: this.translate.transform('APP_ERROR'), detail: 'Failed to load transactions' });
+    } finally {
+      this.activityLoading = false;
+    }
+  }
+
+  closeActivityDrawer() {
+    this.activityDrawerVisible = false;
+    this.ledgerTransactions = [];
+    this.selectedLedgerName = '';
   }
 
   showAddDrawer() {

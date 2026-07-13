@@ -114,5 +114,11 @@ export const appsRoutes: Routes = [
     data: { feature_code: 'SYSTEM_SETTING' },
     canMatch: [permissionGuard],
     loadComponent: () => import('../features/system-setting/system-setting.component').then(m => m.SystemSettingComponent)
+  },
+  {
+    path: 'journal',
+    // data: { feature_code: 'VOUCHER' },
+    // canMatch: [permissionGuard],
+    loadComponent: () => import('../features/voucher/journal/journal.component').then(m => m.JournalComponent)
   }
 ];

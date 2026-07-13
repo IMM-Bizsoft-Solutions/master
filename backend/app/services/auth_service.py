@@ -239,6 +239,22 @@ class AuthService:
         db.commit()
 
     @staticmethod
+    def logout(db: Session, user_id: UUID):
+        latest_audit = (
+            db.query(UserLoginAudit)
+            .filter(
+                UserLoginAudit.user_id == user_id,
+                UserLoginAudit.log_out_date.is_(None),
+            )
+            .order_by(UserLoginAudit.log_in_date.desc())
+            .first()
+        )
+        if latest_audit:
+            latest_audit.log_out_date = datetime.utcnow()
+            db.commit()
+        return (True, "SUCCESS", "Logged out successfully")
+
+    @staticmethod
     def verify_token(db: Session, user_id: str, token: str):
         user_attr = (
             db.query(UserAttr)

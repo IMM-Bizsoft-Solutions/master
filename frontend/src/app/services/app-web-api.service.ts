@@ -53,6 +53,15 @@ export class WebApiService {
     }
   }
 
+  async patch<T>(url: string, data?: any): Promise<T> {
+    this.showSpinner();
+    try {
+      return await this.http.patch<T>(`${this.apiUrl}/${url}`, data).toPromise() as T;
+    } finally {
+      this.hideSpinner();
+    }
+  }
+
   async delete<T>(url: string): Promise<T> {
     this.showSpinner();
     try {

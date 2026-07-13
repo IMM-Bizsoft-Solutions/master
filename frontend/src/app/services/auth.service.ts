@@ -77,7 +77,12 @@ export class AuthService {
     return res;
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
+    try {
+      await this.api.post('auth/logout');
+    } catch {
+      // Proceed with client-side cleanup even if server call fails
+    }
     this.clearStorage();
     this.user.set(null);
     this.permissions.set([]);

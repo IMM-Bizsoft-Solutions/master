@@ -63,8 +63,8 @@ export class AppTopbar {
         }));
     }
 
-    logout() {
+    async logout() {
         this.hideMenu();
-        this.authService.logout();
+        await this.authService.logout();
     }
 }

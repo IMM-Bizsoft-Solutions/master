@@ -168,6 +168,15 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
         raise e
 
 
+@router.post("/logout")
+def logout(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    _, status_val, message = AuthService.logout(db, current_user.id)
+    return {"status": status_val, "message": message}
+
+
 @router.get("/permissions")
 def get_permissions(
     db: Session = Depends(get_db),
