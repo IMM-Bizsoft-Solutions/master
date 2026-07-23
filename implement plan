@@ -1,0 +1,7499 @@
+FUNCTIONAL & DESIGN SPECIFICATION 
+Version 1.0
+For Small & Mid-size Companies in India
+Desktop-First (Windows) + Cloud Sync
+TABLE OF CONTENTS
+Overview
+
+
+Masters Module
+
+  4.1 Ledger Master
+
+  4.2 Customer/Vendor Master
+
+  4.3 Product/Item Master
+
+
+Voucher Entry Module
+
+  5.1 Common Voucher Features
+
+  5.2 Payment Voucher
+
+  5.3 Receipt Voucher
+
+  5.4 Sales Voucher
+
+  5.5 Purchase Voucher
+
+  5.6 Journal Voucher
+
+  5.7 Contra Voucher
+
+
+GST & Compliance Module
+
+
+Reporting Module
+
+
+User Management & Audit
+
+
+Integration Module
+
+
+AI Use Cases (Optional)
+
+
+Data Model Overview
+
+
+General System Features
+
+
+Company & System Setup
+
+
+OVERVIEW
+India’s small and mid-size businesses (SMBs) rely heavily on accounting software to manage daily financial operations, GST compliance, invoicing, and cash flow. While established products like Tally Prime and Zoho Books dominate the market, there remains a significant gap for a simple, modern, affordable, and hybrid accounting solution that offers both desktop reliability and optional cloud scalability.
+The objective of this project is to design and develop a Basic Accounting Software tailored for Indian SMBs that prefer the trust and control of desktop applications but want the future flexibility of cloud-based features. This product provides the core financial accounting capabilities needed to manage businesses with ease, without the complexity or cost overhead of full ERP systems. The software will initially be launched as a Windows-based desktop application, with an option to enable cloud sync and multi-location access as an add-on module.
+The solution includes a comprehensive set of features covering company setup, multi-company and multi-user support, voucher-based accounting, GST-compliant invoicing, statutory reporting, and financial statements. It also includes data import/export capabilities, enabling easy migration from tools like Tally, Marg, Vyapar, and other billing systems.
+The software is designed using a modular architecture to ensure scalability, long-term maintenance, and the ability to integrate future enhancements such as inventory, payroll, e-invoicing, AI-based reconciliation, and automated GST filing workflows.
+The goal is to provide:
+A Tally-like desktop experience to build trust with small enterprises.
+
+
+A Zoho Books–like modern UI for intuitive navigation.
+
+
+A hybrid model that supports both standalone offline usage and cloud-based collaboration.
+
+
+A low-entry cost solution that can scale with the customer’s growth.
+
+
+This document outlines the detailed functional specifications for version 1.0 of the Basic Accounting Software, organized into modules including company management, user management, master configurations, transaction entries, output documents, statutory and financial reports, import/export capabilities, and database structure.
+Each section includes functional details and descriptions to guide both product/business analysts and the engineering team.
+
+Below is the fully expanded, detailed, production-grade specification for the 2. MASTERS MODULE, including procedures, field logic, validations, workflows, technical reasoning, and how each master integrates with vouchers and reporting.
+This version is suitable for business analysts, solution architects, backend developers, UI designers, QA teams, and implementation partners.
+2. MASTERS MODULE 
+Masters define the static or semi-static foundation of the accounting system. They act as reference definitions that are repeatedly used by transactional modules (Sales, Purchase, Receipts, Payments, Journal entries, Inventory, GST, and Reporting).
+The Masters Module ensures data consistency, standardization, compliance, accuracy in reports, and smooth voucher workflows.
+2.1 Ledger Master
+2.1.1 Functional Description
+The Ledger Master maintains all accounting heads used for transactions and reporting. Every voucher line must reference a ledger. Ledgers are classified under standardized groups for compliance with financial statements (Trial Balance, P&L, Balance Sheet).
+The system ensures:
+One-time creation of each ledger
+
+
+Correct grouping for accounting accuracy
+
+
+Automatic GST mapping for taxable ledgers
+
+
+Default configuration for faster voucher entry
+
+
+Validation checks to prevent incorrect financial mapping
+
+
+2.1.2 Workflow – How a User Creates a Ledger
+User opens Ledger Master screen
+
+ (Menu: Masters → Ledger → Create New)
+
+
+User enters basic details
+
+
+Ledger Name
+
+
+Category (Customer, Vendor, Expense, Income, Asset, Liability)
+
+
+Ledger Group (auto-suggested based on category)
+
+
+System auto-suggests GST fields
+
+
+GSTIN format validation
+
+
+GST rate mapping if applicable
+
+
+HSN/SAC (for service/product expense ledgers)
+
+
+User fills commercial and communication details
+
+
+Address
+
+
+Contact Person
+
+
+Email/Mobile
+
+
+Payment terms
+
+
+User configures accounting settings
+
+
+Opening balance (Debit/Credit)
+
+
+Default ledger behavior in vouchers
+
+
+Credit limit and credit days
+
+
+User saves ledger
+
+
+System checks for duplicates
+
+
+System updates relevant indexes
+
+
+Ledger becomes available for all transactions
+
+
+2.1.3 Ledger Master – Fields & Definitions
+Field
+Description
+Validation / Rules
+Ledger Name
+Unique name of the account
+Mandatory, unique per company
+Category
+Customer / Vendor / Both / Expense / Income / Asset / Liability
+Drives grouping logic
+Sub Category
+Ex sub category of assets will be current assets and fixed assets as sub-cat
+Drives sub group 
+Ledger Group
+Group for accounting structure
+Auto-selected based on category
+Sub Ledger
+Sub ledgers Groups to be included - Eg Customers, advances, ect under Sundry Debtors
+
+
+GSTIN
+GST registration number
+Format validation, optional
+PAN
+Permanent Account Number
+Optional, format validation
+Billing Address
+Official address
+Multi-line
+Shipping Address
+Delivery address
+Multi-line
+Contact Person
+Optional
+Text
+Email
+Communication
+Email format
+Mobile
+Communication
+Numeric
+Credit Limit
+Maximum allowed outstanding
+Auto-alert on exceed
+Payment Terms
+Default payment cycle
+Auto-fill in invoices
+Default Ledger
+Flag: “Auto use in vouchers”
+Useful for repetitive expenses
+Opening Balance
+With Dr/Cr selection
+Required for new books
+Custom Fields
+User-defined
+As per setup
+
+
+2.1.4 Technical Rationale
+Ensures accurate posting of accounting data
+
+
+Prevents incorrect P&L and Balance Sheet categorization
+
+
+Mandatory for GST compliance
+
+
+Improves voucher-entry speed through auto-filled data
+
+
+Reduces human error using validation rules
+
+
+Ensures reporting accuracy (Trial Balance, Ledgers, GST reports)
+
+
+2.2 PARTNERS (CUSTOMER / VENDOR) MASTER
+(Often a subset of Ledger Master but separated for convenience in UI and business operations.)
+2.2.1 Functional Description
+Stores data of all customers and vendors used for:
+Sales invoices
+
+
+Purchase bills
+
+
+Receipts
+
+
+Payments
+
+
+Outstanding aging
+
+
+GST reports
+
+
+Each customer/vendor record automatically creates a linked ledger or maps to a selected one.
+2.2.2 Workflow – How a User Manages Customer/Vendor Records
+Step 1: User selects “Customer/Vendor Master”
+Step 2: Enters party details
+Step 3: System validates:
+GSTIN format
+
+
+Duplicate name
+
+
+Duplicate mobile/email
+
+Step 4: User chooses:
+
+
+Create new ledger automatically
+
+
+Or map to existing ledger
+
+ Step 5: System saves record
+
+ Step 6: Party becomes available for invoices, payments, receipts
+
+
+2.2.3 Fields & Definitions
+Field
+Description
+Rules
+Party Name
+Name of customer/vendor
+Unique
+Category
+Customer / Vendor / Both
+Drives ledger behavior
+GSTIN
+GST registration
+Format check, state code validation
+PAN
+Optional
+Format
+Billing Address
+Used for invoice
+Required
+Shipping Address
+Optional
+Multiple addresses allowed
+Contact Person
+Optional
+-
+Email
+For communication
+Format validated
+Mobile
+Primary contact
+10-digit validation
+Credit Limit
+Restrict outstanding
+Alerts during invoicing
+Payment Terms
+Number of days
+Auto-fill in vouchers
+Default Ledger
+Mapped ledger
+Either auto-created or selected
+Custom Fields
+Company-defined
+Optional
+
+
+2.2.4 Technical Benefits
+Reduces data redundancy
+
+
+Ensures consistent data across invoices
+
+
+Accurate GST party-type classification
+
+
+Supports KYC validation
+
+
+Improves reliability of outstanding and ageing reports
+
+
+
+2.3 PRODUCT / ITEM MASTER
+2.3.1 Functional Description
+Defines all products and services used in billing, purchasing, and inventory movement.
+Supports:
+GST automation
+
+
+Price defaults
+
+
+Stock management
+
+
+Reorder alerts
+
+
+Valuation (FIFO/Weighted Avg – optional future)
+
+
+2.3.2 Workflow – How an Item Is Created
+User chooses Products/Items → New Item
+
+
+Enters identification details:
+
+
+Item Code
+
+
+Item Name
+
+
+HSN/SAC
+
+
+System validates HSN/SAC structure
+
+
+User specifies inventory details: 
+
+
+Unit (pcs/kg/box/etc.)
+
+
+Opening stock and Reorder level (will be added later as part of inventory module)
+
+
+User enters pricing:
+
+
+Default purchase rate
+
+
+Default sales rate
+
+
+User saves item
+
+
+Item becomes available for all invoices, purchase bills, stock entries
+
+
+2.3.3 Item Master – Fields & Definitions
+Field
+Description
+Validation
+Item Code
+Unique internal code
+Mandatory
+Item Name
+Product/service name
+Mandatory
+HSN/SAC
+Required for GST
+Mandatory for GST invoices
+Unit
+Pcs, Box, Kg, Litres, etc.
+Mandatory
+Opening Stock
+Initial quantity
+Optional, numeric
+Purchase Rate
+Default buying price
+Optional
+Sale Rate
+Default selling price
+Optional
+GST %
+Tax rate
+0, 5, 12, 18, 28
+Reorder Level
+Inventory threshold
+Optional
+Description
+Long text
+Optional
+Custom Fields
+User-defined
+Optional
+
+
+2.3.4 Functional Benefits
+Eliminates manual rate entry
+
+
+Ensures correct GST rate selection
+
+
+Enables automated inventory reports
+
+
+Enforces standardization and avoids duplication
+
+
+Supports accurate stock valuation
+
+
+2.4 Technical Integration/relation Across Masters
+2.4.1 Use of Masters in Voucher Entry
+Ledger Master → Payment, Receipt, Journal, Contra
+
+
+Customer/Vendor Master → Sales, Purchase, Outstanding
+
+
+Item Master → Sales Invoice, Purchase Bill, Inventory
+
+
+2.4.2 Reporting Integration
+The master data drives:
+Trial Balance
+
+
+P&L
+
+
+Balance Sheet
+
+
+GST Reports
+
+
+Stock Register
+
+
+Ageing Reports
+
+
+2.4.3 Data Integrity Rules
+Unique key constraints
+
+
+Strict foreign key linking
+
+
+Prevent deletion of masters if transactions exist
+
+
+Allow ‘inactive’ status instead of deletion
+
+
+Maintain audit logs for master edits
+
+
+2.5 Sample Wireframe
+
+This sample wireframe could be used as a starting point for the developer to get an idea but it should be created in a way AI agents play a major role as part of the master creation process.
+
+
+
+
+2.5 Reasons Why a Strong Masters Module Is Critical
+Prevents incorrect financial entries
+
+
+Improves data consistency across the accounting cycle
+
+
+Reduces redundant or duplicated ledger/item creation
+
+
+Ensures compliance with GST and statutory formats
+
+
+Improves speed and accuracy of voucher entry
+
+
+Forms the backbone for reporting accuracy
+
+
+Reduces manual workload and errors
+
+
+3. VOUCHER ENTRY MODULE 
+This module enables all financial transactions to be recorded in the system using voucher-based accounting, similar to Tally but with a modern UI and automation. AI agents can also be used to process the document and generate data for these entries. There should be a provision to add and update custom fields for each screen as configurable items to meet specific customer requirements. This also should support multiple items per voucher entry.
+The Voucher Entry Module includes:
+Payment Voucher
+
+
+Receipt Voucher
+
+
+Sales Voucher
+
+
+Purchase Voucher
+
+
+Journal Voucher
+
+
+Contra Voucher
+
+
+(Optionally) Debit/Credit Notes, Expense Vouchers, and Others
+
+
+Each voucher has common behaviors, layout standards, validations, and system-generated accounting journal postings.
+3.1 Common Voucher Features
+These apply to ALL voucher types.
+3.1.1 Common Fields (Standard Across All Vouchers)
+Field
+Description
+Rules / Validation
+Voucher Number
+Unique voucher ID for the financial year
+Auto-generated/manual based on company config
+Voucher Date
+Date of the transaction
+Must fall within financial year; no future date allowed
+Ledger Selection
+Primary ledger(s) involved
+Auto-search, group-wise filtering
+Narration
+Explanation of transaction
+Optional but recommended
+Attachments
+PDF/JPG/PNG
+Stored locally; referenced in DB
+Custom Fields
+User-defined
+Optional, based on setup
+User Stamp
+Auto-added username, timestamp
+Immutable
+
+
+3.1.2 Common Functional Features
+1. Auto Ledger Suggestion
+Based on past transaction patterns
+
+
+Frequently used ledgers shown first
+
+
+AI-assisted predictions (optional module)
+
+
+2. Multi-line Entry
+Add unlimited rows in debit/credit format
+
+
+Rows include ledger + amount + remarks
+
+
+3. Auto Debit-Credit Balancing
+If not balanced:
+System prevents save
+
+
+System suggests adjustments
+
+
+Totals visible at bottom
+
+
+4. GST Auto Calculation (where applicable)
+Auto-detect GST type (CGST/SGST/IGST)
+
+
+Auto-split tax values
+
+
+Auto-create tax journal entries
+
+
+5. Draft Mode
+Save incomplete vouchers
+
+
+User can resume later
+
+
+Not included in reports until finalized
+
+
+6. Print Preview & Templates
+Multiple print styles
+
+
+GST-compliant format
+
+
+7. Attachments
+Upload vendor bills
+
+
+Purchase invoice PDFs
+
+
+Cheque images
+
+
+Automatically linked to voucher
+
+
+8. Validation Engine
+Checks:
+Voucher date within financial year
+
+
+Duplicate voucher number
+
+
+Ledger type mismatch
+
+
+Negative stock (for sales)
+
+
+Mandatory fields
+
+
+3.1.3 Common Workflow – Voucher Entry Process
+User selects voucher type
+
+
+System loads specific form + common fields
+
+
+User enters ledger(s) and transaction details
+
+
+System auto-suggests values (ledger, GST, narration)
+
+
+User uploads documents if any
+
+
+System validates before saving
+
+
+User saves the voucher
+
+
+System generates journal entries automatically
+
+
+Voucher appears in ledger, books, and GST reports
+
+
+3.2 PAYMENT VOUCHER – Detailed
+Purpose
+To record outward payments made by the business using Cash, Bank, UPI, NEFT, Cheque, or any payment mode.
+3.2.1 Fields
+A. Voucher Header
+Voucher Number
+
+
+Voucher Date
+
+
+Payment Mode: Cash / Bank / UPI / NEFT / RTGS / Cheque
+
+
+Bank Ledger: if payment mode = Bank
+
+
+B. Payee/Table Lines (Multi-row Entry)
+Field
+Description
+Payee Ledger
+Vendor/Expense/Party ledger
+Amount
+Amount paid
+TDS Applicable
+Checkbox
+TDS Section
+194C, 194J etc.
+TDS Amount
+Auto-calculated
+Net Payable
+Amount – TDS
+
+C. Cheque Details (Conditional)
+Cheque Number
+
+
+Cheque Date
+
+
+Payee Name
+
+
+Auto Cheque Printing Layout
+
+
+D. Custom Fields
+Examples:
+Department
+
+
+Project Code
+
+
+Cost Center
+
+
+Approver
+
+
+E. Narration & Attachments
+Free Text
+
+
+Upload invoice copy
+
+
+Upload supporting documents
+
+
+F. Footer
+Save
+
+
+Print
+
+
+Auto Cheque Print
+
+
+G. Validations
+Cheque number must be unique
+
+
+At least one row required
+
+
+Payment Mode required
+
+
+3.2.2 System Posting (Journal Entries)
+Example (Bank Payment to Vendor):
+Vendor Ledger       Dr   ₹10,000
+    To Bank Ledger       ₹10,000
+Example with TDS:
+Vendor Ledger        Dr   ₹10,000
+TDS – 194C Ledger    Cr    ₹200
+Bank Ledger          Cr   ₹9,800
+3.2.3 Use Cases
+Vendor bill payments
+
+
+Rent, salary, electricity payments
+
+
+Advance payments
+
+
+Petty cash disbursements
+
+
+3.3 RECEIPT VOUCHER – Detailed
+Purpose
+Records money received from customers or other parties.
+3.3.1 Fields
+Field
+Description
+Customer Ledger
+Select customer
+Amount Received
+Mandatory
+Invoice Mapping
+Auto/list-based allocation
+Payment Reference
+UTR/Transaction ID
+TDS (if applicable)
+Optional entry
+
+3.3.2 Functional Features
+Auto adjustment to oldest outstanding invoices
+
+
+Advance receipt tagging
+
+
+GST logic for advance (if applicable)
+
+
+Auto identification of overpayments
+
+
+3.3.3 Journal Posting
+Example:
+Bank Ledger      Dr     ₹20,000
+    To Customer Ledger      ₹20,000
+3.4 SALES VOUCHER (SERVICE/ACCOUNTING SALES)
+Purpose
+Records outward taxable or non-taxable sales without inventory.
+3.4.1 Fields
+Customer Name
+
+
+GSTIN (auto from master)
+
+
+Invoice No
+
+
+Invoice Date
+
+
+Place of Supply
+
+
+Description
+
+
+HSN/SAC
+
+
+Taxable Value
+
+
+Auto GST Split
+
+
+Round-off
+
+
+Total Invoice Value
+
+
+3.4.2 Journal Posting
+Example:
+Customer Ledger            Dr ₹1180
+    To Sales Ledger               ₹1000
+    To CGST Output                ₹90
+    To SGST Output                ₹90
+3.5 PURCHASE VOUCHER
+Purpose
+To record inward purchase bills (goods/services) with GST mapping.
+3.5.1 Fields
+Supplier Name
+
+
+GSTIN
+
+
+Invoice No
+
+
+Invoice Date
+
+
+Place of Supply
+
+
+Taxable Value
+
+
+Auto GST Calculation
+
+
+Discount/Freight
+
+
+Round-Off
+
+
+3.5.2 Journal Posting
+Purchase Ledger            Dr ₹1000
+Input CGST Ledger          Dr   ₹90
+Input SGST Ledger          Dr   ₹90
+    To Supplier Ledger         ₹1180
+3.6 JOURNAL VOUCHER
+Purpose
+Used for adjustments and non-cash transactions.
+3.6.1 Fields
+Debit Ledger
+
+
+Credit Ledger
+
+
+Amount
+
+
+Narration
+
+
+3.6.2 Examples
+Depreciation
+
+
+Accrual adjustments
+
+
+Provisions
+
+
+Contra clearing
+
+
+3.7 CONTRA VOUCHER
+Purpose
+To record internal fund transfers.
+Examples:
+Cash deposit into bank
+
+
+Cash withdrawal from bank
+
+
+Bank-to-bank transfers
+
+
+3.7.1 Fields
+From Ledger
+
+
+To Ledger
+
+
+Amount
+
+
+Reference No
+
+
+Narration
+
+
+3.8 System-Wide Validation Logic
+Mandatory Checks
+Voucher date within financial year
+
+
+Debit = Credit
+
+
+Cash/Bank ledger validations
+
+
+No negative stock (for sales)
+
+
+Correct GST fields
+
+
+Error Types
+Soft errors → warnings
+
+
+Hard errors → cannot save
+
+
+3.9 Benefits of a Structured Voucher Module
+✔ Ensures compliance
+✔ Reduces errors
+✔ Speeds up accounting operations
+✔ Maintains audit readiness
+✔ Generates accurate MIS and statutory reports
+✔ Automates GST calculations
+✔ Maintains complete traceability
+4. REPORTING MODULE 
+The Reporting Module provides all statutory reporting (as required by Indian accounting standards and GST laws) along with robust MIS (Management Information System) reporting and optional BI-driven insights. 
+The features of reporting also should support creating (drag and drop) new reports and modify (configure) the existing reports based on customer requirements. 
+Reports are generated in real time from the transactional database and must support:
+PDF, Excel, CSV export
+
+
+Date range filters
+
+
+Ledger/group filters
+
+
+Branch/location filters (if applicable)
+
+
+Drill-down to voucher level
+
+
+Configurable column layout
+
+
+Saving custom report templates
+
+
+Role-based access (Admin, Accountant, Auditor View)
+
+
+Reports are categorized as:
+Financial Reports
+
+
+GST Reports
+
+
+MIS Business Reports
+
+
+Inventory Reports (if inventory module enabled)
+
+
+BI Analytical Dashboards (optional)
+
+
+4.1 FINANCIAL REPORTS
+Financial reports form the base statutory reporting for all businesses in India following standard accounting practices.
+4.1.1 Trial Balance
+Description
+A consolidated report showing all ledger balances (debit & credit) for a selected period.
+Purpose / Use Cases
+Verify books before closing periods
+
+
+Identify accounting mismatches
+
+
+Support audit trails
+
+
+Validate correctness of groups and ledger postings
+
+
+Key Features
+Group-wise and ledger-wise view
+
+
+Opening, transactions, closing balance
+
+
+Drill-down to ledger → voucher → entry
+
+
+Option to view consolidated or detailed
+
+
+4.1.2 Profit & Loss Statement
+Description
+Shows the income, expenses, and resulting net profit or loss for a financial period.
+Purpose / Usage
+Evaluate business performance
+
+
+Monthly/quarterly/yearly profitability insights
+
+
+Required for statutory filings and tax preparation
+
+
+Key Features
+Auto-grouping into Direct & Indirect expenses
+
+
+Comparison: YoY, MoM
+
+
+Exportable variance analysis
+
+
+Option to include/exclude non-cash expenses
+
+
+4.1.3 Balance Sheet
+Description
+Shows assets, liabilities, and capital accounts summarizing the financial position.
+Purpose / Usage
+Assess financial health of the company
+
+
+Required by banks for loans
+
+
+Auditor reporting and compliance
+
+
+Key Features
+Schedule-based format
+
+
+Drill-down to ledger and voucher
+
+
+Adjustable classification of ledger groups
+
+
+Ratios summary (Debt/Equity, Current Ratio, etc.)
+
+
+4.1.4 Cash Book
+Description
+Shows all cash transactions for a given period.
+Purpose / Usage
+Daily cash reconciliation
+
+
+Monitoring cash inflow/outflow
+
+
+Cash handling compliance
+
+
+Key Features
+Opening balance, daily transactions, closing balance
+
+
+Ledger-wise or consolidated view
+
+
+Cash mismatch alerts
+
+
+4.1.5 Bank Book
+Description
+Shows bank ledger-wise transaction details for all bank accounts.
+Purpose / Usage
+Bank register for reconciliation
+
+
+Tracking cheque payments/deposits
+
+
+Monitoring bank balances
+
+
+Key Features
+Bank-wise view
+
+
+Supports UTR number, cheque number, mode filtering
+
+
+Reconciliation support
+
+
+4.2 GST REPORTS (India)
+All GST reports should follow GSTN guidelines and support JSON export for portal upload.
+4.2.1 GSTR-1
+Description
+Outward supply report showing taxable sales, credit notes, and adjustments.
+Purpose / Usage
+Filing monthly/quarterly GST returns
+
+
+Auto-calculation of taxable value, CGST/SGST/IGST
+
+
+Detecting missing invoices
+
+
+Key Features
+B2B, B2C, SEZ, export categorization
+
+
+JSON export for GSTN
+
+
+Auto HSN mapping
+
+
+Reconciliation summary
+
+
+4.2.2 GSTR-3B
+Description
+Summarized monthly GST liability report.
+Purpose / Usage
+Monthly GST return preparation
+
+
+Tax liability estimation
+
+
+ITC (Input Tax Credit) adjustments
+
+
+Key Features
+Auto ITC rollup from purchases
+
+
+Tax payable after ITC adjustment
+
+
+Cash ledger requirement calculation
+
+
+Mismatch detection (Sales vs 3B)
+
+
+4.2.3 HSN Summary
+Description
+HSN-wise sales and purchase summary.
+Purpose / Usage
+Mandatory for GST reporting
+
+
+Internal tax audits
+
+
+Product classification compliance
+
+
+Key Features
+Auto-detection of incorrect HSN mapping
+
+
+GSTR-1 compatible format
+
+
+Filter by inventory item group
+
+
+4.3 MIS REPORTS (Management Information System)
+MIS reports are critical for business owners, managers, and accountants for operational decision-making.
+4.3.1 Ageing Analysis
+Description:Shows ageing of receivables and payables using ageing buckets (0–30, 31–60, 61–90, 90+ days).
+Purpose / Usage
+Debt recovery and payment planning
+
+
+Identifying long-pending dues
+
+
+Credit control and risk alerts
+
+
+Key Features
+Customer/supplier wise
+
+
+Invoice-wise ageing
+
+
+Follow-up tracking (if enabled)
+
+
+4.3.2 Outstanding Report
+Description
+Shows pending receivables and payables with due dates.
+Purpose / Usage
+Payment reminder automation
+
+
+Vendor payment scheduling
+
+
+Cash flow planning
+
+
+Key Features
+Shows overdue amount and days late
+
+
+Bulk send reminders (email/SMS/WhatsApp) – optional
+
+
+Link to ledger drill-down
+
+
+4.3.3 Sales Register
+Description
+A detailed listing of all sales transactions with tax components.
+Purpose / Usage
+Revenue tracking
+
+
+GST reconciliation
+
+
+Auditor review
+
+
+Key Features
+Item-level or invoice-level
+
+
+Filter by customer, HSN, branch, or sales executive
+
+
+Margin analysis (if cost available)
+
+
+4.3.4 Purchase Register
+Description
+List of all purchase transactions with tax details and vendor information.
+Purpose / Usage
+ITC verification
+
+
+Vendor liability tracking
+
+
+Purchase pattern analysis
+
+
+Key Features
+Tax-wise grouping
+
+
+Vendor performance insights
+
+
+Duplicate invoice detection
+
+
+4.3.5 Stock Summary (If Inventory Enabled)
+Description
+Shows opening stock, purchase, sales, adjustments, and closing stock.
+Purpose / Usage
+Inventory planning
+
+
+Valuation (FIFO/Weighted Avg.)
+
+
+Loss detection
+
+
+Key Features
+Batch/serial level details (if enabled)
+
+
+Item ageing
+
+
+Reorder alerts
+
+
+4.4 BI ANALYTICAL REPORTS (Optional Add-On)
+For customers needing deeper insights, a BI dashboard can be bundled as an optional module.
+4.4.1 Financial Performance Dashboard
+Description
+Visual representation of revenue, expenses, profit trends.
+Usage
+Quick view of financial health
+
+
+KPI monitoring
+
+
+Widgets
+Profit trends
+
+
+Expense breakdown
+
+
+Cash vs bank trends
+
+
+4.4.2 Cash Flow Forecasting
+Description
+Predicts future cash inflow/outflow using historical patterns.
+Usage
+Avoid cash shortages
+
+
+Payment planning
+
+
+AI Enhancement (Optional)
+Predictive modeling
+
+
+Seasonal adjustment
+
+
+4.4.3 Receivables & Payables Dashboard
+Description
+Graphical view of dues, overdue trends, and credit risk.
+Usage
+Track pending collections
+
+
+Vendor payment planning
+
+
+4.4.4 GST Compliance Dashboard
+Description
+Shows GST liabilities, ITC, mismatches.
+Usage
+Identify non-compliant entries
+
+
+Track ITC utilization
+
+
+5. USER MANAGEMENT & AUDIT
+Customers should be able to assign multiple roles to their users. Roles should be configurable to add or delete rights.
+Features
+User roles (different personas)
+Permission matrix
+
+
+Last login
+
+
+Voucher-wise audit log
+
+
+Edit tracking
+
+
+Below is the fully expanded and detailed specification for 7. USER MANAGEMENT & AUDIT MODULE, written in a professional product-specification style suitable for business, product, and engineering teams.
+5.1 Functional Overview
+The user management module controls how individuals access and interact with the system, while the audit module tracks every critical change for compliance and security.
+It enables:
+Creating and managing user accounts
+
+
+Defining granular roles and permissions
+
+
+Ensuring data security across all voucher entries and masters
+
+
+Tracking financial changes for audit, compliance, and fraud prevention
+
+
+Maintaining evidence trails required by statutory audits (Companies Act, GST compliance, internal audit standards)
+
+
+5.2 Core Functional Objectives
+Objective
+Description
+Secure Access
+Ensure only authorized users can log in and perform permitted operations.
+Accountability
+Every user’s actions must be attributable with timestamp, system info, and event type.
+Non-repudiation
+Prevent denial of actions — each voucher edit, delete, create is logged.
+Compliance
+Supports internal audits, statutory audit readiness, and fraud prevention.
+Data Integrity
+Prevent unauthorized modification of financial data.
+
+5.3 User Management Features
+5.3.1 User Roles
+System includes predefined roles, customizable by Admin:
+Role
+Functional Access
+Admin
+Full system access; create users; assign roles; modify permissions; view audit logs; company configuration
+Accountant
+Create/edit vouchers; manage masters; generate reports
+Data Entry Operator
+Restricted voucher entry; cannot edit masters; cannot delete vouchers
+Auditor (Read-Only)
+Full read-only access; can export reports but cannot modify any data
+
+Functional Reason
+Ensures segregation of duties
+
+
+Prevents unauthorized changes
+
+
+Supports internal compliance policies
+
+
+5.3.2 Permission Matrix
+Each module and function can be enabled/disabled per user:
+Voucher-Level Permissions:
+Create, Edit, Delete
+
+
+Approve (optional workflow)
+
+
+View only
+
+
+Masters-Level Permissions:
+Ledger Master (create/edit/block)
+
+
+Item Master
+
+
+Group Management
+
+
+GST configuration
+
+
+Reports Access Permissions:
+Financial statements
+
+
+GST reports
+
+
+Audit logs
+
+
+MIS dashboards
+
+
+Why this is essential:
+Small firms can give restricted access to junior staff
+
+
+CA offices can give clients auditor-level access
+
+
+Prevents accidental or malicious edits
+
+
+5.3.3 User Account Properties
+Each user record includes:
+Field
+Description
+User ID
+System-generated unique identifier
+Username
+Login credential
+Password
+Encrypted
+Role
+Assigned access role
+Permissions
+Custom overrides
+Status
+Active/Inactive
+Last Login Time
+For monitoring
+Failed Login Attempts
+Security monitoring
+
+5.4 Authentication & Security
+5.4.1 User Login
+Username + password required
+
+
+Local encrypted authentication
+
+
+Optional OTP/PIN if cloud sync is enabled
+
+
+5.4.2 Auto-Lock
+System locks after X minutes of inactivity
+
+
+Prevents unauthorized access on shared computers
+
+
+5.4.3 Password Policy
+Minimum length
+
+
+Complexity rules (optional)
+
+
+Password expiration (optional)
+
+
+Technical Reason
+Ensures compliance with security best practices and prevents unauthorized internal access.
+5.5 Audit Management Features
+5.5.1 Voucher-Wise Audit Log
+Every voucher maintains a complete chain:
+Logged Event
+Description
+Created
+Username, timestamp, workstation ID
+Edited
+Before/after values stored
+Deleted
+Who deleted, when, and reason (mandatory field)
+Printed/Exported
+For sensitive documents (optional)
+Approved
+If approval workflow enabled
+
+Technical Behavior
+Stored in a dedicated audit_log table
+
+
+Immutable event records
+
+
+Cannot be edited or deleted by any user
+
+
+Benefits
+Ensures financial accuracy
+
+
+Required during statutory audits
+
+
+Identifies unauthorized changes
+
+
+Protects the company from internal fraud
+
+
+5.5.2 Master Data Audit
+Tracks changes to core masters:
+Ledger creation/modification
+
+
+Grouping changes
+
+
+Item creation/edit
+
+
+GST configuration changes
+
+
+User role or permissions update
+
+
+Reason
+Master data changes have financial consequences; tracking is mandatory for data integrity.
+5.5.3 Last Login & Session Tracking
+Stores login time, logout time, IP/Machine ID
+
+
+Alerts Admin if:
+
+
+Unusual login patterns
+
+
+Multiple failed login attempts
+
+
+Concurrent logins (blocked by design)
+
+
+Benefits
+Detects suspicious system usage
+
+
+Helps management monitor access patterns
+
+
+5.6 Audit Log Viewer
+Features
+Filter by date
+
+
+Filter by user
+
+
+Filter by voucher type
+
+
+Show changed fields
+
+
+Export to Excel/PDF
+
+
+Drill-down to voucher-level details
+
+
+Example Use Case
+Audit scenario:
+The auditor wants to verify who made a correction in a Purchase voucher.
+Steps:
+Open Audit Log Viewer
+
+
+Filter → “Purchase Voucher”
+
+
+Select voucher number
+
+
+View:
+
+
+Original values
+
+
+Edited fields
+
+
+User who made change
+
+
+Time of change
+
+
+5.7 Approval Workflow (Optional)
+The system allows hierarchical approval for sensitive accounting entries.
+Stages
+Entry Created
+
+
+Awaiting Approval
+
+
+Approved / Rejected
+
+
+Applied To
+Payment vouchers
+
+
+Journal vouchers
+
+
+Expense entries
+
+
+Benefits
+Prevents misuse of payments
+
+
+Ensures compliance with corporate governance
+
+
+Allows multi-level authorization (e.g., Accountant → Finance Manager)
+
+
+5.8 Backup & User-Level Restore (Optional)
+Admin can restore data with audit log intact
+
+
+Manual restore leaves an audit entry (who/when restored)
+
+
+Prevents quiet tampering using database rollback
+
+
+5.9 Reasons Why This Module Is Critical for Accounting Software
+1. Regulatory Compliance
+Businesses in India undergo:
+Tax audit
+
+
+GST audit
+
+
+Statutory audit (Companies Act)
+
+
+Audit logs help provide evidence for all financial actions.
+2. Internal Control & Fraud Prevention
+Prevent unauthorized deletions
+
+
+Track expense manipulation
+
+
+Detect who edited sensitive amounts
+
+
+3. Business Continuity
+Role-based permissions ensure smooth operation even with multiple users or changing staff.
+4. Transparency for CA Firms
+CA firms can track every action done by staff or article assistants.
+5.10 Example Audit Trails
+Voucher Example
+Voucher No: PMT/2024/145
+Created by: user_accountant (2024-09-12 10:45 AM)
+Edited by: user_admin (2024-09-12 12:15 PM)
+Changed Field: Amount  → From 50,000 To 55,000
+Deleted by: N/A
+Approved by: CFO (2024-09-12 2:20 PM)
+Master Data Example
+Ledger: Office Supplies
+Changed By: user_admin
+Before: Under Indirect Expenses
+After: Under Admin Expenses
+Timestamp: 2024-09-10 11:00 AM
+5.11 Technical Architecture Summary
+Tables Used
+users
+
+
+roles
+
+
+permissions
+
+
+user_sessions
+
+
+voucher_audit_log
+
+
+master_audit_log
+
+
+Data Integrity Rules
+Audit logs are append-only
+
+
+User deletion is disabled (only deactivate)
+
+
+No cascade delete allowed on audit tables
+
+
+Primary keys: UUID for uniqueness
+
+
+Security Standards
+SHA-256 or bcrypt password hashing
+
+
+Encrypted database (AES-256 optional)
+
+
+Automatic session expiry
+
+
+Machine-bound license prevents unauthorized use
+
+
+6. INTEGRATION MODULE
+(For Accounting Software – Small & Mid-size Indian Companies)
+This section expands each integration type with:
+✔ Functional purpose
+✔ Technical design
+✔ Workflow steps
+✔ Data fields exchanged
+✔ Validation rules
+✔ Error handling
+✔ Security considerations
+✔ Business benefits
+This is suitable for product teams, developers, API integrators, and QA testers.
+The Integration Module enables the accounting software to interact with external systems such as the government GST portal (via APIs), banking systems, CRM, and payroll software. Integrations are optional; the software works fully offline, but integration enhances automation, data accuracy, and compliance.
+6.1 GST E-INVOICE INTEGRATION (only required for billing module)
+This is required when we develop a billing module until then this transaction will be captured/entered through sales entry.
+Functional Purpose
+E-invoicing is mandatory for many Indian businesses. This feature automates:
+IRN (Invoice Reference Number) generation
+
+
+QR code retrieval
+
+
+Automatic GST-compliant invoice validation
+
+
+Upload of B2B invoices to the govt. portal
+
+
+Technical Overview
+Uses NIC (National Informatics Centre) e-invoice APIs
+
+
+JSON payload generation as per schema v1.1
+
+
+API communication via REST over HTTPS
+
+
+Token-based authentication
+
+
+Supports cancellation within 24 hours
+
+
+Works in polling mode if status is pending
+
+
+Required Data Fields
+From Sales Invoice:
+Supplier GSTIN
+
+
+Buyer GSTIN
+
+
+Invoice No.
+
+
+Invoice Date
+
+
+HSN-level details
+
+
+Taxable value & tax breakdown
+
+
+Document type (INV, CRN, DBN)
+
+
+Place of supply
+
+
+Workflow
+User creates a Sales Voucher
+
+
+System validates mandatory GST fields
+
+
+JSON document prepared
+
+
+API call to “Generate IRN”
+
+
+Response stored (IRN, Acknowledgement No., Date, QR code)
+
+
+Invoice automatically gets “E-Invoice Generated” status
+
+
+Printed invoice includes QR code
+
+
+Error Handling
+Invoice rejected → user sees validation errors
+
+
+Wrong GSTIN → flag before sending
+
+
+Network failure → retry queue
+
+
+Duplicate invoice number → auto-detect
+
+
+Business Benefits
+Regulatory compliance
+
+
+Reduces manual portal uploads
+
+
+Faster invoice approval in B2B
+
+
+Eliminates government rejection risk
+
+
+6.2 GST E-WAY BILL INTEGRATION (only required for billing module)
+This is required when we develop a billing module until then this transaction will be captured/entered through sales entry.
+Functional Purpose
+For movement of goods above ₹50,000, e-way bill generation is required.
+This integration automates:
+E-way bill creation
+
+
+Part A & Part B updates
+
+
+Vehicle number updates
+
+
+Validity checks
+
+
+Technical Overview
+Integrates with NIC E-way Bill APIs
+
+
+JSON-based exchange
+
+
+Token + OTP authentication
+
+
+Supports both B2B and B2C movement
+
+
+Required Data Fields
+From Sales/Purchase voucher:
+Supplier and recipient details
+
+
+Transportation mode
+
+
+Distance (kms)
+
+
+Vehicle number
+
+
+Item HSN
+
+
+Taxable value
+
+
+GST breakdown
+
+
+Workflow
+Generate sales/purchase document
+
+
+System identifies that goods exceed threshold
+
+
+Prompt user to “Generate E-way Bill”
+
+
+JSON submitted via API
+
+
+Receive EWB number + validity period
+
+
+Auto-printed on invoice
+
+
+Business Benefits
+Prevents penalties during transit
+
+
+Saves time on manual entry
+
+
+Improves logistics planning
+
+
+Enables real-time vehicle tracking updates
+
+
+6.3 BANK FEEDS INTEGRATION (Optional)
+This is feasible when we get APIs from each bank which will be added later.
+Functional Purpose
+To automate bank reconciliation by importing live bank transactions.
+Technical Overview
+Two possible methods:
+A. Direct Bank API (Open Banking / RBI AA Framework)
+Works with banks supporting personal/AA-based APIs
+
+
+Uses secure Account Aggregator token
+
+
+Bank transactions pulled automatically
+
+
+B. File-based Import (fallback mode)
+Import from:
+
+ CSV
+
+ XLS
+
+ PDF (OCR optional)
+
+
+Data Fields Captured
+Transaction date
+
+
+Description
+
+
+Amount
+
+
+Debit/Credit flag
+
+
+Reference/UTR
+
+
+Running balance (if available)
+
+
+Matching Algorithms
+Exact amount match
+
+
+Amount + date range match
+
+
+Narration similarity (AI optional)
+
+
+Reconciliation tolerance threshold
+
+
+Functional Workflow
+User connects bank or imports file
+
+
+System parses and normalizes transactions
+
+
+Suggests matches against Receipts/Payments
+
+
+User approves
+
+
+Unmatched entries listed as exceptions
+
+
+Error Handling
+Format mismatch
+
+
+Duplicate bank feed
+
+
+Missing mandatory fields
+
+
+Token expiry
+
+
+Business Benefits
+Saves hours of manual reconciliation
+
+
+Prevents duplicate data entry
+
+
+Detects unknown payments
+
+
+Reduces accounting errors
+
+
+6.4 CRM INTEGRATION 
+
+This functionality will be added later as part of the billing module. Until then all the masters are maintained independently.
+
+Functional Purpose
+To sync customer, vendor, and billing data between CRM and Accounting System.
+Examples of CRMs: Zoho CRM, Freshworks, Hubspot, custom CRMs.
+Technical Overview
+Data exchange through:
+REST APIs
+
+
+Webhooks
+
+
+JSON payloads
+
+
+OAuth2 or API Token authentication
+
+
+Sync Directions
+CRM → Accounting:
+
+
+Customer creation
+
+
+Order details (converted to invoices)
+
+
+Payment follow-up reminders
+
+
+Accounting → CRM:
+
+
+Invoice status
+
+
+Pending receivables
+
+
+Outstanding aging
+
+
+Key Entities Synced
+Customer profile (name, GSTIN, PAN)
+
+
+Billing address
+
+
+Shipping address
+
+
+Contact details
+
+
+Sales orders
+
+
+Invoice status updates
+
+
+Payment details
+
+
+Typical Workflow Example
+New deal won in CRM → converted to Sales Order
+
+
+Sales Order pushed to Accounting
+
+
+Accounting generates the invoice → returns invoice number
+
+
+CRM shows real-time invoice and payment status
+
+
+Benefits
+Sales + Finance alignment
+
+
+Faster invoicing
+
+
+Better cash collection
+
+
+Zero duplicate customer entry
+
+
+Centralized customer lifecycle
+
+
+6.5 PAYROLL INTEGRATION 
+This functionality will be added later as part of another version in the product roadmap. 
+Functional Purpose
+Automate posting of salary expenses, TDS, PF/ESI, and payroll liabilities into accounting.
+Works with:
+GreytHR
+
+
+Zoho Payroll
+
+
+Keka
+
+
+Custom HRMS
+
+
+Technical Overview
+Data imported via API or Excel
+
+
+Salary journal auto-generated per month
+
+
+Supports salary heads
+
+
+Supports reimbursement and TDS
+
+
+Payroll Data Fields
+Employee ID
+
+
+Gross salary
+
+
+Net pay
+
+
+Employer PF
+
+
+Employee PF
+
+
+ESIC
+
+
+TDS
+
+
+Allowances
+
+
+Deductions
+
+
+Automated Posting Example
+Salary Journal Entry:
+Ledger
+DR
+CR
+Salary Expense
++
+
+
+TDS Payable
+
+
++
+PF Payable
+
+
++
+ESIC Payable
+
+
++
+Net Salary (Bank/Cash)
+
+
++
+
+Workflow
+Payroll processed in HRMS
+
+
+Summary exported (API/Excel)
+
+
+Accounting software creates monthly Salary JV
+
+
+Bank payment can be mapped through Payment voucher
+
+
+Business Benefits
+Fully automated monthly salary posting
+
+
+Eliminates manual salary breakup entries
+
+
+Reduces compliance errors
+
+
+Maintains accurate liability tracking
+
+
+Saves time for accountants
+
+
+6.6 TECHNICAL ARCHITECTURE FOR ALL INTEGRATIONS
+Integration Layer Components
+API Gateway / Connector Engine
+
+
+Data Mapper & Transformer
+
+
+Scheduler (for periodic sync)
+
+
+Queue Manager (for retries)
+
+
+Logging Service
+
+
+Error Handler
+
+
+Credential Vault (encrypted)
+
+
+Security Measures
+OAuth2 / API Key encryption
+
+
+HTTPS-only communication
+
+
+Encrypted credential storage
+
+
+Role-based access for integration settings
+
+
+6.7 COMMON ERROR HANDLING RULES
+Retry queue for temporary failures (API timeout, rate limit)
+
+
+Validation failure messages shown with field mapping
+
+
+Audit logs for integration events
+
+
+Webhook retry for CRM
+
+
+Cancelled invoices auto-updated across systems
+
+
+6.8 Optional Offline Mode Behavior
+When offline:
+Integration attempts are queued
+
+
+User can work in local accounting mode
+
+
+Sync resumes automatically when online
+
+
+6.9 Real-world Examples of Use Cases
+1. A company generates a sales invoice → instantly generates e-invoice & QR code
+Eliminates manual compliance errors.
+2. Bank transactions auto-import → auto-suggested reconciliation
+Reduces reconciliation time by 80%.
+3. CRM marks a customer invoice overdue → accounting shows aging & follow-up
+Improves receivable collection.
+4. Payroll processed → month-end salary journal auto-created
+Ensures compliance with PF, ESI, TDS.
+7. AI Use Cases (Optional Feature Set)
+This section outlines AI-driven enhancements that can be optionally enabled. The accounting software can operate fully without AI and can function locally on a desktop. AI modules are lightweight and can run via local inference models or hybrid mode.
+7.1 AI Objectives
+AI capabilities are designed to improve accuracy, speed, and decision-making in daily accounting operations. These optional modules automate repetitive tasks, enhance validations, classify documents, and assist users in real-time.
+7.2 AI Functional Use Cases (Optional)
+7.2.1 Auto-Categorization of Accounting Entries
+Automatically classify vouchers into correct ledger groups (expense, income, asset, liability).
+
+
+Suggest appropriate ledger accounts based on historical trends.
+
+
+Reduce data entry time for users.
+
+
+7.2.2 Intelligent OCR for Vouchers & Bills
+Extract line items, amounts, taxes, and ledger details from:
+
+
+Supplier invoices
+
+
+Expense receipts
+
+
+Bank statements
+
+
+Convert scanned documents into structured voucher data.
+
+
+7.2.3 AI-Based Ledger Prediction
+Predict best-fit ledger accounts while entering:
+
+
+Payment vouchers
+
+
+Receipt vouchers
+
+
+Journal entries
+
+
+Improve accuracy for non-accountant users.
+
+
+7.2.4 Duplicate Entry Detection
+Identify potential duplicate vouchers based on:
+
+
+Amount
+
+
+Date
+
+
+Ledger combination
+
+
+Vendor name
+
+
+Alerts users before saving.
+
+
+7.2.5 Anomaly & Fraud Detection
+Detect unusual accounting patterns such as:
+Unusual payment frequency
+
+
+Out-of-range expenses
+
+
+Vendor overpayments
+
+
+Suspicious journal entries
+
+
+Tax mismatch anomalies
+
+
+7.2.6 Bank Reconciliation Assistance
+Auto-map bank transactions to vouchers.
+
+
+Suggest matching entries based on:
+
+
+Narration similarity
+
+
+Amount matching
+
+
+Payment mode
+
+
+Highlight unresolved entries for user review.
+
+
+7.2.7 GST Auto-Computation & Validation
+Identify GST category (intra/inter-state).
+
+
+Detecting incorrect tax codes.
+
+
+Suggest missing HSN/SAC codes.
+
+
+Auto-validate tax amounts against invoice totals.
+
+
+7.2.8 Smart Search Across Accounting Data
+AI-driven natural language search such as:
+“Show all payments to supplier over ₹50,000 last quarter”
+
+
+“List cash expenses for marketing this month”
+
+
+“Find mismatched GST entries”
+
+
+7.2.9 Automated Financial Insights
+Generate automated insights on:
+Monthly cash flow patterns
+
+
+Top expenses and vendors
+
+
+Profitability trends
+
+
+Payment delays and risk indicators
+
+
+Outstanding receivables and payables
+
+
+7.2.10 AI-Powered Audit Preparedness
+Identify missing vouchers
+
+
+Detect unlinked documents
+
+
+Highlight unusual entries requiring audit review
+
+
+Provide pre-audit summary checklists
+
+
+9.2.11 Voice-to-Entry Assistant (Optional)
+Users can speak commands like:
+“Record a payment of ₹5,000 to ABC Traders from SBI Bank today.”
+
+
+“What is the outstanding balance for XYZ supplier?”
+
+
+7.2.12 Intelligent Reminders & Follow-Ups
+Reminders for recurring payments
+
+
+Predictive alerts for low cash flow
+
+
+Alerts for pending reconciliations or tax filings
+
+
+7.3 Optional Deployment Modes for AI
+The AI system can operate in two modes:
+7.3.1 Local Desktop Mode (No Internet Required)
+Lightweight models embedded in the software
+
+
+OCR, predictions, smart search run locally
+
+
+Suitable for small businesses with privacy concerns
+
+
+7.3.2 Hybrid Cloud Mode (Optional)
+Connects to cloud AI agents for higher accuracy
+
+
+Processes heavy tasks like document extraction or fraud detection
+
+
+Syncs with cloud-based accounting backend if enabled
+
+
+7.4 Benefits of AI Integration (Optional)
+Reduces manual entry time by 30%–60%
+
+
+Improves accuracy in vouchers & ledgers
+
+
+Enhances decision-making through automated insights
+
+
+Simplifies accounting for non-expert users
+
+
+Strengthens compliance and audit-readiness
+
+
+Makes the software competitive against top Indian accounting solutions
+
+
+
+8. DATA MODEL 
+This section describes the core database entities required for the accounting module. The model follows a double-entry accounting system, supports GST, inventory, multi-user, multi-company, and custom fields.
+Multi branches for one company options as well as multi-company for single installation to be supported.
+All tables include fields for:
+company_id (foreign key, mandatory)
+
+
+created_by, created_at, updated_by, updated_at
+
+
+Soft delete flag is_deleted (for safe edit/undo)
+
+
+SQLite/PostgreSQL compatible schema practices are used.
+
+8.1 Entity–Relationship Model (High-Level)
+Primary Entities
+Company
+
+
+User
+
+
+Ledger
+
+
+Item
+
+
+Voucher Header (common header for all voucher types)
+
+
+Voucher Lines (individual debit/credit rows)
+
+
+GST Tables
+
+
+Stock Ledger
+
+
+Custom Fields (master + values)
+
+
+Major Relationships
+Company → Ledger: 1-N
+
+
+Company → Voucher Header: 1-N
+
+
+Voucher Header → Voucher Lines: 1-N
+
+
+Ledger → Voucher Lines: 1-N
+
+
+Item → Stock Ledger: 1-N
+
+
+Voucher Header → Stock Ledger: 1-N (for inventory vouchers)
+
+
+Company → Custom Field Definitions: 1-N
+
+
+Custom Field Definitions → Custom Field Values: 1-N
+
+
+8.2 Detailed Table Specifications
+8.2.1 Company Table
+Purpose
+Holds metadata for each legal entity.
+Acts as the parent for all accounting transactions and master data.
+Schema (recommended fields)
+Field
+Type
+Rules / Description
+company_id
+UUID / int
+PK
+company_name
+text
+Required, unique within installation
+gstin
+text
+15-char GSTIN or null
+pan
+text
+Optional
+address
+text
+Optional
+financial_year_start
+date
+Required
+financial_year_end
+date
+Required
+currency
+text
+Default ₹
+logo_path
+text
+Optional
+db_mode
+enum(sqlite/postgres)
+For migration & support
+created_at / updated_at
+timestamp
+Auto
+
+Data Integrity
+No two companies should share the same GSTIN.
+
+
+The financial year must be exactly 12 months (unless custom FY allowed).
+
+
+8.2.2 User Table
+Purpose
+Stores all users with roles for access control.
+Field
+Type
+Rules
+user_id
+UUID
+PK
+company_id
+FK
+Mandatory
+username
+text
+Unique per company
+password_hash
+text
+Encrypted
+role_id
+FK / enum
+Admin, Accountant, etc.
+email
+text
+Optional
+mobile
+text
+Optional
+status
+enum(active/inactive)
+Required
+last_login
+timestamp
+Auto
+
+Integrity Rules
+Users must belong to exactly one company.
+
+
+A user may have access to multiple companies using separate entries.
+
+
+8.2.3 Ledger Table
+Purpose
+Master list of accounts used in double-entry bookkeeping.
+Schema
+Field
+Type
+Description
+ledger_id
+UUID
+PK
+company_id
+FK
+Required
+ledger_name
+text
+Required, unique within company
+group_id
+FK
+Points to Account Group (Assets, Liability, Income, Expense)
+opening_balance
+decimal
+Supports debit/credit sign flag
+gst_type
+enum
+None, Registered, Unregistered, Composition
+gst_rate
+decimal
+Optional
+parent_ledger
+FK
+For sub-ledgers (e.g., Sundry Debtors → Customer A)
+is_inventory
+boolean
+If this ledger requires item mapping
+is_bank
+boolean
+Enables cheque/UPI fields in vouchers
+is_cash
+boolean
+Used for cash book reports
+custom_fields
+jsonb
+Optional
+
+Integrity Rules
+Ledgers cannot be deleted if referenced in vouchers.
+
+
+Opening balance entry must create an auto-generated opening voucher.
+
+
+8.2.4 Item Table
+Purpose
+Inventory item master.
+Field
+Type
+item_id
+UUID
+company_id
+FK
+item_name
+text
+sku
+text
+hsn_code
+text
+gst_rate
+decimal
+unit
+text
+opening_stock_qty
+decimal
+opening_stock_value
+decimal
+reorder_level
+decimal
+
+Integrity Rules
+Stock value must match the valuation method (FIFO/AVG).
+
+
+Items cannot be deleted if referenced in Stock Ledger or vouchers.
+
+
+8.2.5 Voucher Header Table
+Purpose
+Stores top-level voucher metadata. Every accounting transaction is recorded here.
+Schema
+Field
+Type
+Description
+voucher_id
+UUID
+PK
+company_id
+FK
+Required
+voucher_type
+enum
+Payment/Receipt/Contra/Journal/Purchase/Sales…
+voucher_no
+text
+Auto-number per type
+voucher_date
+date
+Required
+reference_no
+text
+Optional
+narration
+text
+Optional
+total_amount
+decimal
+System-calculated
+created_by
+FK
+Required
+approval_status
+enum
+Draft/Pending/Approved/Rejected
+is_posted_to_stock
+boolean
+For purchase/sale entries
+
+Integrity Rules
+Voucher number must be sequential (per company + type).
+
+
+The posting date must be inside the active financial year.
+
+
+Cannot delete an approved voucher (only cancel with reverse entry).
+
+
+8.2.6 Voucher Lines Table
+Purpose
+Stores debit/credit rows for double-entry bookkeeping.
+Each voucher must include balanced entries.
+Schema
+Field
+Type
+line_id
+UUID
+voucher_id
+FK
+ledger_id
+FK
+dr_amount
+decimal
+cr_amount
+decimal
+item_id
+FK (nullable)
+quantity
+decimal
+rate
+decimal
+tax_rate
+decimal
+tax_amount
+decimal
+line_narration
+text
+
+Data Integrity Rules
+dr_amount + cr_amount must balance across all lines of a voucher.
+
+
+For inventory-linked vouchers:
+
+
+either item_id + qty + rate must be filled
+
+
+or ledger-only, but not both
+
+
+No line should have both dr_amount and cr_amount > 0.
+
+
+Vouchers cannot be posted unless total DR = total CR.
+
+
+8.2.7 GST Tables
+Purpose
+Store GST breakdown needed for statutory reporting (GSTR-1, 3B, HSN Summary).
+Sub-Tables
+GST_Tax_Details
+
+
+GST_Summary
+
+
+GST_HSN_Table
+
+
+(A) GST_Tax_Details
+Field
+Type
+gst_tax_id
+UUID
+voucher_id
+FK
+line_id
+FK
+taxable_value
+decimal
+cgst_amount
+decimal
+sgst_amount
+decimal
+igst_amount
+decimal
+gst_rate
+decimal
+place_of_supply
+text
+reverse_charge
+boolean
+
+Integrity Rules
+GST must be computed only for GST-enabled ledgers or items.
+
+
+Only IGST OR CGST+SGST can be applied based on intra/inter-state.
+
+
+(B) GST_Summary
+Aggregates monthly taxable amounts for 3B.
+Field
+Type
+summary_id
+UUID
+company_id
+FK
+month
+int
+year
+int
+outward_taxable
+decimal
+outward_nontaxable
+decimal
+inward_taxable
+decimal
+itc_available
+decimal
+
+(C) GST_HSN_Table
+Field
+Type
+hsn_id
+UUID
+voucher_id
+FK
+hsn_code
+text
+description
+text
+qty
+decimal
+taxable_value
+decimal
+gst_rate
+decimal
+
+
+8.2.8 Stock Ledger Table
+Purpose
+Maintains item-wise, date-wise stock movement. Used for valuation & stock summary reports.
+Schema
+Field
+Type
+stock_id
+UUID
+voucher_id
+FK
+item_id
+FK
+company_id
+FK
+txn_date
+date
+in_qty
+decimal
+out_qty
+decimal
+rate
+decimal
+value
+decimal
+balance_qty
+decimal
+balance_value
+decimal
+
+Integrity Rules
+Stock cannot go negative (unless negative stock allowed in settings).
+
+
+FIFO/AVG valuation must be consistent across systems.
+
+
+Every inventory-related voucher MUST generate stock ledger entries.
+
+
+8.2.9 Custom Fields
+A) Custom Field Definitions
+Field
+Type
+field_id
+UUID
+company_id
+FK
+module
+enum(ledger, item, voucher, user)
+field_name
+text
+field_type
+enum(text, number, date, dropdown, checkbox)
+is_required
+boolean
+default_value
+text
+validations
+json
+
+
+B) Custom Field Values
+Field
+Type
+value_id
+UUID
+field_id
+FK
+record_id
+FK (ledger_id / voucher_id / item_id etc.)
+value
+text
+
+Integrity Rules
+Defined fields must be enforced during voucher creation.
+
+
+Field deletion is soft-disabled if values exist.
+
+
+8.3 Relationship Integrity & Constraints
+Relationship
+Type
+Rules
+Company → Ledger
+1-N
+All ledger data is company-scoped
+Company → User
+1-N
+Users must be uniquely identified within a company
+Voucher Header → Voucher Lines
+1-N
+At least 2 lines (DR/CR)
+Ledger → Voucher Lines
+1-N
+Ledger cannot be deleted if used
+Item → Stock Ledger
+1-N
+Mandatory for inventory vouchers
+Voucher → GST Tables
+1-N
+GST breakdown per voucher
+Custom Fields → Values
+1-N
+Required values must be validated
+
+
+10.4 Global Data Integrity Rules
+Rule 1 — Double-entry balance constraint
+Every voucher must satisfy:
+Σ Debit = Σ Credit
+Otherwise voucher cannot be saved.
+Rule 2 — Ledger Protection
+Ledgers with voucher references cannot be deleted.
+
+
+Allow renaming, merging, or soft-delete only.
+
+
+Rule 3 — Sequential voucher numbering
+Auto-run per voucher type.
+
+
+No duplicates allowed.
+
+
+Cancellation creates a reverse voucher, not deletion.
+
+
+Rule 4 — Financial Year Lock
+Past period lock: prevent edits after audit or GST filing.
+
+
+Rule 5 — Stock Integrity
+Stock must not go negative unless explicitly allowed.
+
+
+Purchase → increases stock
+
+
+Sale → decreases stock
+
+
+Journals cannot directly modify stock.
+
+
+Rule 6 — GST consistency
+Automatic selection of:
+CGST+SGST (intra-state)
+
+
+IGST (inter-state)
+
+
+Mismatch requires warnings.
+Rule 7 — Referential integrity
+All foreign keys must cascade safely:
+Ledger deletion restricted
+
+
+Voucher deletion restricted
+
+
+Company deletion restricted
+
+
+Item deletion restricted
+
+
+8.5 Developer Notes
+Performance
+Index the following:
+
+
+voucher_date
+
+
+ledger_id
+
+
+item_id
+
+
+hsn_code
+
+
+voucher_type
+
+
+Reporting optimization
+Maintain monthly summary tables to avoid heavy runtime computation for:
+
+
+Trial Balance
+
+
+GST 3B
+
+
+Stock Summary
+
+
+Migration
+Provide import support from:
+
+
+Tally XML
+
+
+Excel (ledgers, vouchers, stock)
+
+
+8.6 Recommended Schema Visualization
+I can provide:
+ER Diagram (mermaid)
+
+
+UML Class Diagram
+
+
+SQL DDL schema
+
+
+9. GENERAL SYSTEM FEATURES
+9.1 Deployment
+What it is
+The deployment model for version 1.0: a Windows desktop application that works offline by default, stores data in a local DB (SQLite / PostgreSQL), supports optional encrypted cloud sync, has an auto-updater, and can run on a single PC or multiple PCs over LAN.
+
+Recommended procedure / admin flow
+Installer & First Run
+
+
+User runs Windows installer (MSI/EXE). Installer prompts for installation path and creates Start Menu/desktop shortcuts.
+
+
+On first run, app launches a Company Setup Wizard (or Demo mode). Wizard guides user to create first company and select local DB type (SQLite for single user, PostgreSQL recommended for multi-PC/LAN).
+
+
+Database selection & initialization
+
+
+Offer two modes:
+
+
+Single-user / Lightweight: SQLite with single file per company.
+
+
+Multi-user / LAN: PostgreSQL local server (automatic local install or provide connection details).
+
+
+Wizard initializes DB schema and creates the Admin user with a secure password.
+
+
+Offline-first behavior
+
+
+All operations work locally. UI should show a clear “Online/Offline” indicator.
+
+
+If cloud sync is enabled later, the client negotiates incremental sync with secure endpoints (TLS), using encrypted payload and conflict resolution policy.
+
+
+Optional cloud sync activation
+
+
+Admin enables cloud sync from Settings → Cloud Sync.
+
+
+App performs an encrypted initial upload of company metadata and incremental uploads thereafter.
+
+
+Sync UI exposes last sync time, sync status, and conflict summary.
+
+
+Auto-updater
+
+
+On app start (or optionally on demand), client checks the update server for signed package metadata.
+
+
+If update available, prompt Admin (download/install on approval) or auto-install off-hours (configurable).
+
+
+Single PC vs multi-PC LAN
+
+
+Single PC: Standalone DB file.
+
+
+Multi-PC LAN: Recommend central Postgres instance on a local server; clients connect via LAN. Provide a discovery or manual connection UI.
+
+
+Rationale (why)
+Many Indian SMBs prefer offline desktop software (familiarity, reliability, low connectivity).
+
+
+Offering both SQLite and PostgreSQL gives a low-friction single-user path and a robust multi-user path.
+
+
+Optional cloud sync gives future flexibility (multi-location access, backups) without forcing internet dependency.
+
+
+Auto-update reduces support burden and keeps compliance/tax logic current.
+
+
+Benefits (business & technical)
+Reliability: Uninterrupted operation during internet outages.
+
+
+Low entry barrier: Quick install and start for non-technical users.
+
+
+Scalability: Single-user -> multi-user migration path.
+
+
+Data safety: Optional encrypted cloud backups + local backup options.
+
+
+Maintenance: Auto-update keeps tax logic/GST rules current.
+
+
+Implementation & validation notes
+DB choice UX: Default to SQLite but warn users about multi-user limitations. Provide migration wizard to Postgres.
+
+
+Conflict resolution: When cloud or multi-PC edits conflict, implement deterministic merge rules (timestamp, user role priority, manual conflict resolution UI).
+
+
+Sync performance: Use incremental diffs and compress payloads.
+
+
+Testing: Validate operations with network disconnects, sync conflicts, and large data volumes.
+
+
+Security: All cloud traffic TLS, payload encryption at rest, and signed update packages.
+
+
+Logging: Detailed sync logs for troubleshooting.
+
+
+9.2 Multi-Company
+What it is
+Support multiple companies within the same application, where each company’s books, settings, statutory configuration, and backups are isolated.
+Procedure / admin flow
+Create company
+
+
+Admin → New Company → fill company details, select DB storage (separate DB file or schema), choose financial year, upload logo, configure GSTIN/PAN.
+
+
+Storage strategy
+
+
+Option A: Separate DB file (SQLite) per company (easy backup/transfer).
+
+
+Option B: Separate schema or database (Postgres) per company when using central DB.
+
+
+Company switch
+
+
+Provide a “Switch Company” menu showing companies with last opened timestamp and quick login option.
+
+
+On switch, the app closes current company context, flushes caches, loads the selected company.
+
+
+Company-level backup & restore
+
+
+Backup: Generates encrypted backup file containing schema + data + attachments.
+
+
+Restore: Admin selects backup file → preview company name & FY → restore into a new or existing slot (with overwrite confirmation).
+
+
+Independent settings
+
+
+Each company retains unique voucher numbering, GST settings, custom fields, and reporting preferences.
+
+
+Rationale (why)
+Many accounting practitioners manage multiple legal entities or client companies (CAs, consultants).
+
+
+Independent company data avoids data leakage and simplifies regulation compliance per entity.
+
+
+Separate database or schema makes migration, backup, and archive simple.
+
+
+Benefits
+Data isolation per legal entity.
+
+
+Flexible backup/restore for each company.
+
+
+Simplified migration between systems or to cloud.
+
+
+Customized statutory settings per company (GST, financial year).
+
+
+Implementation & validation notes
+Unique identifiers: Maintain unique company_id across all storage to avoid mixups.
+
+
+UI clarity: Prominent banner/header showing active company name and financial year.
+
+
+Performance: Lazy-load company resources to avoid long startup times.
+
+
+Access control: Users may have access to multiple companies — ensure role mapping is company-scoped.
+
+
+Testing: Verify backup/restore with large attachments, and cross-company switching under heavy load.
+
+
+9.3 Multi-User
+What it is
+Support for multiple user accounts and role-based permissions within each company.
+Procedure / admin flow
+User creation
+
+
+Admin → Users → Create User: name, login id, password (or SSO token), role assignment, email for notifications.
+
+
+Role definition & assignment
+
+
+Default roles: Admin, Accountant, Data Entry Operator, Auditor (read-only).
+
+
+Admin can create custom roles by selecting granular permissions.
+
+
+Permission controls
+
+
+UI for toggling permissions per role:
+
+
+Voucher-level: create/edit/delete per voucher type (payment, receipt, journal, etc.)
+
+
+Masters: create/edit/delete ledgers, customers, items
+
+
+Reports: view/export/print rights
+
+
+GST filing: prepare/submit rights
+
+
+Approvals: mark vouchers as requiring approval
+
+
+Session management
+
+
+Show active sessions. Admin can forcibly sign out users if required.
+
+
+Password & authentication policies
+
+
+Minimum length, password expiry (configurable), optional 2-factor authentication (future).
+
+
+Audit & approver workflows
+
+
+Optional “approval required” toggle for high-value vouchers; creates a pending queue.
+
+
+Rationale (why)
+Role segmentation prevents unauthorized changes and supports separation of duties (a key internal control).
+
+
+Many SMBs have an accountant and a data-entry operator; this model matches real business roles.
+
+
+Benefits
+Security & compliance: Reduces risk of fraud.
+
+
+Operational clarity: Who did what and when.
+
+
+Scalability: Supports growing teams.
+
+
+Audit readiness: Simplifies external audit processes.
+
+
+Implementation & validation notes
+Granular permission model: Use permission bitmaps or RBAC tables to keep it extensible.
+
+
+UI: Simple role selection with checkboxes for permissions and a preview of effective rights.
+
+
+Approval workflows: Implement notification (email/local) for approvers.
+
+
+Performance: Cache role-permission checks but invalidate on role change.
+
+
+Testing: Verify privilege escalation attempts, invalid role combinations, and approval edge cases.
+
+
+9.4 Security
+What it is
+Core security capabilities to protect local financial data and control user access.
+Procedure / admin flow
+Database encryption
+
+
+On company creation, generate an encryption key (derived from company password / stored in OS protected keystore).
+
+
+Encrypt DB file or critical fields (PII, attachments).
+
+
+Company-level access
+
+
+Company password required to open company file (optionally separate from user login).
+
+
+On multi-company systems, encrypt each company backup with its own key.
+
+
+User-wise login
+
+
+Each user must authenticate with username & password.
+
+
+Optionally support Windows SSO/AD integration for enterprises (future).
+
+
+Audit trail (optional)
+
+
+Enable as default for production companies.
+
+
+Log: user, action, timestamp, affected objects, before/after values (for critical fields).
+
+
+Provide Audit UI: filters by user, date, voucher type.
+
+
+Automatic lock screen timeout
+
+
+Configurable idle timeout (e.g., 5/15/30 minutes). On timeout, lock to login screen.
+
+
+Backup encryption
+
+
+Backups are encrypted with AES-256 and optionally password-protected.
+
+
+Rationale (why)
+Financial records are highly sensitive and legally required to be protected.
+
+
+Local desktop apps can be lost/stolen; encryption reduces risk.
+
+
+Audit trails support forensic analysis and external audits.
+
+
+Benefits
+Data confidentiality: PII and financial data protected on disk.
+
+
+Regulatory compliance: Stronger controls for auditors and tax authorities.
+
+
+Operational safety: Reduces impact of lost/stolen devices.
+
+
+Accountability: Audit logs make activities traceable.
+
+
+Implementation & validation notes
+Key management:
+
+
+Use OS-protected keystore when possible (Windows DPAPI) to store encryption keys.
+
+
+Allow Admin to export/import recovery keys securely.
+
+
+Performance:
+
+
+Encrypt at file-level or column-level to balance performance; use streaming crypto for large attachments.
+
+
+Audit volume management:
+
+
+Implement configurable retention and archive policies for audit logs.
+
+
+Recovery & support:
+
+
+Provide documented recovery steps if a company password is lost (e.g., recovery key file).
+
+
+Testing:
+
+
+Penetration testing, encrypted backup/restore validation, password brute force protections (rate limiting), lockout behavior.
+
+
+
+10. Common cross-cutting operational considerations
+Error handling & user messaging: For all features, provide clear, actionable messages. Example: “Sync failed — network unavailable. Last successful sync: 2025-12-09 10:12. Retry?”.
+
+
+Telemetry & support: Optionally collect anonymized crash telemetry and sync logs (with explicit opt-in).
+
+
+Internationalization / Localization: Support Indian number formats, currency symbol ₹, and local languages (future).
+
+
+Documentation & onboarding: Include a first-run guided tour for setup, multi-company, and role management.
+
+
+Testing checklist:
+
+
+Offline operations across all voucher types.
+
+
+Cloud sync conflict scenarios.
+
+
+Multi-user concurrency on same voucher.
+
+
+Backup/restore across DB types.
+
+
+Security: encryption & audit log integrity.
+
+
+10.1 Quick checklists for release readiness
+Deployment readiness
+Installer tested on Windows 10/11.
+
+
+DB selection & migration verified.
+
+
+Auto-updater signed and validated.
+
+
+Multi-Company readiness
+Create/switch/backup/restore tested.
+
+
+Company isolation verified.
+
+
+Multi-User readiness
+Role creation & permission granularity tested.
+
+
+Approval flows and session management tested.
+
+
+Security readiness
+Encryption key management tested.
+
+
+Audit trail, lock timeout and password policies tested.
+
+
+Backup encryption & recovery tested.
+
+
+11. COMPANY & SYSTEM SETUP
+This module initializes the environment required for accounting operations.
+11.1 Functional Description
+Defines the company profile, statutory details, configurations, and default behavior for vouchers and reports.
+11.2 Key Features
+Company Creation
+Company Name
+
+
+Financial year start & end
+
+
+Registered address
+
+
+Business type (Trader/Manufacturer/Service)
+
+
+Logo upload
+
+
+Statutory Information
+GSTIN
+
+
+PAN
+
+
+State code
+
+
+Place of supply default
+
+
+E-invoice and e-way bill enable/disable
+
+
+System Setup
+Voucher numbering formats
+
+
+Prefix/suffix for invoice numbering
+
+
+Default ledger settings (cash/bank/sales/purchase)
+
+
+Default tax rates
+
+
+Currency format: ₹ with comma formatting
+
+
+Date formats: dd-mm-yyyy / yyyy-mm-dd
+
+
+Time zone
+
+
+Optional Modules Activation
+Inventory
+
+
+Billing
+
+
+Cloud sync
+
+
+AI features
+
+
+e-Invoice
+
+
+e-Way Bill
+
+
+Backup & Restore
+One-click backup
+
+
+Auto-backup scheduler
+
+
+Cloud backup (optional)
+
+
+Custom Fields
+Company-defined custom fields for:
+Vouchers
+
+
+Customers
+
+
+Products
+
+
+User-defined dropdowns
+
+FUNCTIONAL DESCRIPTION WITH AI USE CASES
+Version 1.0
+Designed for Small & Mid-size Companies in India
+Desktop First (Windows-based) + Optional Cloud Sync
+OVERVIEW
+India’s small and mid-size businesses (SMBs) rely heavily on accounting software to manage daily financial operations, GST compliance, invoicing, and cash flow. While established products like Tally Prime and Zoho Books dominate the market, there remains a significant gap for a simple, modern, affordable, and hybrid accounting solution that offers both desktop reliability and optional cloud scalability.
+The objective of this project is to design and develop a Basic Accounting Software tailored for Indian SMBs that prefer the trust and control of desktop applications but want the future flexibility of cloud-based features. This product provides the core financial accounting capabilities needed to manage businesses with ease, without the complexity or cost overhead of full ERP systems. The software will initially be launched as a Windows-based desktop application, with an option to enable cloud sync and multi-location access as an add-on module.
+The solution includes a comprehensive set of features covering company setup, multi-company and multi-user support, voucher-based accounting, GST-compliant invoicing, statutory reporting, and financial statements. It also includes data import/export capabilities, enabling easy migration from tools like Tally, Marg, Vyapar, and other billing systems.
+The software is designed using a modular architecture to ensure scalability, long-term maintenance, and the ability to integrate future enhancements such as inventory, payroll, e-invoicing, AI-based reconciliation, and automated GST filing workflows.
+The goal is to provide:
+A Tally-like desktop experience to build trust with small enterprises.
+
+
+A Zoho Books–like modern UI for intuitive navigation.
+
+
+A hybrid model that supports both standalone offline usage and cloud-based collaboration.
+
+
+A low-entry cost solution that can scale with the customer’s growth.
+
+
+This document outlines the detailed functional specifications for version 1.0 of the Basic Accounting Software, organized into modules including company management, user management, master configurations, transaction entries, output documents, statutory and financial reports, import/export capabilities, and database structure.
+Each section includes functional details and descriptions to guide both product/business analysts and the engineering team.
+1. GENERAL SYSTEM FEATURES
+1.1 Deployment
+Desktop-based / On-premise application
+No cloud computing
+Local database (SQLite / MySQL / PostgreSQL)
+1.2 Multi-Company
+Each company should have:
+Separate database or separate schema
+Independent financial year settings
+Separate GST settings
+Separate masters (ledgers, groups, taxes, cost centers, etc.)
+Switch Company option
+Backup/Restore for each company
+1.3 Multi-User
+Create unlimited users
+Role-based access rights:
+Admin
+Data Entry User
+Auditor / Read-only
+Permissions for:
+Voucher types
+Master creation
+Reports
+Printing
+GST reports
+1.4 Security
+Password-protected companies
+User activity logs
+Data audit trail (optional)
+1. Company & System Setup
+Functional Description
+This module enables users to configure the base environment before using the system.
+Features
+Create multiple companies
+
+
+Configure financial year
+
+
+Setup GST details (State code, GSTIN, type of registration)
+
+
+Enable/Disable modules (Billing, Inventory, Multi-currency)
+
+
+Configure auto-voucher numbering
+
+
+Define custom fields for vouchers, customers, vendors
+
+
+AI Use Cases
+Smart Company Setup Assistant
+
+
+AI reads GSTIN and autofills company details (legal name, state, structure).
+
+
+Suggests default ledger structure based on business type.
+
+
+Auto-Configure Chart of Accounts
+
+
+Based on industry (manufacturing, retail, service), AI recommends ledger groups and standard ledgers.
+
+
+Anomaly Monitoring
+
+
+AI flags incorrect GSTIN, mismatched PAN, or invalid financial year settings.
+
+
+
+2. Masters Module
+Masters act as the foundation of accounting and inventory.
+
+2.1 Ledger Master
+Functional Description
+Create and manage ledger accounts used across the system. Ledgers fall under eight major groups:
+Assets, Liabilities, Income, Expenses, Capital, Loans, Duties & Taxes, Provisions.
+Fields
+Ledger Name
+
+
+Ledger Group
+
+
+GST Rate (if applicable)
+
+
+PAN / GSTIN
+
+
+Opening Balance
+
+
+Address
+
+
+Credit Terms
+
+
+Contact Info
+
+
+AI Use Cases
+Auto-Classification of Ledgers
+
+
+AI detects ledger type based on name:
+
+ Example: “HDFC Bank” → Bank Ledger, “Office Rent” → Expense.
+
+
+Inconsistency Prediction
+
+
+AI flags incorrectly grouped ledgers.
+
+ Example: A bank ledger mistakenly placed under “Expenses”.
+
+
+Duplicate Ledger Detection
+
+
+AI identifies similar ledger names and suggests merging.
+
+
+
+2.2 Customer & Vendor Master
+Functional Description
+Maintains parties for billing, payments, receipts, purchase/sales, and GST reports.
+Fields
+Name
+
+
+Billing/Shipping Address
+
+
+GSTIN
+
+
+PAN
+
+
+Credit Limit
+
+
+Payment Terms
+
+
+Category (Supplier, Customer, Both)
+
+
+AI Use Cases
+GSTIN Validation & Autofill
+
+
+Automatically fetch name & state from GSTIN.
+
+
+Credit Risk Score
+
+
+AI analyzes payment history → assigns risk score → suggests safe credit limits.
+
+
+Smart Duplicate Detection
+
+
+Detect customers/vendors created multiple times with minor name variations.
+
+
+
+2.3 Product / Item Master
+Functional Description
+Defines inventory items used for purchase, sales, and stock control.
+Fields
+Item Code
+
+
+HSN Code
+
+
+Unit of Measure
+
+
+Opening Stock
+
+
+Purchase Price
+
+
+Sales Price
+
+
+GST %
+
+
+Reorder Level
+
+
+AI Use Cases
+HSN Auto-Suggestion
+
+
+AI recommends correct HSN based on product description.
+
+
+Dynamic Pricing Suggestions
+
+
+AI recommends selling price based on:
+
+
+Purchase trends
+
+
+Competitor market pricing (if available)
+
+
+Profit margin targets
+
+
+Automatic Reorder Alerts
+
+
+Predict stock-out based on historical sales trends.
+
+
+
+3. Voucher Entry Module
+In addition to the following field/data entry of each screen. There should be a provision to add customer or configurable data items based on the customer requirements
+3.1 Common Voucher Entry Features
+This is the field/data required to create journals for the accounting system. The screen should be ease of use and flexible to add data items per customer requirement.
+Voucher number auto/manual
+Voucher date
+Narration
+Attachments (optional)
+Multi-line ledger selection
+Tax calculation
+Save / Edit / Delete
+Print voucher
+Export voucher (PDF)
+3.1 Payment Voucher
+Functional Description
+Records outgoing payments made through cash or bank.
+Key Actions
+Select bank/cash ledger
+
+
+Enter beneficiary ledger
+
+
+Option to deduct TDS
+
+
+Upload invoice or supporting documents
+
+
+Generate printable cheque format
+
+
+AI Use Cases
+Auto-Extract Invoice Details
+
+
+User uploads vendor invoice → AI fills amount, vendor, TDS, invoice number.
+
+
+Predict Ledger & Amount
+
+
+AI predicts which ledger the payment belongs to based on past actions.
+
+
+Fraud Detection
+
+
+Alerts for unusual payment patterns or sudden large transactions.
+
+
+
+3.2 Receipt Voucher
+Functional Description
+Records amounts received from customers.
+Features
+Map receipt to invoice
+
+
+Advance receipt tagging
+
+
+GST treatment for advances
+
+
+Online payment reference capture
+
+
+AI Use Cases
+Auto-Allocation of Receipts
+
+
+AI matches receipts against outstanding invoices.
+
+
+Bounce Risk Prediction
+
+
+AI predicts if customer payment may delay or default using past trends.
+
+
+
+3.3 Sales Voucher (Invoice)
+Functional Description
+Generates GST-compliant sales invoices.
+Fields
+Invoice No, Date
+
+
+Customer
+
+
+Item List
+
+
+Discounts, Freight
+
+
+Auto GST Calculation
+
+
+E-invoice QR Code (post-integration)
+
+
+AI Use Cases
+Auto-Generate Invoice from Email/WhatsApp Order
+
+
+AI reads customer order text → converts into invoice draft.
+
+
+Tax Compliance Engine
+
+
+AI prevents misclassification of GST rates.
+
+
+Smart Pricing
+
+
+Suggests optimal selling price.
+
+
+
+3.4 Purchase Voucher
+Functional Description
+Captures purchases of goods/services, including GST input credit.
+The Payment Voucher Entry Form allows users to record any outgoing payment from the company. The entire voucher is captured through one unified screen with the following fields and behaviors.
+
+A. Voucher Header (Top Section)
+Voucher Number
+
+
+Auto-generated or manual based on settings.
+
+
+Must be unique.
+
+
+Voucher Date
+
+
+Defaults to system date.
+
+
+Must be within an active financial year.
+
+
+Payment Mode
+
+
+Dropdown: Cash / Bank
+
+
+If Cash: system auto-selects Cash ledger.
+
+
+If Bank: user must select a bank ledger.
+
+
+Bank Ledger (Visible only if Payment Mode = Bank)
+
+
+Dropdown listing all Bank-type ledgers.
+
+
+Upon selection:
+
+
+Loads bank details (for cheque print).
+
+
+Enables Cheque fields.
+
+
+
+B. Cheque Details (Visible only for Bank payments)
+Cheque Number
+
+
+Mandatory.
+
+
+Auto-suggest next number (if enabled).
+
+
+Prevents duplicates.
+
+
+Cheque Date
+
+
+Defaults to voucher date.
+
+
+Cheque Type
+
+
+Crossed / Account Payee / Bearer (configurable).
+
+
+
+C. Payee Details (Main Table Section)
+The user can enter one or more ledger lines:
+
+Field
+Description
+Payee Ledger
+Vendor/Expense/Any debit ledger
+Amount
+Amount to be paid for this ledger
+TDS Applicable (optional)
+Checkbox
+TDS Section (auto if enabled)
+Dropdown (e.g., 194C, 194J)
+TDS Amount (auto)**
+Auto-calculated based on configured %
+Net Payable
+Auto = Amount – TDS
+
+The table supports multiple rows.
+
+
+Total Payment Amount is auto-calculated.
+
+
+
+D. Custom Fields (Admin-Configurable Section)
+A dedicated area at the bottom or right side of the form:
+Flexible user-defined fields such as:
+
+
+Text input (e.g., Project Code)
+
+
+Dropdown (e.g., Department)
+
+
+Numeric field (e.g., Cost Allocation)
+
+
+Date field (e.g., Approval Date)
+
+
+Checkbox (e.g., Verified)
+
+
+Admin config decides:
+
+
+Field label
+
+
+Field type
+
+
+Mandatory/optional
+
+
+
+E. Narration & Attachments
+Narration
+
+
+Free-text field for describing the payment.
+
+
+Attachment Upload (optional)
+
+
+Upload PDF/JPG supporting documents.
+
+
+Stored in local folder or DB (based on system config).
+
+
+
+F. Footer Actions
+Save Voucher
+
+
+Validates all fields.
+
+
+Creates accounting entry:
+
+
+Debit: Payee Ledgers
+
+
+Credit: Cash/Bank Ledger
+
+
+TDS (if applied): Credit TDS Ledger
+
+
+Auto Cheque Print (Enabled only for Bank + Cheque number)
+
+
+After save, system automatically opens cheque print window.
+
+
+Uses bank’s preconfigured print format.
+
+
+Print Voucher
+
+
+PDF/print format of payment voucher.
+
+
+Cancel / Reset
+
+
+Clear form without saving.
+
+
+
+G. Key Validation Rules
+Payment Mode is mandatory.
+
+
+For Bank mode → Bank ledger + Cheque number required.
+
+
+Voucher date must be within financial year.
+
+
+At least one payee ledger line is required.
+
+
+Amount > 0 for each row.
+
+
+TDS cannot exceed the line amount.
+
+
+Duplicate cheque number warning.
+AI Use Cases
+Auto-Fill Data from Purchase Invoice PDF
+
+
+OCR + AI extracts supplier name, GST %, item list, amount.
+
+
+GST Mismatch Warning
+
+
+AI compares vendor invoice GST vs actual GST portal data.
+
+
+
+3.5 Journal Voucher
+Functional Description
+Used for non-cash adjustments (depreciation, accruals, provisions).
+AI Use Cases
+Suggest Journal Entries
+
+
+Based on monthly patterns (salary accruals, interest accruals).
+
+
+Penalty & Interest Prediction
+
+
+AI identifies missing recurring accruals.
+
+
+
+3.6 Contra Voucher
+Functional Description
+Used for movement between cash and bank accounts.
+AI Use Cases
+Detect unusual withdrawals or deposits
+
+
+Predict bank charges or float requirements
+
+
+
+4. Billing Module
+Functional Description
+Handles customer invoicing, payment follow-ups, and recurring billing.
+Features
+Custom invoice templates
+
+
+Email/SMS invoice sending
+
+
+Auto-reminders
+
+
+AI Use Cases
+Auto Payment Reminder Drafting
+
+
+AI writes polite, personalized follow-up messages.
+
+
+Invoice Dispute Detection
+
+
+AI scans communication for dispute indicators.
+
+
+Recurring Invoice Prediction
+
+
+Based on past patterns, suggests next cycle billing.
+
+
+
+5. Inventory Module
+Functional Description
+Handles stock movement, adjustments and valuation.
+Features
+Stock In/Out
+
+
+Goods Receipt Note (GRN)
+
+
+Delivery Challan
+
+
+FIFO/Weighted Average stock valuation
+
+
+Stock ledger and real-time stock
+
+
+AI Use Cases
+Predict Stock Shortage
+
+
+AI forecasts stock required for next 30/60/90 days.
+
+
+Fast/Slow-Moving Items Report
+
+
+Suggest product bundling & clearance actions.
+
+
+Intelligent Purchase Recommendations
+
+
+AI suggests what to reorder & when.
+
+
+
+6. GST & Compliance Module
+Functional Description
+Produces all GST-compliant financial records.
+Features
+GSTR-1, 2A/2B, 3B
+
+
+Auto-HSN summary
+
+
+ITC reconciliation
+
+
+AI Use Cases
+GST Mismatch Resolution
+
+
+AI explains differences between books vs GST portal.
+
+
+ITC Eligibility Predictor
+
+
+Suggests if input credit is claimable.
+
+
+Compliance Risk Scoring
+
+
+Highlights transactions likely to face tax scrutiny.
+
+
+
+7. Reporting Module
+Functional Description
+Provides accounting, GST, MIS and analysis reports.
+Types of Reports
+Trial Balance
+
+
+P&L
+
+
+Balance Sheet
+
+
+Ledger Summary
+
+
+Customer/Vendor Outstanding
+
+
+Ageing Analysis
+
+
+AI Use Cases
+Automated MIS Narrative
+
+
+AI explains financial trends in plain text.
+
+ Example: “Sales increased 15% this month due to higher order volume.”
+
+
+Cash Flow Forecasting
+
+
+Predicts cash inflow/outflow for 30–90 days.
+
+
+Expense Optimization Suggestions
+
+
+Detects unusual spikes & recommends cost-saving options.
+
+
+
+8. User Management & Audit
+Functional Description
+Controls access, permissions and audit trails.
+AI Use Cases
+Suspicious Activity Detection
+
+
+AI detects abnormal user behavior (e.g., late-night high-value entries).
+
+
+Smart Access Control
+
+
+AI recommends roles based on job function.
+
+
+
+9. Integration Module
+Functional Description
+Connects system to third-party apps.
+Integrations
+GST e-invoice & e-way bill
+
+
+Bank feeds (optional)
+
+
+CRM
+
+
+Payroll (optional)
+
+
+AI Use Cases
+Automatic Bank Reconciliation
+
+
+AI matches bank entries with vouchers.
+
+
+Smart Data Mapping for CRM Integration
+
+
+AI ensures smooth merging of leads → customers.
+
+1.2 Enhanced Masters Module – UI & UX Specification (QuickBooks-inspired)
+2.X Masters Module – UI Design Layer (NEW ADDITION)
+2.X.1 Core UX Philosophy
+Borrowing from modern accounting tools:
+Form-first design (single-page creation with contextual sections)
+Inline editing + quick create
+Minimal accounting jargon for non-experts
+Smart defaults + auto-fill
+Context-aware UI (fields appear only when needed)
+
+2.X.2 Global Masters UI Layout
+A. Masters Dashboard (Entry Screen)
+Instead of only menu navigation, introduce a tile-based + list hybrid UI:
+Sections (inspired by QuickBooks homepage):
+Account Masters (Chart of Accounts)
+Customers
+Vendors
+Products/Services
+Tax & GST Setup
+Bank & Cash
+Cost Centers / Projects
+Behavior:
+Each tile shows:
+Total records
+Last updated
+Quick action: “+ New”
+Search bar across all masters
+Recent masters activity panel
+Why this matters:
+Reduces navigation friction
+Makes system approachable for SMB users
+Aligns with modern SaaS UX expectations
+
+2.X.3 Standard Master Screen Layout
+Every master (Ledger / Customer / Item) follows the same structure:
+Header Section
+Master Name (e.g., Customer, Ledger)
+“New” button
+Import / Export
+Search bar
+Filter (Active / Inactive / GST type etc.)
+Main Grid (List View)
+Columns:
+Name
+Type / Category
+GST status
+Balance (for ledgers/customers)
+Status (Active/Inactive)
+Actions (Edit / View / More)
+Right-Side Quick Panel (NEW)
+Shows:
+Summary of selected record
+Outstanding balance
+Recent transactions
+Quick actions (Create Invoice, Payment, etc.)
+QuickBooks inspiration: contextual side panel
+
+2.X.4 Master Creation – Unified Form Design
+Design Pattern: Sliding Panel / Modal Form
+Instead of navigating away:
+Click “+ New” → opens right-side drawer form
+Keeps context intact
+Faster data entry
+
+2.X.5 Ledger Master – UI Enhancement
+Form Structure (Tabbed / Section-Based)
+1. Basic Info (Default Open)
+Ledger Name
+Category (Dropdown with icons)
+Sub-category
+Ledger Group (auto-filled)
+Opening Balance (Dr/Cr toggle)
+2. GST & Tax (Dynamic Section)
+Appears only if:
+Category = Customer/Vendor/Income/Expense
+Fields:
+GSTIN (auto-validate)
+GST Type
+Default GST Rate
+HSN/SAC
+3. Contact Details
+Address (multi-line)
+Contact person
+Email / Mobile
+4. Credit & Billing
+Credit limit
+Payment terms
+Default ledger behavior
+5. Advanced (Collapsible)
+Tags (Project, Department)
+Custom fields
+Default narration
+
+Smart Features (QuickBooks-style)
+Auto-suggest ledger group
+Duplicate detection (live)
+“Save & New” option
+“Save & Create Transaction” shortcut
+
+2.X.6 Customer/Vendor Master – UI Enhancement
+Split Layout (Very Important)
+Left Panel → Identity
+Name
+Type (Customer / Vendor / Both)
+GSTIN (auto-validate)
+PAN
+Right Panel → Financial + Communication
+Billing address
+Shipping address (copy toggle)
+Contact details
+Credit limit
+Payment terms
+
+Advanced UX Features
+Multiple addresses (add more)
+Contact history panel
+Outstanding preview
+Invoice history quick link
+
+Automation
+Auto-create linked ledger
+Auto-tag as:
+Sundry Debtor / Creditor
+Auto GST classification
+
+2.X.7 Product / Item Master – UI Enhancement
+Form Sections
+1. Item Basics
+Item Code (auto/manual)
+Item Name
+Type (Goods / Service)
+2. Pricing
+Sale price
+Purchase price
+Price history (view)
+3. GST Details
+HSN/SAC
+GST rate
+Tax category
+4. Inventory (Conditional)
+Unit
+Opening stock
+Reorder level
+Warehouse/location
+
+Smart UX Features
+Rate auto-fill in vouchers
+HSN auto-suggestions
+Duplicate item detection
+Bulk import via Excel
+
+2.X.8 Inline Creation (Critical Feature)
+Inspired by QuickBooks:
+From Voucher Screen
+User types:
+Customer / Ledger / Item
+If not found:
+ → “+ Create New”
+Popup opens with minimal fields only
+Name
+GSTIN (optional)
+Save → auto-insert into voucher
+Why this is critical:
+Eliminates workflow interruption
+Speeds up data entry by 30–40%
+
+2.X.9 Bulk Operations UI
+Features:
+Multi-select records
+Bulk edit:
+GST rate
+Category
+Status
+Bulk delete (restricted)
+Bulk export
+
+2.X.10 Import Experience (Improved)
+Flow:
+Upload Excel/CSV
+Auto-map columns (AI-assisted optional)
+Validate data
+Show preview
+Confirm import
+Error UX:
+Highlight incorrect rows
+Download error report
+
+2.X.11 Validation UX Improvements
+Instead of blocking errors:
+Inline validation (real-time)
+Color-coded fields:
+Red → error
+Yellow → warning
+Tooltips explaining issues
+
+2.X.12 Activity & Audit Panel (New UX Layer)
+Every master screen includes:
+“Activity” tab
+Shows:
+Created by
+Last modified
+Changes made
+Linked transactions
+
+2.X.13 Status Management
+Instead of deletion:
+Active / Inactive toggle
+Rules:
+Inactive cannot be used in new vouchers
+Still visible in reports
+
+2.X.14 Navigation Improvements
+Breadcrumbs
+Home → Masters → Customers → ABC Pvt Ltd
+Keyboard Shortcuts (Power Users)
+Ctrl + N → New master
+Ctrl + S → Save
+Ctrl + F → Search
+
+2.X.15 Benefits of This UI Enhancement
+For Users
+Faster onboarding
+Reduced accounting knowledge required
+Minimal navigation friction
+Higher productivity
+For Business
+Lower support cost
+Better adoption vs Tally-like systems
+Competitive with modern SaaS tools
+For Engineering
+Reusable UI components
+Standardized form framework
+Easier maintenance and scalability
+
+2.X.16 Technical Design Alignment
+Frontend (Angular)
+Reusable form engine
+Dynamic field rendering
+Validation framework
+Backend (Spring Boot)
+Metadata-driven master schema
+Validation APIs
+Audit logging
+Database
+Supports:
+Custom fields
+Soft delete
+Activity logs
+
+Final Thought
+What you are building here is not just a “Masters Module.”
+This becomes:
+The foundation of user experience
+The biggest differentiator vs Tally
+The entry point for AI automation later
+
+2.2 Core Masters Tables (PostgreSQL Schema)
+A clean database design will determine whether your accounting system remains reliable under scale, audit pressure, and multi-user concurrency. I’ll map your Masters Module into a PostgreSQL-ready schema that is normalized, audit-friendly, and aligned with your microservices design.
+This is not just tables. It is a production-grade data model with constraints, relationships, and extensibility.
+
+2.0 Design Principles (Applied)
+Company-scoped multi-tenancy (every table has company_id)
+UUID-based primary keys (distributed-safe)
+Soft delete (is_deleted) instead of hard delete
+Audit-ready (created_at, updated_at, created_by)
+Extensible via JSONB (custom fields)
+Strict referential integrity
+2.1 Company Table (Root Context)
+CREATE TABLE companies (
+    company_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_name TEXT NOT NULL,
+    gstin VARCHAR(15) UNIQUE,
+    pan VARCHAR(10),
+    address TEXT,
+    state_code VARCHAR(2),
+    financial_year_start DATE NOT NULL,
+    financial_year_end DATE NOT NULL,
+    currency VARCHAR(10) DEFAULT 'INR',
+    is_active BOOLEAN DEFAULT TRUE,
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP,
+    created_by UUID,
+    updated_by UUID
+);
+
+2.2 Ledger Groups Table
+Supports hierarchy like:
+ Assets → Current Assets → Bank Accounts
+CREATE TABLE ledger_groups (
+    group_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    group_name TEXT NOT NULL,
+    parent_group_id UUID REFERENCES ledger_groups(group_id),
+
+    group_type VARCHAR(20) CHECK (
+        group_type IN ('ASSET','LIABILITY','INCOME','EXPENSE')
+    ),
+
+    is_system BOOLEAN DEFAULT FALSE,
+    is_deleted BOOLEAN DEFAULT FALSE,
+
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+2.3 Ledger Table (Chart of Accounts)
+CREATE TABLE ledgers (
+    ledger_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID NOT NULL REFERENCES companies(company_id),
+
+    ledger_name TEXT NOT NULL,
+    group_id UUID REFERENCES ledger_groups(group_id),
+
+    category VARCHAR(20) CHECK (
+        category IN ('CUSTOMER','VENDOR','BOTH','EXPENSE','INCOME','ASSET','LIABILITY')
+    ),
+
+    opening_balance NUMERIC(18,2) DEFAULT 0,
+    balance_type VARCHAR(2) CHECK (balance_type IN ('DR','CR')),
+
+    gst_type VARCHAR(20),
+    gst_rate NUMERIC(5,2),
+    gstin VARCHAR(15),
+
+    pan VARCHAR(10),
+
+    is_bank BOOLEAN DEFAULT FALSE,
+    is_cash BOOLEAN DEFAULT FALSE,
+
+    credit_limit NUMERIC(18,2),
+    payment_terms INTEGER,
+
+    contact_email TEXT,
+    contact_mobile VARCHAR(15),
+
+    billing_address TEXT,
+    shipping_address TEXT,
+
+    is_active BOOLEAN DEFAULT TRUE,
+    is_deleted BOOLEAN DEFAULT FALSE,
+
+    custom_fields JSONB,
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP,
+    created_by UUID,
+    updated_by UUID,
+
+    UNIQUE(company_id, ledger_name)
+);
+
+2.4 Party Table (Customer / Vendor)
+Linked to ledger (1:1 or 1:many based on design)
+CREATE TABLE parties (
+    party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID NOT NULL REFERENCES companies(company_id),
+
+    ledger_id UUID REFERENCES ledgers(ledger_id),
+
+    party_name TEXT NOT NULL,
+    party_type VARCHAR(20) CHECK (party_type IN ('CUSTOMER','VENDOR','BOTH')),
+
+    gstin VARCHAR(15),
+    pan VARCHAR(10),
+
+    billing_address TEXT,
+    shipping_address TEXT,
+
+    contact_person TEXT,
+    email TEXT,
+    mobile VARCHAR(15),
+
+    credit_limit NUMERIC(18,2),
+    payment_terms INTEGER,
+
+    is_active BOOLEAN DEFAULT TRUE,
+    is_deleted BOOLEAN DEFAULT FALSE,
+
+    custom_fields JSONB,
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP,
+    created_by UUID,
+
+    UNIQUE(company_id, party_name)
+);
+
+2.5 Items Table (Products / Services)
+CREATE TABLE items (
+    item_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID NOT NULL REFERENCES companies(company_id),
+
+    item_code TEXT,
+    item_name TEXT NOT NULL,
+
+    item_type VARCHAR(10) CHECK (item_type IN ('GOODS','SERVICE')),
+
+    hsn_code VARCHAR(10),
+    gst_rate NUMERIC(5,2),
+
+    unit TEXT,
+
+    purchase_rate NUMERIC(18,2),
+    sale_rate NUMERIC(18,2),
+
+    track_inventory BOOLEAN DEFAULT FALSE,
+
+    reorder_level NUMERIC(18,2),
+
+    is_active BOOLEAN DEFAULT TRUE,
+    is_deleted BOOLEAN DEFAULT FALSE,
+
+    custom_fields JSONB,
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP,
+
+    UNIQUE(company_id, item_name)
+);
+
+2.6 Units Table
+CREATE TABLE units (
+    unit_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    unit_name TEXT NOT NULL,
+    unit_symbol TEXT,
+
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+2.7 Bank Accounts Table
+CREATE TABLE bank_accounts (
+    bank_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    ledger_id UUID REFERENCES ledgers(ledger_id),
+
+    bank_name TEXT,
+    account_number TEXT,
+    ifsc_code TEXT,
+    branch TEXT,
+
+    opening_balance NUMERIC(18,2),
+
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+2.8 Tax / GST Configuration Tables
+GST Rates
+CREATE TABLE gst_rates (
+    gst_rate_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    rate NUMERIC(5,2) NOT NULL,
+    tax_type VARCHAR(10) CHECK (tax_type IN ('CGST','SGST','IGST')),
+
+    description TEXT
+);
+
+HSN Master
+CREATE TABLE hsn_codes (
+    hsn_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code VARCHAR(10) NOT NULL,
+    description TEXT
+);
+
+2.9 Cost Centers / Projects
+CREATE TABLE cost_centers (
+    cost_center_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    name TEXT NOT NULL,
+    parent_id UUID REFERENCES cost_centers(cost_center_id),
+
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+2.10 Custom Fields Framework
+Definitions
+CREATE TABLE custom_field_definitions (
+    field_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+
+    module VARCHAR(20), -- ledger, item, party
+    field_name TEXT,
+    field_type VARCHAR(20),
+    is_required BOOLEAN DEFAULT FALSE,
+
+    default_value TEXT,
+
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+Values
+CREATE TABLE custom_field_values (
+    value_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    field_id UUID REFERENCES custom_field_definitions(field_id),
+
+    record_id UUID, -- ledger_id / item_id / party_id
+    value TEXT
+);
+
+3. Indexing Strategy (Critical for Performance)
+CREATE INDEX idx_ledger_company ON ledgers(company_id);
+CREATE INDEX idx_party_company ON parties(company_id);
+CREATE INDEX idx_item_company ON items(company_id);
+
+CREATE INDEX idx_ledger_name ON ledgers(ledger_name);
+CREATE INDEX idx_party_name ON parties(party_name);
+CREATE INDEX idx_item_name ON items(item_name);
+
+CREATE INDEX idx_gstin ON ledgers(gstin);
+
+4. Data Integrity Rules (Enforced at DB Level)
+1. Unique Constraints
+Ledger name per company
+Party name per company
+2. Foreign Key Protection
+Ledger cannot be deleted if referenced
+Party must reference valid ledger
+3. Soft Delete Enforcement
+Use is_deleted = TRUE instead of delete
+4. GST Validation (Optional Trigger)
+CHECK (gstin ~ '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$')
+
+5. Optional Advanced Enhancements
+A. Ledger Hierarchy Path (Fast Queries)
+ALTER TABLE ledger_groups ADD COLUMN path TEXT;
+
+B. Full-Text Search
+CREATE INDEX idx_search_ledger 
+ON ledgers USING gin(to_tsvector('english', ledger_name));
+
+C. Multi-Address Table (Better Design)
+Instead of text fields:
+CREATE TABLE addresses (
+    address_id UUID PRIMARY KEY,
+    entity_type VARCHAR(10), -- PARTY / LEDGER
+    entity_id UUID,
+
+    address_type VARCHAR(10), -- BILLING / SHIPPING
+
+    line1 TEXT,
+    city TEXT,
+    state TEXT,
+    pincode TEXT
+);
+
+6. How This Maps to Your Architecture
+Microservice
+Tables
+Ledger Service
+ledgers, ledger_groups
+Party Service
+parties
+Item Service
+items, units
+GST Service
+gst_rates, hsn_codes
+Bank Service
+bank_accounts
+Master Service
+custom fields
+
+
+7. Why This Design Works
+For Engineering
+Modular tables aligned with microservices
+Easy migrations (Postgres + SQLite compatibility)
+Scalable indexing
+For Accounting Accuracy
+Strong referential integrity
+GST compliance ready
+Ledger grouping ensures correct reporting
+For Future (CAAI Vision)
+Ready for:
+AI insights
+Cloud sync
+Multi-branch
+Advanced analytics
+
+If you want to go deeper, I can next:
+ Map voucher tables with posting logic
+ Provide complete SQL DDL scripts (ready to run)
+Or  design ER diagram + query flows for reports like Trial Balance / P&L
+
+2.3. Microservices Architecture for Masters Module
+What you have now is a well-structured functional system. The next step is to translate that into clean, scalable microservices and API contracts so your team can build in parallel without ambiguity. I will map your Masters Module into a production-ready service architecture aligned with your stack (Angular + Spring Boot + PostgreSQL/SQLite + optional cloud sync).
+Core Design Principle
+Each master domain becomes an independent service, but shares:
+Common identity (company_id)
+Common audit framework
+Common validation engine
+Services Breakdown
+1. Master Data Service (Core Aggregator)
+Handles orchestration and shared logic.
+Responsibilities:
+Unified search across masters
+Global validations (duplicate, GSTIN, PAN)
+Metadata (custom fields)
+Import/export orchestration
+
+2. Ledger Service
+Handles Chart of Accounts.
+Responsibilities:
+Ledger CRUD
+Group mapping
+Opening balance handling
+GST configuration at ledger level
+
+3. Party Service (Customer/Vendor)
+Separate for scalability and CRM integration.
+Responsibilities:
+Customer/Vendor CRUD
+Address management
+Credit limit & terms
+Ledger auto-linking
+
+4. Item Service
+Handles product/service master.
+Responsibilities:
+Item CRUD
+Pricing
+GST mapping (HSN/SAC)
+Inventory flags
+
+5. Tax/GST Service
+Centralized compliance logic.
+Responsibilities:
+GST validation
+Tax rate configuration
+GST classification rules
+
+6. Bank & Financial Setup Service
+Responsibilities:
+Bank accounts
+Cash accounts
+Payment instruments
+
+7. Master Audit Service
+Cross-cutting service.
+Responsibilities:
+Audit logs (immutable)
+Change tracking
+Activity timeline
+
+8. File & Import Service
+Responsibilities:
+Excel import
+File storage (attachments)
+Mapping engine
+
+2. API DESIGN PRINCIPLES
+REST-based (v1)
+JSON payloads
+Company-scoped APIs
+Idempotent operations
+Async support for bulk/import
+
+3. COMMON API STRUCTURE
+Base URL
+/api/v1/{service}/{resource}
+Headers
+Authorization: Bearer <token>
+X-Company-Id: <company_id>
+
+4. LEDGER SERVICE – API CONTRACT
+Create Ledger
+POST /api/v1/ledger
+Request
+{
+  "ledgerName": "ABC Traders",
+  "category": "VENDOR",
+  "groupId": "SUNDRY_CREDITORS",
+  "openingBalance": {
+    "amount": 10000,
+    "type": "CR"
+  },
+  "gst": {
+    "gstin": "29ABCDE1234F1Z5",
+    "gstType": "REGISTERED",
+    "rate": 18
+  },
+  "contact": {
+    "email": "abc@test.com",
+    "mobile": "9876543210"
+  },
+  "creditLimit": 50000,
+  "paymentTerms": 30,
+  "customFields": {
+    "region": "South"
+  }
+}
+Response
+{
+  "ledgerId": "uuid",
+  "status": "CREATED"
+}
+
+Get Ledger List
+GET /api/v1/ledger?search=abc&category=vendor
+
+Update Ledger
+PUT /api/v1/ledger/{ledgerId}
+
+Deactivate Ledger
+PATCH /api/v1/ledger/{ledgerId}/status
+
+Validation Endpoint (Realtime UI)
+POST /api/v1/ledger/validate
+
+5. PARTY SERVICE – API CONTRACT
+Create Customer/Vendor
+POST /api/v1/party
+Request
+{
+  "name": "XYZ Pvt Ltd",
+  "type": "CUSTOMER",
+  "gstin": "29ABCDE1234F1Z5",
+  "pan": "ABCDE1234F",
+  "billingAddress": {
+    "line1": "Bangalore",
+    "state": "KA"
+  },
+  "shippingAddress": {
+    "sameAsBilling": true
+  },
+  "contact": {
+    "person": "Ravi",
+    "email": "ravi@test.com"
+  },
+  "creditLimit": 100000,
+  "paymentTerms": 45,
+  "autoCreateLedger": true
+}
+Response
+{
+  "partyId": "uuid",
+  "ledgerId": "linked-ledger-id"
+}
+
+Inline Create (Voucher Screen)
+POST /api/v1/party/quick-create
+Minimal payload:
+{
+  "name": "New Customer",
+  "type": "CUSTOMER"
+}
+
+6. ITEM SERVICE – API CONTRACT
+Create Item
+POST /api/v1/items
+Request
+{
+  "itemCode": "ITEM001",
+  "itemName": "Laptop",
+  "type": "GOODS",
+  "hsnCode": "8471",
+  "gstRate": 18,
+  "unit": "PCS",
+  "pricing": {
+    "purchaseRate": 40000,
+    "saleRate": 50000
+  },
+  "inventory": {
+    "trackStock": true,
+    "openingQty": 10,
+    "reorderLevel": 5
+  }
+}
+
+7. TAX / GST SERVICE – API CONTRACT
+Validate GSTIN
+GET /api/v1/gst/validate/{gstin}
+
+Get GST Rates
+GET /api/v1/gst/rates
+
+Determine Tax Type
+POST /api/v1/gst/classify
+Request:
+{
+  "supplierState": "KA",
+  "buyerState": "MH"
+}
+Response:
+{
+  "taxType": "IGST"
+}
+
+8. MASTER SEARCH API (GLOBAL)
+Unified Search
+GET /api/v1/master/search?q=abc&type=all
+Response:
+{
+  "ledgers": [],
+  "customers": [],
+  "items": []
+}
+
+9. IMPORT SERVICE API
+Upload File
+POST /api/v1/import/upload
+Map Fields
+POST /api/v1/import/map
+Execute Import
+POST /api/v1/import/execute
+Async response:
+{
+  "jobId": "123",
+  "status": "PROCESSING"
+}
+
+10. AUDIT SERVICE API
+Log Event (Internal)
+POST /api/v1/audit/log
+Get Audit Logs
+GET /api/v1/audit?entity=ledger&id=123
+
+11. EVENT-DRIVEN COMMUNICATION (IMPORTANT)
+Use Kafka / PubSub (or lightweight queue):
+Events
+LEDGER_CREATED
+PARTY_CREATED
+ITEM_CREATED
+MASTER_UPDATED
+Example
+Party Service → emits PARTY_CREATED
+Ledger Service → listens → creates ledger
+
+12. DATA CONSISTENCY RULES (ENFORCED VIA APIs)
+Ledger cannot be deleted if used
+Party always linked to ledger
+Item cannot be deleted if used
+GST validation mandatory for taxable entities
+
+13. UI ↔ API MAPPING
+UI Action
+API
+Create Ledger
+POST /ledger
+Quick Create Customer
+POST /party/quick-create
+Search dropdown
+GET /master/search
+Inline validation
+POST /ledger/validate
+Import Excel
+/import APIs
+
+
+14. DEPLOYMENT MAPPING
+Local Desktop Mode
+All services run as embedded services
+Communication via internal REST
+Cloud Mode
+Services deployed independently (Kubernetes)
+API Gateway in front
+
+https://qbo.intuit.com/api/redir/testdrive → for Test data (quickbook)
+
+1.Master Module
+  customer/vendor
+  COA (Ledger)
+  Product/service
+
+1.create a customer and vendor
+
+customer details:
+ name and contact:
+  Title --> Mr,Miss,Mrs.
+  first name, middle name, lastname
+  company name
+  display name (mandatory)
+  phone,email,fax.
+
+ Address:
+  addressline,street,pincode
+  check box for same as shipping address.
+
+ Payment:
+  payment method (Dropdown) --> cash,cheque,upi,card
+  terms (Dropdown) --> Due on Receipt,Net 10, Net 15, Net 30 ,Net 60
+  Delivery options (Dropdown) --> Print Later,Send Later,None.
+  Language for invoice (Dropdown) ---> English.
+  Credit limit.
+
+ Additional
+  customer type (Dropdown) --> local,international
+  Tax (Dropdown) --> dummy data(SGST,CGST,None).
+  opening balance
+  date
+
+2.Vendor same as  customer(name and contact , address).
+ Bill pay ACSH:
+  bank account number
+  Branch code IFSC
+
+additional info:
+ business id/serial No.
+ Billing Rate(/hr)
+ terms (Dropdown) --> Due on Receipt,Net 10, Net 15, Net 30 ,Net 60
+ Account number --> which person A/C number?
+ Default expense category (dropdown) --> list out overall expenses category ledger?
+
+3.COA:(LEDGER)
+need a data:
+main category (Accounting type) --> filtered --> bank 
+sub category (detail Type)  ->> cash on hand.
+
+
+4.product/service:
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+2.Voucher module:
+Purchase Voucher → record vendor bill .
+
+
+
+
+
+
+
+
+Sales Voucher -->record customer invoice . customer bill same as purchase voucher.
+Journal Voucher --> journal entry (screenshot).
+
+
+
+
+
+
+Receipt Voucher --> money received from sales voucher(screenshot)
+
+
+
+
+
+
+Payment Voucher --> money pay to vendor, office rent.(same screen from receipt.)
+contra Voucher --> Money moved between own cash/bank accounts (no screenshots).
+----------------------------------------
+3.GST & Compliance Module
+NO
+--------------------------------------
+
+4.Reporting Module:
+screenshot:
+ Trial Balance
+
+
+
+ 		
+
+
+
+
+ P&L account.
+
+
+ Balance sheet.
+
+
+No screenshots.
+ Cash Book.
+ Bank Book.
+-------------------------------------- 
+5.Integration Module:
+CRM, Pay Roll, Bank Feed, etc.. (No screenshots.)
+-------------------------------
+
+
+Chart of Accounts (COA) – Primary, Main & Subgroup Reference
+Purpose
+This document explains:
+Primary Categories
+Main Categories
+Subgroups
+Actual Ledgers
+System Generated Ledgers
+Manual Ledgers
+Customer/Vendor Ledgers
+How the hierarchy should be used in UI and database design
+This document is intended for:
+ERP accounting module development
+Database modeling
+API development
+COA screen UI design
+Ledger creation flow
+
+1. Accounting Hierarchy Structure
+The accounting hierarchy should follow:
+Primary Category
+    ↓
+Main Category
+    ↓
+Subgroup
+    ↓
+Ledger
+
+
+2. Primary Categories
+These are the top-level accounting categories.
+Primary Category
+Purpose
+Assets
+What company owns
+Liabilities
+What company owes
+Income
+Company earnings
+Expenses
+Company spending
+
+
+3. Complete COA Structure
+ASSETS
+Assets represent:
+What company owns
+
+
+Main Category: Current Assets
+Subgroups
+Subgroup
+Purpose
+Bank Accounts
+Company bank accounts
+Cash-in-Hand
+Cash balance
+Sundry Debtors
+Customer outstanding
+Stock-in-Hand
+Inventory stock
+Deposits (Asset)
+Security deposits
+Loans & Advances
+Employee/customer advances
+Digital Wallets
+Wallet balances
+
+
+Actual Ledgers
+Ledger Name
+Type
+SBI Bank
+Manual Ledger
+HDFC Bank
+Manual Ledger
+Cash
+System Ledger
+ABC Traders
+Customer Ledger
+Ravi Stores
+Customer Ledger
+Paytm Wallet
+Manual Ledger
+
+
+Main Category: Fixed Assets
+Subgroups
+Subgroup
+Purpose
+Buildings
+Building assets
+Vehicles
+Vehicle assets
+Machinery
+Machinery assets
+Furniture
+Office furniture
+Computers
+IT assets
+
+
+Actual Ledgers
+Ledger Name
+Type
+Office Building
+Manual Ledger
+Delivery Van
+Manual Ledger
+Laptop Assets
+Manual Ledger
+
+
+Main Category: Investments
+Subgroups
+Subgroup
+Purpose
+Mutual Funds
+Investment holdings
+Shares
+Share investments
+Bonds
+Bond investments
+
+
+Actual Ledgers
+Ledger Name
+Type
+SBI Mutual Fund
+Manual Ledger
+Reliance Shares
+Manual Ledger
+
+
+LIABILITIES
+Liabilities represent:
+What company owes
+
+
+Main Category: Current Liabilities
+Subgroups
+Subgroup
+Purpose
+Sundry Creditors
+Vendor outstanding
+Duties & Taxes
+Tax liabilities
+Provisions
+Future liabilities
+Employee Payables
+Salary payable
+
+
+Actual Ledgers
+Ledger Name
+Type
+XYZ Suppliers
+Vendor Ledger
+Fresh Foods Pvt Ltd
+Vendor Ledger
+GST Payable
+System Ledger
+TDS Payable
+System Ledger
+Salary Payable
+Manual Ledger
+
+
+Main Category: Loans Liability
+Subgroups
+Subgroup
+Purpose
+Secured Loans
+Loans with collateral
+Unsecured Loans
+Loans without collateral
+Bank OD A/c
+Overdraft accounts
+Bank OCC A/c
+Cash credit accounts
+
+
+Actual Ledgers
+Ledger Name
+Type
+ICICI Vehicle Loan
+Manual Ledger
+HDFC OD Account
+Manual Ledger
+
+
+Main Category: Capital Account
+Subgroups
+Subgroup
+Purpose
+Capital Account
+Owner capital
+Retained Earnings
+Accumulated profits
+Reserve & Surplus
+Company reserves
+
+
+Actual Ledgers
+Ledger Name
+Type
+Owner Capital
+Manual Ledger
+Retained Earnings
+System Ledger
+
+
+INCOME
+Income represents:
+Company earnings
+
+
+Main Category: Sales Accounts
+Subgroups
+Subgroup
+Purpose
+Product Sales
+Product revenue
+Service Sales
+Service revenue
+Export Sales
+Export income
+
+
+Actual Ledgers
+Ledger Name
+Type
+Sales Account
+System Ledger
+Service Income
+Manual Ledger
+
+
+Main Category: Direct Incomes
+Subgroups
+Subgroup
+Purpose
+Direct Incomes
+Core business income
+Income (Direct)
+Operational income
+
+
+Actual Ledgers
+Ledger Name
+Type
+Project Revenue
+Manual Ledger
+
+
+Main Category: Indirect Incomes
+Subgroups
+Subgroup
+Purpose
+Interest Income
+Bank interest
+Rental Income
+Property rental
+Other Income
+Miscellaneous income
+
+
+Actual Ledgers
+Ledger Name
+Type
+Interest Received
+Manual Ledger
+Rent Received
+Manual Ledger
+
+
+EXPENSES
+Expenses represent:
+Company spending
+
+
+Main Category: Purchase Accounts
+Subgroups
+Subgroup
+Purpose
+Purchase Accounts
+Product purchases
+Raw Materials
+Material purchase
+
+
+Actual Ledgers
+Ledger Name
+Type
+Purchase Account
+System Ledger
+Raw Material Purchase
+Manual Ledger
+
+
+Main Category: Direct Expenses
+Subgroups
+Subgroup
+Purpose
+Manufacturing Expenses
+Production expenses
+Labour Charges
+Labour cost
+Freight Charges
+Transportation
+
+
+Actual Ledgers
+Ledger Name
+Type
+Factory Labour
+Manual Ledger
+Freight Expense
+Manual Ledger
+
+
+Main Category: Indirect Expenses
+Subgroups
+Subgroup
+Purpose
+Salary Expenses
+Employee salary
+Rent Expenses
+Office rent
+Electricity Expenses
+Utility bills
+Internet Expenses
+Internet charges
+Marketing Expenses
+Advertisement
+Office Expenses
+Office maintenance
+
+
+Actual Ledgers
+Ledger Name
+Type
+Salary Expense
+Manual Ledger
+Office Rent
+Manual Ledger
+Internet Charges
+Manual Ledger
+Facebook Ads
+Manual Ledger
+
+
+OTHER IMPORTANT ACCOUNTING GROUPS
+Suspense Account
+Used for:
+temporary adjustments
+mismatch balancing
+unidentified entries
+
+Recommended Structure
+Category Type
+Value
+Primary Category
+Liabilities
+Main Category
+Current Liabilities
+Subgroup
+Suspense A/c
+
+
+Actual Ledger
+Ledger Name
+Type
+Suspense A/c
+System Ledger
+
+
+Round Off
+Used for:
+invoice rounding difference
+
+Recommended Structure
+Category Type
+Value
+Primary Category
+Expenses
+Main Category
+Indirect Expenses
+Subgroup
+Round Off
+
+
+Actual Ledger
+Ledger Name
+Type
+Round Off
+System Ledger
+
+
+Opening Balance Equity
+Used for:
+opening balance adjustments
+migration balancing
+
+Recommended Structure
+Category Type
+Value
+Primary Category
+Liabilities
+Main Category
+Capital Account
+Subgroup
+Opening Balance Equity
+
+
+Actual Ledger
+Ledger Name
+Type
+Opening Balance Equity
+System Ledger
+
+
+4. Types of Ledgers
+System Generated Ledger
+Created automatically by ERP.
+Examples:
+Cash
+Sales Account
+Purchase Account
+GST Payable
+Round Off
+Opening Balance Equity
+Purpose:
+system accounting flow
+mandatory accounting setup
+invoice posting
+opening balance handling
+
+Customer/Vendor Ledger
+Created automatically when customer/vendor created.
+Examples:
+Party Type
+Ledger Group
+Customer
+Sundry Debtors
+Vendor
+Sundry Creditors
+
+
+Example
+Customer:
+ABC Traders
+
+Automatically creates:
+Ledger = ABC Traders
+Subgroup = Sundry Debtors
+
+
+Vendor:
+XYZ Suppliers
+
+Automatically creates:
+Ledger = XYZ Suppliers
+Subgroup = Sundry Creditors
+
+
+Manual Ledger
+Created manually by accountant/user.
+Examples:
+SBI Bank
+Salary Expense
+Vehicle Loan
+Rent Expense
+Machinery Asset
+
+5. Database Understanding
+ledger_groups
+Stores:
+Accounting hierarchy
+
+Examples:
+Current Assets
+Sundry Debtors
+Bank Accounts
+
+ledgers
+Stores:
+Actual accounting accounts
+
+Examples:
+ABC Traders
+SBI Bank
+Cash
+
+parties
+Stores:
+Business information
+
+Examples:
+customer details
+vendor details
+GST
+mobile
+address
+
+6. Final ERP Flow
+Primary Category
+      ↓
+Main Category
+      ↓
+Subgroup
+      ↓
+Ledger
+      ↓
+Voucher Entries
+      ↓
+Reports
+
+
+7. Recommended UI Flow
+COA Screen
+Use:
+expandable tree
+hierarchy view
+subgroup-based ledger creation
+
+Example Tree
+Assets
+ └── Current Assets
+      ├── Bank Accounts
+      │     ├── SBI Bank
+      │     └── HDFC Bank
+      │
+      └── Sundry Debtors
+            ├── ABC Traders
+            └── Ravi Stores
+
+
+8. Final Important Understanding
+Level
+Meaning
+Primary Category
+Top accounting nature
+Main Category
+Major accounting section
+Subgroup
+Detailed accounting category
+Ledger
+Actual account
+
+
+9. Balance Type Understanding (DR / CR)
+Balance type is one of the most important accounting concepts.
+It defines whether a ledger normally carries:
+Debit Balance (DR)
+Credit Balance (CR)
+
+Basic Accounting Rule
+Primary Category
+Default Balance Type
+Assets
+DR
+Expenses
+DR
+Liabilities
+CR
+Income
+CR
+
+
+ASSETS → DR
+Assets normally increase on debit side.
+Examples:
+Ledger
+Balance Type
+Cash
+DR
+SBI Bank
+DR
+Sundry Debtors
+DR
+Stock-in-Hand
+DR
+
+
+EXPENSES → DR
+Expenses normally increase on debit side.
+Examples:
+Ledger
+Balance Type
+Salary Expense
+DR
+Rent Expense
+DR
+Electricity Expense
+DR
+Purchase Account
+DR
+
+
+LIABILITIES → CR
+Liabilities normally increase on credit side.
+Examples:
+Ledger
+Balance Type
+Sundry Creditors
+CR
+GST Payable
+CR
+Bank Loan
+CR
+Capital Account
+CR
+
+
+INCOME → CR
+Income normally increases on credit side.
+Examples:
+Ledger
+Balance Type
+Sales Account
+CR
+Service Income
+CR
+Interest Income
+CR
+
+
+CUSTOMER & VENDOR BALANCE TYPES
+Customer
+Customer belongs to:
+Sundry Debtors
+
+So customer opening balance normally becomes:
+DR
+
+Example:
+Customer
+Opening Balance
+Type
+ABC Traders
+50,000
+DR
+
+Meaning:
+Customer owes money to company
+
+
+Vendor
+Vendor belongs to:
+Sundry Creditors
+
+So vendor opening balance normally becomes:
+CR
+
+Example:
+Vendor
+Opening Balance
+Type
+XYZ Suppliers
+25,000
+CR
+
+Meaning:
+Company owes money to vendor
+
+
+IMPORTANT ERP LOGIC
+The balance type can be auto-derived from:
+Primary Category
+
+Example:
+Primary Category
+Default Balance
+Assets
+DR
+Expenses
+DR
+Liabilities
+CR
+Income
+CR
+
+
+Recommended UI Behavior
+When user selects:
+Assets
+Auto-select:
+DR
+
+
+Liabilities
+Auto-select:
+CR
+
+
+Income
+Auto-select:
+CR
+
+
+Expenses
+Auto-select:
+DR
+
+
+Recommended Database Field
+balance_type VARCHAR(2)
+CHECK (
+    balance_type IN ('DR', 'CR')
+)
+
+
+Final Simplified Memory Rule
+Type
+Nature
+Asset
+DR
+Expense
+DR
+Liability
+CR
+Income
+CR
+
+
+10. Final Development Direction
+Build in this order:
+ledger_groups
+seed accounting hierarchy
+ledgers
+party auto-ledger creation
+COA tree API
+COA UI screen
+voucher module
+trial balance & reports
+Build in this order:
+ledger_groups
+seed accounting hierarchy
+ledgers
+party auto-ledger creation
+COA tree API
+COA UI screen
+voucher module
+trial balance & reports
+
+
+
+
+
+
+
+Based on Tally ERP. 
+
+Main Category (Primary Group)
+Sub-Category (Your Items)
+Capital Account
+Capital Account, Reserve & surplus, Retained Earnings
+Current Assets
+Bank Accounts, Cash-in-hand, Deposit(Asset), Loans & Advances (Asset), Stock-in-hands, Sundry Debtors
+Current Liabilities
+Duties & taxes, Provisions, Sundry Creditors
+Direct Expenses
+Direct Expenses, Expenses (Direct)
+Direct Incomes
+Direct Incomes, Income (Direct)
+Fixed Assets
+Fixed Assets
+Indirect Expenses
+Expenses (Indirect), Indirect Expenses
+Indirect Incomes
+Income (Indirect), Indirect Incomes
+Investments
+Investments
+Loans (Liability)
+Bank OCC A/c, Bank OD A/c, Loans(Liability), Secured Loans, Unsecured Loans
+Misc. Expenses (Asset)
+Misc. Expenses (Asset)
+Purchase Accounts
+Purchase Accounts
+Sales Accounts
+Sales Accounts
+Suspense A/c
+Suspense A/c
+Branch/Divisions
+Branch/Divisions
+
+
+—------------------------------
+
+CREATE TABLE master.customer (
+	id uuid DEFAULT uuid_generate_v4() NOT NULL,
+	name_contact_info jsonb NULL,
+	address_info jsonb NULL,
+	payment_info jsonb NULL,
+	additional_info jsonb NULL,
+	active varchar(1) NULL,
+	created_by int8 NULL,
+	created_date timestamp NULL,
+	modified_by int8 NULL,
+	modified_date timestamp NULL,
+	key_group varchar(1) NOT NULL,
+	CONSTRAINT customer_pkey PRIMARY KEY (id)
+);
+
+—------------------------------------------------------------------------------------------------
+2.3 Ledger Table (Chart of Accounts)
+CREATE TABLE ledgers (
+    ledger_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID NOT NULL REFERENCES companies(company_id),
+    ledger_name TEXT NOT NULL,
+    group_id UUID REFERENCES ledger_groups(group_id),
+    category VARCHAR(20) CHECK (
+        category IN ('CUSTOMER','VENDOR','BOTH','EXPENSE','INCOME','ASSET','LIABILITY')
+    ),
+    opening_balance NUMERIC(18,2) DEFAULT 0,
+    balance_type VARCHAR(2) CHECK (balance_type IN ('DR','CR')),
+    gst_type VARCHAR(20),
+    gst_rate NUMERIC(5,2),
+    gstin VARCHAR(15),
+    pan VARCHAR(10),
+    is_bank BOOLEAN DEFAULT FALSE,
+    is_cash BOOLEAN DEFAULT FALSE,
+    credit_limit NUMERIC(18,2),
+    payment_terms INTEGER,
+    contact_email TEXT,
+    contact_mobile VARCHAR(15),
+    billing_address TEXT,
+    shipping_address TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_deleted BOOLEAN DEFAULT FALSE,
+    custom_fields JSONB,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP,
+    created_by UUID,
+    updated_by UUID,
+    UNIQUE(company_id, ledger_name)
+);
+
+—--------------------------------
+CREATE TABLE ledger_groups (
+    group_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID NOT NULL REFERENCES companies(company_id),
+    primary_group VARCHAR(100) NOT NULL,
+    main_group VARCHAR(100) NOT NULL,
+    subgroup_name VARCHAR(100) NOT NULL,
+    parent_group_id UUID NULL
+        REFERENCES ledger_groups(group_id),
+    is_system_defined BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+—------- logic
+Primary_group = asset , balance_type = DR,Primary_group = Liabilities , balance_type = CR,primary_group = Income ,balaance_type=CR,primary_group = expenses,balance_type = DR.
+Why we categories it?
+While move to me report these are efficient to create a p&l account,balance sheet ,etc..
+And also journal entry.
+
+
+Install dbeaver and click new connection(postgresql) then fill out these fields.
+Our tables in the master schema.
+dbeaver_connection
+host:db.wugkapogpkrkwwcxtjvu.supabase.co
+port:5432
+Database:postgres
+username:postgres
+password:Imm+db01@imm
+
+
+
+
+CAAI - Financial Accounting Module – AI Use Cases Catalog
+The AI layer should be designed as a separate AI Agent Framework that sits above the Accounting Microservices Layer and can operate in:
+Local Desktop Mode (Small LLM + OCR + Rules Engine)
+Hybrid Cloud Mode (Advanced LLM + Predictive Analytics + Multi-Agent Orchestration)
+
+AI Use Cases Matrix
+#
+AI Use Case
+Business Problem Solved
+AI Capability
+Input Data
+Output
+Business Benefit
+1
+Auto Voucher Classification
+Users select wrong ledgers
+Classification Model
+Voucher details
+Suggested ledger account
+Faster entry, fewer errors
+2
+Ledger Prediction
+Non-accountants struggle with accounting heads
+Recommendation Engine
+Narration, vendor, amount
+Top 3 ledger suggestions
+70% faster entry
+3
+Invoice OCR Processing
+Manual bill entry is time consuming
+OCR + Document AI
+Invoice PDF/Image
+Structured voucher draft
+80% reduction in data entry
+4
+Receipt OCR Processing
+Expense receipts entered manually
+OCR + Extraction
+Receipt image
+Payment voucher draft
+Improved productivity
+5
+Bank Statement OCR
+Bank PDFs require manual posting
+OCR + Reconciliation AI
+Bank statement PDF
+Reconciliation-ready transactions
+Saves accountant time
+6
+Duplicate Voucher Detection
+Duplicate vendor bills
+Similarity Detection
+Existing vouchers
+Duplicate alert
+Prevents duplicate payments
+7
+Duplicate Invoice Detection
+Duplicate customer invoices
+Pattern Recognition
+Invoice database
+Duplicate warning
+Revenue accuracy
+8
+GST Validation Assistant
+Incorrect GST postings
+Rule Engine + AI
+Voucher + GST data
+Error recommendations
+Compliance improvement
+9
+HSN/SAC Suggestion
+Users forget HSN codes
+Classification AI
+Item description
+HSN recommendation
+GST compliance
+10
+GST Rate Recommendation
+Wrong GST rates
+Tax Prediction Engine
+Item/service description
+GST % suggestion
+Reduced filing errors
+
+
+Voucher Entry AI Agents
+AI Agent
+Function
+Trigger
+Output
+Payment Voucher Agent
+Predict expense ledger and GST treatment
+During payment entry
+Suggested voucher
+Receipt Voucher Agent
+Match receipt against invoices
+Receipt entry
+Auto allocation
+Sales Voucher Agent
+Generate GST breakdown
+Sales entry
+Completed invoice
+Purchase Voucher Agent
+Read vendor invoice and create voucher
+Invoice upload
+Purchase voucher
+Journal Voucher Agent
+Suggest debit/credit ledgers
+Journal entry
+Balanced journal
+Contra Voucher Agent
+Detect transfer type
+Cash-bank transfer
+Suggested posting
+
+
+Intelligent OCR & Document Processing
+Feature
+Description
+AI Model
+Invoice Reading
+Reads supplier invoices
+Vision + OCR
+Receipt Reading
+Reads expense bills
+OCR
+GST Extraction
+Extracts GSTIN, tax rates
+NLP
+Vendor Recognition
+Identifies vendor
+Entity Recognition
+Amount Validation
+Verifies totals
+Rule Engine
+Duplicate Invoice Detection
+Checks prior uploads
+Similarity Search
+Attachment Classification
+Auto-tags uploaded documents
+Document Classification
+
+Example
+Upload invoice:
+ABC Traders
+Invoice #1234
+Taxable Value: ₹10,000
+GST 18%
+AI creates:
+Vendor = ABC Traders
+Purchase Ledger
+Input GST
+Total = ₹11,800
+Ready for approval.
+
+AI-Powered Bank Reconciliation
+Function
+Description
+Transaction Matching
+Match bank transactions to vouchers
+Narration Similarity
+Understand abbreviations
+Fuzzy Matching
+Match even if descriptions differ
+UTR Matching
+Exact payment verification
+Auto-Reconciliation
+One-click reconciliation
+Unmatched Alerting
+Flag unknown transactions
+
+AI Logic
+Match based on:
+Amount
+Date
+UTR
+Vendor
+Narration similarity
+Example:
+Bank:
+ABC TRADERS RTGS 10000
+
+Voucher:
+ABC Traders Payment 10000
+AI confidence:
+97%
+Auto-match suggested.
+
+Fraud Detection & Risk Management
+AI Use Case
+Detection
+Duplicate Payments
+Same vendor paid twice
+Fake Vendors
+Newly created suspicious vendor
+Unusual Journal Entries
+Large manual journals
+Out-of-Hours Transactions
+Entries outside business hours
+Excessive Discounts
+Unusual discount patterns
+GST Manipulation
+Incorrect tax postings
+Vendor Payment Spike
+Sudden increase in payments
+Employee Fraud
+Repeated suspicious entries
+
+Example Alert
+Vendor: XYZ Suppliers
+
+Average Payment:
+₹25,000
+
+Current Payment:
+₹2,50,000
+
+Risk Score:
+92%
+AI flags for approval.
+
+GST Compliance AI
+Feature
+Description
+GST Validation
+Verify GST calculations
+HSN Validation
+Check HSN correctness
+GSTIN Validation
+Verify GST registration
+Place of Supply Validation
+Interstate/intrastate validation
+ITC Eligibility Detection
+Recommend claimability
+GST Filing Readiness
+Pre-check before GSTR filing
+Mismatch Detection
+Compare sales and purchases
+
+Benefits
+Lower GST notices
+Better compliance
+Faster return filing
+
+AI-Based Financial Insights
+Insight Type
+Generated Insight
+Revenue Trend
+Monthly sales trend
+Profitability Trend
+Gross and net profit
+Cash Flow Analysis
+Cash inflow/outflow
+Expense Analysis
+Major cost drivers
+Vendor Analysis
+Top suppliers
+Customer Analysis
+Top customers
+Collection Risk
+Delayed payments
+Working Capital
+Current liquidity position
+
+Example
+AI Summary:
+Revenue increased 12% compared to last month.
+ Collections declined by 8%.
+ Outstanding receivables above 90 days increased by ₹4.2 lakhs.
+
+Receivables & Collections AI
+Feature
+Description
+Collection Prediction
+Predict payment likelihood
+Customer Risk Score
+Late-payment risk
+Reminder Generation
+AI-generated follow-ups
+Escalation Suggestions
+Recommend action
+Aging Trend Analysis
+Predict bad debts
+
+Output Example
+Customer
+Outstanding
+Risk Score
+ABC Pvt Ltd
+₹4,50,000
+Low
+XYZ Traders
+₹3,20,000
+Medium
+PQR Industries
+₹6,75,000
+High
+
+
+AI-Powered Audit Assistant
+Function
+Description
+Missing Voucher Detection
+Identify gaps
+Missing Attachment Detection
+Missing invoices
+Ledger Misclassification
+Wrong account heads
+GST Mismatch Detection
+Filing issues
+Unapproved Entries
+Workflow violations
+Duplicate Transactions
+Audit exception
+
+Audit Readiness Score
+Accounting Health Score
+88/100
+
+Missing Documents:
+12
+
+GST Mismatches:
+3
+
+Duplicate Entries:
+1
+
+Conversational Accounting Assistant (iMMAI Accountant)
+Natural language interaction with accounting data.
+Example Queries
+Show profit for last month
+List overdue invoices above ₹50,000
+What GST is payable this month?
+Show top 10 vendors by spend
+Generate cash flow forecast
+AI Output
+Interactive report + chart + drill-down.
+
+Voice-to-Accounting Assistant
+Voice Command
+Action
+Record payment ₹5,000 to ABC Traders
+Create payment voucher
+Show cash balance
+Display cash book
+Outstanding for XYZ
+Display aging
+Generate P&L
+Open report
+Create sales invoice
+Launch invoice screen
+
+Technology
+Speech-to-Text
+NLP Engine
+Accounting Intent Agent
+
+Predictive Analytics AI
+Feature
+Prediction
+Cash Flow Forecast
+Next 30/60/90 days
+Revenue Forecast
+Future sales
+GST Liability Forecast
+Upcoming GST dues
+Vendor Spend Forecast
+Future procurement
+Collection Forecast
+Expected collections
+Working Capital Forecast
+Liquidity outlook
+
+Benefits
+Better financial planning
+Reduced cash shortages
+Proactive decision making
+
+AI Agent Architecture for CAAI Accounting
+AI Agent
+Responsibility
+Document Processing Agent
+OCR & extraction
+Voucher Creation Agent
+Voucher drafting
+Ledger Recommendation Agent
+Ledger prediction
+GST Compliance Agent
+GST validation
+Reconciliation Agent
+Bank matching
+Audit Agent
+Compliance checking
+Fraud Detection Agent
+Risk monitoring
+Reporting Agent
+Insight generation
+Forecasting Agent
+Predictive analytics
+Conversational Agent (iMMAI)
+Natural language interface
+
+
+Recommended AI Rollout Roadmap
+Phase
+AI Features
+Phase 1 (MVP)
+OCR, Ledger Prediction, GST Validation, Duplicate Detection
+Phase 2
+Bank Reconciliation AI, Audit Assistant, Smart Search
+Phase 3
+Financial Insights, Forecasting, Collection Risk Scoring
+Phase 4
+Voice Assistant, Fraud Detection, Autonomous Accounting Agents
+Phase 5
+Fully Autonomous Finance Co-Pilot (iMMAI Finance Agent)
+
+Expected Business Impact
+Metric
+Improvement
+Voucher Entry Effort
+↓ 60–80%
+GST Errors
+↓ 50–70%
+Bank Reconciliation Time
+↓ 80%
+Audit Preparation Time
+↓ 60%
+Duplicate Entries
+↓ 90%
+Month-End Closing Time
+↓ 40–60%
+Accountant Productivity
+↑ 2–3x
+
+This AI layer can become a major differentiator for the CAAI Accounting Module versus traditional solutions such as TallyPrime, Zoho Books, and Busy Accounting Software by embedding AI directly into every accounting workflow rather than treating it as a separate reporting feature.
+
+For CAAI - Financial Accounting Module:
+AI-Powered Accounting Document Intelligence Platform that converts uploaded accounting documents into structured accounting transactions and journal entries.
+The goal is:
+Upload any accounting document → Extract business data → Classify transaction → Validate compliance → Generate accounting voucher → Generate journal entries → Route for approval.
+This becomes one of the most valuable AI differentiators of the CAAI Accounting Module.
+AI DESIGN DOCUMENT
+AI-Powered Document Processing & Journal Generation Engine
+Module Name: Accounting AI Document Processor (AIDP)
+Product: CAAI - Financial Accounting Platform
+Deployment: Offline Desktop + Optional Hybrid Cloud
+
+1. BUSINESS OBJECTIVE
+Problem Statement
+Accountants spend significant time manually entering:
+Supplier invoices
+Sales invoices
+Expense bills
+Bank statements
+Credit notes
+Debit notes
+Receipts
+Utility bills
+GST documents
+Manual processing causes:
+Data entry errors
+Duplicate entries
+GST mistakes
+Delayed bookkeeping
+Increased accounting costs
+
+Solution
+User uploads:
+PDF
+JPG
+PNG
+TIFF
+Scanned document
+Email attachment
+AI automatically:
+Reads document
+Extracts key fields
+Classifies document type
+Identifies accounting transaction
+Maps ledgers
+Calculates GST
+Generates voucher
+Creates journal entries
+Sends for review
+
+2. HIGH LEVEL ARCHITECTURE
+Document Upload
+       |
+       V
+OCR Engine
+       |
+       V
+Document Classification Agent
+       |
+       V
+Data Extraction Agent
+       |
+       V
+GST Validation Agent
+       |
+       V
+Ledger Prediction Agent
+       |
+       V
+Journal Generation Agent
+       |
+       V
+Accounting Validation Agent
+       |
+       V
+Voucher Creation Service
+       |
+       V
+User Review & Approval
+
+3. AI AGENTS
+Agent 1: Document Classification Agent
+Purpose
+Identify document type.
+Input
+Extracted OCR text
+Output
+Document category
+Categories
+Category
+Voucher Type
+Purchase Invoice
+Purchase Voucher
+Sales Invoice
+Sales Voucher
+Receipt
+Receipt Voucher
+Payment Receipt
+Payment Voucher
+Bank Statement
+Bank Reconciliation
+Credit Note
+Credit Note
+Debit Note
+Debit Note
+Expense Bill
+Payment Voucher
+Journal Advice
+Journal Voucher
+
+Example
+Input:
+ABC Traders
+Tax Invoice
+GSTIN...
+Output:
+{
+  "document_type":"PURCHASE_INVOICE",
+  "confidence":0.97
+}
+
+Agent 2: OCR Extraction Agent
+Purpose
+Extract all structured information.
+Models
+Offline:
+PaddleOCR
+Tesseract OCR
+Future:
+DocTR
+
+Extract Fields
+Field
+Example
+Vendor Name
+ABC Traders
+GSTIN
+29ABCDE1234F1Z5
+Invoice Number
+INV-455
+Invoice Date
+01-Apr-2026
+HSN
+998314
+Taxable Value
+10000
+CGST
+900
+SGST
+900
+Total
+11800
+
+
+Output
+{
+ "vendor":"ABC Traders",
+ "invoice_no":"INV455",
+ "invoice_date":"2026-04-01",
+ "taxable_amount":10000,
+ "cgst":900,
+ "sgst":900,
+ "total":11800
+}
+
+4. GST VALIDATION AGENT
+Purpose
+Validate GST calculations.
+Checks
+GSTIN Validation
+Format validation
+State code validation
+Tax Validation
+Taxable Amount × GST %
+=
+GST Amount
+GST Type
+Determine:
+CGST + SGST
+IGST
+Based on:
+Company State
+vs
+Vendor State
+
+Output
+{
+ "gst_valid":true,
+ "gst_type":"CGST_SGST",
+ "confidence":0.99
+}
+
+5. LEDGER PREDICTION AGENT
+Purpose
+Predict accounting ledgers.
+Input
+{
+ "vendor":"ABC Traders",
+ "description":"Laptop Purchase"
+}
+Sources
+Historical vouchers
+Vendor master
+Ledger master
+Suggested Ledger
+Confidence
+Ledger
+95%
+Computer Equipment
+3%
+Office Equipment
+2%
+IT Expenses
+
+
+Output
+{
+ "ledger":"Computer Equipment",
+ "confidence":0.95
+}
+
+6. JOURNAL GENERATION AGENT
+Purpose
+Generate accounting entries automatically.
+
+Example 1
+Purchase Invoice
+Document:
+Taxable Amount = 10000
+CGST = 900
+SGST = 900
+Generated Journal:
+Computer Equipment      Dr 10000
+Input CGST             Dr   900
+Input SGST             Dr   900
+
+      To ABC Traders        11800
+
+Example 2
+Utility Bill
+Electricity Expense     Dr 5000
+Input CGST             Dr 450
+Input SGST             Dr 450
+
+      To TNEB             5900
+
+Example 3
+Bank Charges
+Bank Charges Expense Dr 250
+
+      To SBI Bank         250
+
+7. ACCOUNTING VALIDATION AGENT
+Purpose
+Verify accounting correctness.
+Rules
+Rule 1
+Debit = Credit
+Rule 2
+Vendor Exists
+Rule 3
+GST Ledger Exists
+Rule 4
+Voucher Date Valid
+Rule 5
+No Duplicate Invoice
+Check:
+Vendor
+Invoice Number
+Amount
+Date
+
+Output
+{
+ "valid":true,
+ "warnings":[]
+}
+
+8. DUPLICATE DOCUMENT DETECTION AGENT
+Purpose
+Prevent duplicate accounting entries.
+Matching Factors
+Parameter
+Weight
+Invoice No
+40%
+Vendor
+30%
+Amount
+20%
+Date
+10%
+
+
+Example
+Invoice INV455
+Already processed
+Alert:
+Possible duplicate invoice detected
+Confidence: 98%
+
+9. VOUCHER CREATION ENGINE
+Generated Voucher
+{
+ "voucher_type":"PURCHASE",
+ "voucher_date":"2026-04-01",
+ "party":"ABC Traders",
+ "amount":11800
+}
+
+Voucher Lines
+[
+ {
+   "ledger":"Computer Equipment",
+   "dr":10000
+ },
+ {
+   "ledger":"Input CGST",
+   "dr":900
+ },
+ {
+   "ledger":"Input SGST",
+   "dr":900
+ },
+ {
+   "ledger":"ABC Traders",
+   "cr":11800
+ }
+]
+
+10. USER REVIEW SCREEN
+Left Panel
+Document Preview
+PDF Viewer
+Image Viewer
+Center Panel
+Extracted Fields
+Vendor
+Invoice Number
+GST
+Amount
+Right Panel
+Generated Journal
+DR Computer Equipment
+DR Input CGST
+DR Input SGST
+
+CR ABC Traders
+Actions
+Approve
+Edit
+Reject
+Save Draft
+Post Voucher
+
+11. MACHINE LEARNING TRAINING MODEL
+Training Dataset
+Source:
+Historical vouchers
+Purchase invoices
+Sales invoices
+Expense bills
+
+Features
+Feature
+Example
+Vendor
+Dell
+Narration
+Laptop Purchase
+Amount
+50000
+GST Rate
+18
+
+
+Labels
+Ledger Name
+Voucher Type
+GST Category
+
+Models
+Function
+Model
+Classification
+XGBoost
+Ledger Prediction
+LightGBM
+Duplicate Detection
+Sentence Transformer
+OCR
+PaddleOCR
+Anomaly Detection
+Isolation Forest
+Smart Search
+Phi-3 Mini
+
+
+12. DATABASE TABLES
+ai_document_upload
+Stores uploaded files.
+ai_document_extraction
+Stores extracted fields.
+ai_document_classification
+Stores AI classification results.
+ai_journal_suggestions
+Stores generated journals.
+ai_feedback
+Stores user corrections.
+ai_model_training_data
+Stores learning data.
+
+13. LEARNING FEEDBACK LOOP
+When user changes:
+Computer Equipment
+to
+Office Equipment
+System stores:
+{
+ "document_type":"PURCHASE",
+ "vendor":"ABC",
+ "predicted":"Computer Equipment",
+ "actual":"Office Equipment"
+}
+Future predictions improve automatically.
+
+14. SUCCESS METRICS (KPIs)
+KPI
+Target
+OCR Accuracy
+>95%
+Ledger Prediction Accuracy
+>90%
+GST Accuracy
+>99%
+Duplicate Detection Accuracy
+>95%
+Voucher Auto Creation Rate
+>80%
+Manual Entry Reduction
+60%+
+Processing Time per Invoice
+<10 seconds
+
+
+Recommended V1 Scope for CAAI
+Focus on these document types first:
+Purchase Invoices
+Expense Bills
+Sales Invoices
+Payment Receipts
+Bank Statements
+These five document types typically represent 80–90% of accounting entries in Indian SMBs and will provide the fastest ROI while keeping the offline AI architecture manageable for the first release.
+
+
