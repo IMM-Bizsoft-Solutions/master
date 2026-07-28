@@ -26,9 +26,11 @@ class Settings(BaseSettings):
     def DATABASE_URL(self) -> str:
         if self.database_url_direct:
             return self.database_url_direct
-        return f"postgresql://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
+        import urllib.parse
+        encoded_password = urllib.parse.quote_plus(self.DATABASE_PASSWORD)
+        return f"postgresql://{self.DATABASE_USER}:{encoded_password}@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
 
-    model_config = {"env_file": "../.env", "case_sensitive": True, "extra": "ignore"}
+    model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 
 
 settings = Settings()

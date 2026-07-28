@@ -28,3 +28,9 @@ package-lock.json
 *.swo
 .DS_Store
 Thumbs.db
+
+# Secrets & local DB dumps (Supabase migration)
+supabase-backup
+supabase-migration.sql
+supabase_import.sql
+pg18-to-supabase.sql
