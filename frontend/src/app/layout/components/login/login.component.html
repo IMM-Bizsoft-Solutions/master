@@ -1,0 +1,36 @@
+<div class="w-full flex justify-content-center align-items-center">
+    <div class="card p-5 shadow-3 border-round-xl bg-white border-1 border-100 flex flex-column gap-4" style="max-width: 400px; width: 100%;">
+        <div class="text-center mb-2">
+            <h1 class="title-heading text-3xl font-bold m-0 text-gradient-green">{{ 'LOGIN.TITLE' | translate }}</h1>
+            <p class="text-color-secondary mt-2 mb-0">Sign in to your account</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="flex flex-column gap-3">
+            <div class="flex flex-column gap-2">
+                <label for="username" class="font-semibold text-800">Username / Email <span class="text-red-500">*</span></label>
+                <input pInputText id="username" [(ngModel)]="username" name="username" placeholder="Enter Username or Email Id" required autocomplete="username" class="p-inputtext-lg" />
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <label for="password" class="font-semibold text-800">Password <span class="text-red-500">*</span></label>
+                <input pInputText id="password" type="password" [(ngModel)]="password" name="password" placeholder="Enter Password" required autocomplete="current-password" class="p-inputtext-lg" />
+            </div>
+
+            <div class="flex flex-column gap-2 mt-2">
+                <button pButton type="submit" label="Login" icon="pi pi-sign-in" class="grn-btn w-full p-button-lg"></button>
+            </div>
+        </form>
+
+        <div class="flex flex-column gap-2 text-center text-sm border-top-1 border-100 pt-3">
+            <div>
+                <span class="text-500">New to this? </span>
+                <a routerLink="/auth/signup" class="text-green-600 hover:text-green-800 font-semibold no-underline cursor-pointer">Sign up</a>
+            </div>
+            <div>
+                <a routerLink="/auth/forgot-pwd" class="text-green-600 hover:text-green-800 font-semibold no-underline cursor-pointer">Forgot password?</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-toast></p-toast>

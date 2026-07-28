@@ -1,0 +1,130 @@
+<div class="w-full flex justify-content-center align-items-center">
+    <div class="card p-5 shadow-3 border-round-xl bg-white border-1 border-100 flex flex-column gap-4" style="max-width: 600px; width: 100%;">
+        <div class="text-center mb-2">
+            <h1 class="title-heading text-3xl font-bold m-0 text-gradient-green">{{ 'SIGNUP.TITLE' | translate }}</h1>
+            <p class="text-color-secondary mt-2 mb-0">Create your account to get started</p>
+        </div>
+
+        <form #userForm="ngForm" (ngSubmit)="register()" novalidate class="w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold text-800">{{ 'SIGNUP.FIRST_NAME' | translate }} <span class="text-red-500">*</span></label>
+                    <input
+                        pInputText
+                        [(ngModel)]="user.firstName"
+                        name="firstName"
+                        id="firstName"
+                        #firstName="ngModel"
+                        (keypress)="allowOnlyText1($event)"
+                        [class.ng-invalid]="firstName.invalid && (firstName.touched || userForm.submitted)"
+                        [class.ng-dirty]="firstName.invalid && (firstName.touched || userForm.submitted)"
+                        required
+                        placeholder="Enter First Name"
+                        class="p-inputtext-lg"
+                    />
+                    <small class="text-red-500" *ngIf="firstName.invalid && (firstName.touched || userForm.submitted)">
+                        {{ 'SIGNUP.VALIDATION.FIRST_NAME_REQUIRED' | translate }}
+                    </small>
+                </div>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold text-800">{{ 'SIGNUP.LAST_NAME' | translate }} <span class="text-red-500">*</span></label>
+                    <input
+                        pInputText
+                        [(ngModel)]="user.lastName"
+                        name="lastName"
+                        id="lastName"
+                        #lastName="ngModel"
+                        (keypress)="allowOnlyText1($event)"
+                        [class.ng-invalid]="lastName.invalid && (lastName.touched || userForm.submitted)"
+                        [class.ng-dirty]="lastName.invalid && (lastName.touched || userForm.submitted)"
+                        required
+                        placeholder="Enter Last Name"
+                        class="p-inputtext-lg"
+                    />
+                    <small class="text-red-500" *ngIf="lastName.invalid && (lastName.touched || userForm.submitted)">
+                        {{ 'SIGNUP.VALIDATION.LAST_NAME_REQUIRED' | translate }}
+                    </small>
+                </div>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold text-800">{{ 'SIGNUP.USERNAME' | translate }} <span class="text-red-500">*</span></label>
+                    <input
+                        pInputText
+                        [(ngModel)]="user.username"
+                        name="username"
+                        id="username"
+                        #username="ngModel"
+                        [class.ng-invalid]="username.invalid && (username.touched || userForm.submitted)"
+                        [class.ng-dirty]="username.invalid && (username.touched || userForm.submitted)"
+                        required
+                        placeholder="Enter Username"
+                        class="p-inputtext-lg"
+                    />
+                    <small class="text-red-500" *ngIf="username.invalid && (username.touched || userForm.submitted)">
+                        {{ 'SIGNUP.VALIDATION.USERNAME_REQUIRED' | translate }}
+                    </small>
+                </div>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold text-800">{{ 'SIGNUP.EMAIL' | translate }} <span class="text-red-500">*</span></label>
+                    <input
+                        pInputText
+                        [(ngModel)]="user.email"
+                        name="email"
+                        id="email"
+                        type="email"
+                        #email="ngModel"
+                        (keypress)="allowEmail($event)"
+                        [class.ng-invalid]="email.invalid && (email.touched || userForm.submitted)"
+                        [class.ng-dirty]="email.invalid && (email.touched || userForm.submitted)"
+                        required
+                        placeholder="Enter Email Address"
+                        class="p-inputtext-lg"
+                    />
+                    <small class="text-red-500" *ngIf="email.invalid && (email.touched || userForm.submitted)">
+                        {{ 'SIGNUP.VALIDATION.EMAIL_REQUIRED' | translate }}
+                    </small>
+                </div>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-semibold text-800">{{ 'SIGNUP.MOBILE' | translate }}</label>
+                    <input 
+                        pInputText 
+                        [(ngModel)]="user.mobile" 
+                        name="mobile" 
+                        id="mobile" 
+                        type="text" 
+                        #mobile="ngModel" 
+                        (keydown)="allowOnlyNumber($event)" 
+                        placeholder="Enter Mobile Number"
+                        class="p-inputtext-lg" 
+                    />
+                </div>
+
+                <div class="md:col-span-2 flex justify-end gap-2 mt-4">
+                    <button pButton type="submit" label="Register" icon="pi pi-check" class="grn-btn p-button-lg"></button>
+                    <button pButton type="button" label="Cancel" severity="secondary" icon="pi pi-times" class="p-button-lg" (click)="closeSignupPopup(true)"></button>
+                </div>
+            </div>
+            
+            <p-confirmDialog
+                key="Cancel"
+                [style]="{ width: '30vw' }"
+                header="Confirmation"
+                acceptLabel="Yes"
+                rejectLabel="No"
+                rejectButtonStyleClass="p-button-secondary"
+                icon="pi pi-exclamation-triangle"
+            >
+            </p-confirmDialog>
+        </form>
+
+        <div class="text-center text-sm border-top-1 border-100 pt-3">
+            <span class="text-500">Already have an account? </span>
+            <a routerLink="/auth/login" class="text-green-600 hover:text-green-800 font-semibold no-underline cursor-pointer">Sign in</a>
+        </div>
+    </div>
+</div>
+
+<p-toast></p-toast>

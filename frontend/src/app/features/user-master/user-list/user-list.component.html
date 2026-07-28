@@ -1,0 +1,70 @@
+<div class="card flex flex-col gap-4 w-full">
+  <div class="flex justify-between">
+    <div class="flex justify-content-start">
+      <div class="font-semibold text-xl mb-4">{{ 'USER_MASTER.USER-MASTER' | translate }}</div>
+    </div>
+    <div class="flex  justify-content-end  gap-4">
+      <p-button label="{{ 'APP_ADD' | translate }}" icon="pi pi-plus" iconPos="left" routerLink="manage"
+        *appHasPermission="'USER_MASTER'; action 'write'" />
+    </div>
+  </div>
+
+  <p-table #dt [value]="users" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
+    [globalFilterFields]="['user_name', 'user_email', 'first_name', 'last_name']"
+    [tableStyle]="{ 'min-width': '50rem' }" styleClass="p-datatable-striped" [loading]="loading">
+
+    <ng-template pTemplate="caption">
+      <div class="flex justify-between items-center flex-col sm:flex-row">
+        <button pButton label="Clear" class="p-button-outlined mb-2" icon="pi pi-filter-slash"
+          (click)="clear(dt)"></button>
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon><i class="pi pi-search"></i></p-inputicon>
+          <input pInputText type="text" (input)="filterUsers($event,dt)" placeholder="{{'APP_SEARCH' | translate}}" />
+        </p-iconfield>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="user_name">
+          {{ 'USER_MASTER.USER_NAME' | translate }} <p-sortIcon field="user_name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="user_email">
+          {{ 'USER_MASTER.USER_EMAIL' | translate }} <p-sortIcon field="user_email"></p-sortIcon>
+        </th>
+        <th>{{ 'USER_MASTER.FIRST_NAME' | translate }}</th>
+        <th>{{ 'USER_MASTER.LAST_NAME' | translate }}</th>
+        <th>{{ 'USER_MASTER.ROLES' | translate }}</th>
+        <th>{{ 'APP_ACTION' | translate }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td>{{ user.user_name || '-' }}</td>
+        <td>{{ user.user_email || '-' }}</td>
+        <td>{{ user.first_name || '-' }}</td>
+        <td>{{ user.last_name || '-' }}</td>
+        <td>{{ getRolesDisplay(user.roles) }}</td>
+        <td>
+          <div class="action-buttons">
+            <button pButton pRipple icon="pi pi-pencil" class="p-button-sm p-button-text"
+              [pTooltip]="'APP_EDIT' | translate" (click)="editUser(user)"
+              *appHasPermission="'USER_MASTER'; action 'write'"></button>
+            <button pButton pRipple icon="pi pi-trash" class="p-button-sm p-button-text p-button-danger"
+              [pTooltip]="'APP_DELETE' | translate" (click)="confirmDelete(user)"
+              *appHasPermission="'USER_MASTER'; action 'delete'"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center">{{ 'APP_NO_DATA' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-confirmDialog key="DeleteUser"></p-confirmDialog>
+  <p-toast></p-toast>
+</div>

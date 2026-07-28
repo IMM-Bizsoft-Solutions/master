@@ -1,0 +1,34 @@
+<div class="card flex flex-col gap-4 w-full">
+  <div class="font-semibold text-xl mb-4">{{ 'DASHBOARD.TITLE' | translate }}</div>
+
+  <div class="flex align-items-center gap-3 p-3 surface-ground border-round">
+    <div class="w-4rem h-4rem border-circle bg-green-100 flex align-items-center justify-content-center">
+      <i class="pi pi-user text-2xl" style="color: var(--titleGrn)"></i>
+    </div>
+    <div>
+      <div class="text-lg font-bold" style="color: var(--titleGrn)">
+        {{ 'DASHBOARD.WELCOME' | translate: { name: userName } }}
+      </div>
+      <div class="text-sm" style="color: var(--content)">{{ userEmail }}</div>
+    </div>
+  </div>
+
+  <p *ngIf="tiles.length === 0" class="text-center py-5" style="color: var(--content)">
+    {{ 'DASHBOARD.NO_ACCESS' | translate }}
+  </p>
+
+  <div *ngIf="tiles.length > 0">
+    <div class="font-semibold mb-3" style="color: var(--titleGrn)">{{ 'DASHBOARD.QUICK_ACCESS' | translate }}</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a
+        *ngFor="let tile of tiles"
+        [routerLink]="tile.routerLink"
+        class="dashboard-tile"
+        [pTooltip]="tile.label"
+      >
+        <i [class]="tile.icon" class="text-3xl"></i>
+        <span class="font-semibold text-sm">{{ tile.label }}</span>
+      </a>
+    </div>
+  </div>
+</div>

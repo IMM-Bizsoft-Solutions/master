@@ -1,0 +1,48 @@
+.manage-container {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+:host ::ng-deep {
+  .p-inputtext,
+  .p-dropdown,
+  .p-inputnumber,
+  textarea {
+    width: 100%;
+  }
+
+  .p-inputtext:focus {
+    border-color: var(--brightGrn);
+    box-shadow: 0 0 0 2px rgba(52, 194, 21, 0.2);
+  }
+
+  .p-dropdown:focus,
+  .p-dropdown:hover {
+    border-color: var(--brightGrn);
+  }
+
+  .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+    background-color: var(--brightGrn);
+  }
+}
+
+.error-text {
+  color: #e74c3c;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+.col-span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 768px) {
+  .grid.grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .col-span-2 {
+    grid-column: span 1;
+  }
+}
