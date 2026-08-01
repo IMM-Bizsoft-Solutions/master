@@ -1,33 +1,27 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import { api, envelopeResult } from "../lib/api";
+import { useCompany } from "../auth/CompanyContext";
 import { GlobalSearch } from "./GlobalSearch";
 
 export function Topbar({ title }: { title: string }) {
-  const { user, logout, can } = useAuth();
+  const { user, logout } = useAuth();
+  const { companies, company, switchCompany } = useCompany();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
-  const [companyName, setCompanyName] = useState<string | null>(null);
+  const [coOpen, setCoOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const coRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (coRef.current && !coRef.current.contains(e.target as Node)) setCoOpen(false);
     };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
-
-  useEffect(() => {
-    if (!can("COMPANY", "view")) return;
-    api.get("/companies").then((r) => {
-      const list = envelopeResult<any[]>(r) || [];
-      const def = list.find((c) => c.is_default === "Y") || list[0];
-      if (def) setCompanyName(def.company_name);
-    });
-  }, [can]);
 
   const initials = `${user?.first_name?.[0] ?? ""}${user?.last_name?.[0] ?? ""}` || "U";
 
@@ -35,14 +29,53 @@ export function Topbar({ title }: { title: string }) {
     <header className="h-[60px] sticky top-0 z-30 flex items-center justify-between gap-4 px-6 lg:px-8 bg-background/85 backdrop-blur border-b border-border">
       <div className="min-w-0">
         <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground leading-none">
-          {companyName || "ImmBiz Books"}
+          {company?.company_name || "ImmBiz Books"}
         </div>
         <div className="text-[15px] font-semibold tracking-tight truncate">{title}</div>
       </div>
 
       <div className="flex items-center gap-3">
+        {companies.length > 0 && (
+          <div className="relative" ref={coRef}>
+            <button
+              type="button"
+              onClick={() => setCoOpen((o) => !o)}
+              className="hidden sm:flex items-center gap-2 rounded-[5px] border border-border bg-card px-2.5 py-1.5 text-xs hover:bg-muted transition-colors max-w-[220px]"
+              title="Switch company"
+            >
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate font-medium">
+                {company?.company_name || "Select company"}
+              </span>
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            </button>
+            {coOpen && (
+              <div className="absolute right-0 mt-2 w-64 rounded-md border bg-popover text-popover-foreground shadow-lg p-1 z-40">
+                <div className="px-2 py-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Switch company
+                </div>
+                {companies.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-left"
+                    onClick={() => {
+                      switchCompany(c.id);
+                      setCoOpen(false);
+                    }}
+                  >
+                    <span className="flex-1 truncate">{c.company_name}</span>
+                    {company?.id === c.id && (
+                      <Check className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--teal)" }} />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <GlobalSearch />
-        <div className="hidden sm:flex items-center gap-2 rounded-[5px] border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
+        <div className="hidden md:flex items-center gap-2 rounded-[5px] border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--teal)" }} />
           FY 2026–27
         </div>

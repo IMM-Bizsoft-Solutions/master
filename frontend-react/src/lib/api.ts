@@ -2,6 +2,7 @@
 // (Vite proxies this to the backend in dev; FastAPI serves it in prod).
 
 const TOKEN_KEY = "access_token";
+const COMPANY_KEY = "active_company_id";
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -11,6 +12,10 @@ export function setToken(t: string) {
 }
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
+}
+
+export function getActiveCompanyId(): string | null {
+  return localStorage.getItem(COMPANY_KEY);
 }
 
 export interface ApiResult<T = any> {
@@ -28,6 +33,8 @@ async function request<T = any>(
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const tok = getToken();
   if (tok) headers["Authorization"] = "Bearer " + tok;
+  const companyId = getActiveCompanyId();
+  if (companyId) headers["X-Company-Id"] = companyId;
 
   const res = await fetch("/api" + path, {
     method,

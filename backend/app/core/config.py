@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str = "your-super-secret-key-change-in-production"
     JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRATION_MINUTES: int = 30
+    JWT_EXPIRATION_MINUTES: int = 1440  # 24 hours (1 day)
 
     @property
     def DATABASE_URL(self) -> str:

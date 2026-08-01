@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Building2 } from "lucide-react";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
+import { useCompany } from "../auth/CompanyContext";
 import { useToast } from "../components/toast";
 import { quickGstinHint, quickPanHint } from "../lib/gst";
 import { ActivityDrawer } from "../components/ActivityDrawer";
@@ -50,6 +51,7 @@ const empty = () => ({
 
 export function Companies() {
   const { can } = useAuth();
+  const { switchCompany, refreshCompanies } = useCompany();
   const { toast } = useToast();
   const canWrite = can("COMPANY", "write");
   const canDelete = can("COMPANY", "delete");
@@ -129,6 +131,11 @@ export function Companies() {
     }
     toast({ title: form.id ? "Company updated" : "Company created", desc: form.company_name, tone: "success" });
     setDrawer(false);
+    const created = envelopeResult<Company>(r);
+    if (!form.id && created?.id) {
+      switchCompany(created.id);
+    }
+    await refreshCompanies();
     load();
   }
 

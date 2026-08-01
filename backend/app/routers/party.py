@@ -5,6 +5,7 @@ from typing import Optional
 from uuid import UUID
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_permission
+from app.core.company_context import get_company_id
 from app.core.feature_codes import FEATURE_CUSTOMER
 from app.schemas.party import (
     PartyCreate,
@@ -32,11 +33,12 @@ def get_parties(
     key_group: Optional[str] = Query(None),
     include_inactive: bool = Query(False),
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_CUSTOMER, "view")),
 ):
     data, status_val, message = PartyService.get_all(
-        db, skip, limit, key_group, include_inactive
+        db, skip, limit, key_group, include_inactive, company_id=company_id
     )
     return _resp(data, status_val, message)
 
@@ -56,10 +58,11 @@ def validate_party(
 def quick_create_party(
     body: PartyQuickCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_CUSTOMER, "write")),
 ):
-    data, status_val, message = PartyService.quick_create(db, body)
+    data, status_val, message = PartyService.quick_create(db, body, company_id=company_id)
     return _resp(data, status_val, message, ok_code=201, err_code=400)
 
 
@@ -89,10 +92,11 @@ def get_party(
 def create_party(
     party: PartyCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_CUSTOMER, "write")),
 ):
-    data, status_val, message = PartyService.create(db, party)
+    data, status_val, message = PartyService.create(db, party, company_id=company_id)
     return _resp(data, status_val, message, ok_code=201, err_code=400)
 
 

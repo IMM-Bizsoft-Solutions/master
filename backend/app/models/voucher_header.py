@@ -11,6 +11,7 @@ class VoucherHeader(Base):
     __tablename__ = "voucher_header"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), index=True, nullable=True)
     voucher_no = Column(String(50))
     voucher_type = Column(String(10))
     voucher_date = Column(Date)

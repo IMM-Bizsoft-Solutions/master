@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from typing import Optional
 from uuid import UUID
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_permission
+from app.core.company_context import get_company_id
 from app.core.feature_codes import FEATURE_VOUCHER
 from app.models.user_master import UserMaster
 from app.schemas.voucher_header import VoucherHeaderCreate, VoucherHeaderUpdate
@@ -29,9 +31,10 @@ def get_vouchers(
     skip: int = 0,
     limit: int = 100,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
 ):
     data, status_val, message = VoucherHeaderService.get_all(
-        db, voucher_type, skip, limit
+        db, voucher_type, skip, limit, company_id=company_id
     )
     return _resp(data, status_val, message)
 
@@ -74,12 +77,13 @@ def create_voucher(
     ),
     body: VoucherHeaderCreate = None,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user: UserMaster = Depends(get_current_user),
 ):
     if body is None:
         body = VoucherHeaderCreate()
     result_data, status_val, message = VoucherHeaderService.create(
-        db, body, voucher_type, actor=str(current_user.id)
+        db, body, voucher_type, actor=str(current_user.id), company_id=company_id
     )
     return _resp(result_data, status_val, message, ok_code=201)
 

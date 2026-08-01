@@ -1,0 +1,15 @@
+# Dependencies and generated output
+backend/.venv
+**/__pycache__
+*.pyc
+frontend-react/node_modules
+frontend-react/dist
+frontend-react/tsconfig.tsbuildinfo
+
+# Local state and credentials
+.vercel
+.env
+.env.*
+backend/supa accound
+githuib
+Untitled

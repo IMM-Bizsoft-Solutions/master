@@ -251,22 +251,26 @@ def _seed_ledger_groups(db) -> None:
         by_name[name] = g
 
 
-def _seed_system_ledgers(db) -> None:
-    """Create the system ledgers used by automated voucher posting."""
+def _seed_system_ledgers(db, company_id=None) -> None:
+    """Create the system ledgers used by automated voucher posting.
+
+    When company_id is set, ledgers are created only for that company (idempotent).
+    """
     from app.models.ledger import Ledger
 
     groups = {g.name: g for g in db.query(LedgerGroup).all()}
     for name, group_name, category, balance_type, flags in SYSTEM_LEDGERS:
-        exists = (
-            db.query(Ledger)
-            .filter(Ledger.name == name)
-            .first()
-        )
-        if exists:
+        q = db.query(Ledger).filter(Ledger.name == name)
+        if company_id is not None:
+            q = q.filter(Ledger.company_id == company_id)
+        else:
+            q = q.filter(Ledger.company_id.is_(None))
+        if q.first():
             continue
         grp = groups.get(group_name)
         db.add(
             Ledger(
+                company_id=company_id,
                 name=name,
                 ledger_group_id=grp.id if grp else None,
                 category=category,
@@ -278,6 +282,63 @@ def _seed_system_ledgers(db) -> None:
                 is_cash=flags.get("is_cash", "N"),
             )
         )
+
+
+def seed_default_ledgers_for_company(db, company_id) -> None:
+    """Public helper: ensure default/system ledgers exist for a company."""
+    _seed_system_ledgers(db, company_id=company_id)
+
+
+def ensure_company_scoping() -> None:
+    """Add company_id columns if missing, backfill to the default company, and
+    seed default ledgers for every active company."""
+    from sqlalchemy import inspect as sa_inspect, text
+    from app.models.ledger import Ledger
+    from app.models.party import Party
+    from app.models.voucher_header import VoucherHeader
+    from app.models.product_item import ProductItem
+    from app.models.company import Company
+
+    schema = None if IS_SQLITE else "master"
+    tables = ("ledger", "party", "voucher_header", "product_item")
+    insp = sa_inspect(engine)
+    with engine.begin() as conn:
+        for table in tables:
+            try:
+                cols = {c["name"] for c in insp.get_columns(table, schema=schema)}
+            except Exception:
+                continue
+            if "company_id" in cols:
+                continue
+            fq = table if IS_SQLITE else f'{schema}."{table}"'
+            # UUID-compatible: Postgres UUID, SQLite TEXT via SQLAlchemy type affinity
+            col_type = "TEXT" if IS_SQLITE else "UUID"
+            conn.execute(text(f"ALTER TABLE {fq} ADD COLUMN company_id {col_type}"))
+
+    db = SessionLocal()
+    try:
+        if not _already_seeded(db):
+            return
+        default = (
+            db.query(Company)
+            .filter(Company.is_default == "Y", Company.active == "Y")
+            .first()
+        ) or db.query(Company).filter(Company.active == "Y").first()
+        if default:
+            for Model in (Ledger, Party, VoucherHeader, ProductItem):
+                db.query(Model).filter(Model.company_id.is_(None)).update(
+                    {Model.company_id: default.id}, synchronize_session=False
+                )
+            db.commit()
+
+        for company in db.query(Company).filter(Company.active == "Y").all():
+            _seed_system_ledgers(db, company_id=company.id)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def ensure_reference_data() -> None:
@@ -352,7 +413,7 @@ def ensure_reference_data() -> None:
         if db.query(LedgerGroup).first() is None:
             _seed_ledger_groups(db)
             db.flush()
-        _seed_system_ledgers(db)
+        # Per-company default ledgers are ensured in ensure_company_scoping().
 
         db.commit()
     except Exception:
@@ -485,7 +546,9 @@ def seed_defaults() -> None:
 
         _seed_ledger_groups(db)
         db.flush()
-        _seed_system_ledgers(db)
+        # Attach system ledgers to the default company created above.
+        default_co = db.query(Company).filter(Company.is_default == "Y").first()
+        _seed_system_ledgers(db, company_id=default_co.id if default_co else None)
 
         db.commit()
         print(
@@ -503,6 +566,7 @@ def init_db() -> None:
     create_all_tables()
     seed_defaults()
     ensure_reference_data()
+    ensure_company_scoping()
 
 
 if __name__ == "__main__":

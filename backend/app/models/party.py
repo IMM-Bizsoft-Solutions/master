@@ -12,6 +12,7 @@ class Party(Base):
     __tablename__ = "party"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), index=True, nullable=True)
     name_contact_info = Column(JSONB)
     address_info = Column(JSONB)
     payment_info = Column(JSONB)

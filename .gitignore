@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+backend/supa accound
+githuib
+Untitled
+
+# Python
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node / Vite
+frontend-react/node_modules/
+frontend-react/dist/
+frontend-react/tsconfig.tsbuildinfo
+
+# Vercel local state
+.vercel/
+
+# OS and generated files
+.DS_Store
+*.log
+.vercel
+.env*

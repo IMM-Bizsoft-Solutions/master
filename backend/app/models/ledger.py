@@ -23,9 +23,10 @@ class Ledger(Base):
     __tablename__ = "ledger"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), index=True, nullable=True)
     name = Column(String(50), index=True)
     ledger_group_id = Column(UUID, ForeignKey("master.ledger_group.id"), nullable=True)
-    category = Column(String(30))  # bank/cash/customer/vendor/income/expense/...
+    category = Column(String(30))  # bank/cash/customer/vendor/income/expense/... (legacy)
     balance_type = Column(String(2))
     opening_balance = Column(Numeric)
     opening_balance_date = Column(Date)

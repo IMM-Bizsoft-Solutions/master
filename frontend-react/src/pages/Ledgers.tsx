@@ -88,13 +88,11 @@ interface CustomFieldDef {
   is_required: string;
 }
 
-const CATEGORIES = ["bank", "cash", "customer", "vendor", "income", "expense", "asset", "liability", "tax"];
 const GST_CATEGORIES = new Set(["customer", "vendor", "income", "expense", "tax"]);
 
 interface FormState {
   id: string | null;
   name: string;
-  category: string;
   primaryId: string;
   mainId: string;
   groupId: string;
@@ -121,7 +119,6 @@ interface FormState {
 const emptyForm = (): FormState => ({
   id: null,
   name: "",
-  category: "",
   primaryId: "",
   mainId: "",
   groupId: "",
@@ -161,7 +158,6 @@ export function Ledgers() {
   const [gstRates, setGstRates] = useState<{ rate: number }[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState((loc.state as any)?.search || "");
-  const [catFilter, setCatFilter] = useState("ALL");
   const [gstFilter, setGstFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState<"active" | "all">("active");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -245,18 +241,18 @@ export function Ledgers() {
     return () => clearTimeout(t);
   }, [form.name, form.gstin, form.id, drawer]);
 
-  // Auto-suggest group from category/name.
+  // Auto-suggest group from ledger name.
   useEffect(() => {
     if (!drawer || form.groupId) return;
-    if (!form.category && form.name.length < 4) return;
+    if (form.name.length < 4) return;
     const t = setTimeout(async () => {
       const r = await api.get(
-        `/ledgers/suggest-group?category=${encodeURIComponent(form.category)}&name=${encodeURIComponent(form.name)}`
+        `/ledgers/suggest-group?name=${encodeURIComponent(form.name)}`
       );
       setGroupSuggestion(envelopeResult<any>(r));
     }, 350);
     return () => clearTimeout(t);
-  }, [form.category, form.name, form.groupId, drawer]);
+  }, [form.name, form.groupId, drawer]);
 
   const groupById = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
   const groupPath = (id: string | null) => {
@@ -286,15 +282,14 @@ export function Ledgers() {
     () =>
       ledgers.filter(
         (l) =>
-          (catFilter === "ALL" || l.category === catFilter) &&
           (gstFilter === "ALL" || gstStatusOf(l) === gstFilter) &&
           `${l.name} ${l.gstin || ""}`.toLowerCase().includes(q.toLowerCase())
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ledgers, q, catFilter, gstFilter]
+    [ledgers, q, gstFilter]
   );
 
-  const showGst = !form.category || GST_CATEGORIES.has(form.category);
+  const showGst = true;
 
   function openNew() {
     setForm(emptyForm());
@@ -311,7 +306,6 @@ export function Ledgers() {
     setForm({
       id: l.id,
       name: l.name,
-      category: l.category ?? "",
       primaryId: primary?.id ?? "",
       mainId: main?.id ?? "",
       groupId: sub?.id ?? "",
@@ -348,7 +342,7 @@ export function Ledgers() {
     setSaving(true);
     const payload = {
       name: form.name.trim(),
-      category: form.category || null,
+      category: null,
       ledger_group_id: form.groupId || null,
       balance_type: form.balance_type || null,
       opening_balance: form.opening_balance ? Number(form.opening_balance) : 0,
@@ -397,7 +391,7 @@ export function Ledgers() {
     setSaving(true);
     const payload = {
       name: form.name.trim(),
-      category: form.category || null,
+      category: null,
       ledger_group_id: form.groupId || null,
       balance_type: form.balance_type || null,
       opening_balance: form.opening_balance ? Number(form.opening_balance) : 0,
@@ -586,12 +580,6 @@ export function Ledgers() {
         title={`${filtered.length} ledgers`}
         right={
           <div className="flex items-center gap-2">
-            <Select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="h-9 w-32 bg-card">
-              <option value="ALL">All types</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>
-              ))}
-            </Select>
             <Select value={gstFilter} onChange={(e) => setGstFilter(e.target.value)} className="h-9 w-36 bg-card">
               <option value="ALL">All GST status</option>
               <option value="REGISTERED">Registered</option>
@@ -703,7 +691,7 @@ export function Ledgers() {
         onClose={() => setDrawer(false)}
         wide
         title={form.id ? "Edit ledger" : "New ledger"}
-        desc="GST fields appear only for relevant categories. Ctrl+S saves."
+        desc="Choose a group, opening balance and optional GST details. Ctrl+S saves."
         footer={
           <>
             <Button variant="outline" onClick={() => setDrawer(false)}>
@@ -742,17 +730,6 @@ export function Ledgers() {
                   placeholder="e.g. HDFC Bank – 5521"
                   autoFocus
                 />
-              </Field>
-              <Field label="Category">
-                <Select
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                >
-                  <option value="">Select</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>
-                  ))}
-                </Select>
               </Field>
             </div>
 

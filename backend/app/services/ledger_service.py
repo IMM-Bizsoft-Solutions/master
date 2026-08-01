@@ -26,6 +26,7 @@ class LedgerService:
     def _to_dict(ledger: Ledger) -> Dict[str, Any]:
         return {
             "id": str(ledger.id),
+            "company_id": str(ledger.company_id) if ledger.company_id else None,
             "name": ledger.name,
             "ledger_group_id": str(ledger.ledger_group_id)
             if ledger.ledger_group_id
@@ -82,8 +83,11 @@ class LedgerService:
         search: Optional[str] = None,
         category: Optional[str] = None,
         include_inactive: bool = False,
+        company_id: Optional[UUID] = None,
     ) -> Tuple[List[Dict[str, Any]], str, str]:
         query = db.query(Ledger)
+        if company_id is not None:
+            query = query.filter(Ledger.company_id == company_id)
         if not include_inactive:
             query = query.filter(Ledger.active == "Y")
         if search:
@@ -113,6 +117,7 @@ class LedgerService:
         name: Optional[str],
         gstin: Optional[str],
         exclude_id: Optional[UUID] = None,
+        company_id: Optional[UUID] = None,
     ) -> Dict[str, Any]:
         """Realtime duplicate + GST + mandatory validations for inline UX."""
         out: Dict[str, Any] = {"name": None, "gstin": None, "suggest_group": None}
@@ -121,6 +126,8 @@ class LedgerService:
                 sa_func.lower(Ledger.name) == name.strip().lower(),
                 Ledger.active == "Y",
             )
+            if company_id is not None:
+                q = q.filter(Ledger.company_id == company_id)
             if exclude_id:
                 q = q.filter(Ledger.id != exclude_id)
             dup = q.first()
@@ -165,19 +172,21 @@ class LedgerService:
 
     @staticmethod
     def create(
-        db: Session, ledger: LedgerCreate
+        db: Session, ledger: LedgerCreate, company_id: Optional[UUID] = None
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
-        dup = (
-            db.query(Ledger)
-            .filter(
-                sa_func.lower(Ledger.name) == (ledger.name or "").strip().lower(),
-                Ledger.active == "Y",
-            )
-            .first()
+        q = db.query(Ledger).filter(
+            sa_func.lower(Ledger.name) == (ledger.name or "").strip().lower(),
+            Ledger.active == "Y",
         )
+        if company_id is not None:
+            q = q.filter(Ledger.company_id == company_id)
+        dup = q.first()
         if dup:
             return (None, Status.ERROR, "Ledger name must be unique")
-        db_ledger = Ledger(**ledger.model_dump(exclude_unset=True))
+        data = ledger.model_dump(exclude_unset=True)
+        if company_id is not None:
+            data["company_id"] = company_id
+        db_ledger = Ledger(**data)
         db.add(db_ledger)
         db.commit()
         db.refresh(db_ledger)
@@ -189,7 +198,7 @@ class LedgerService:
 
     @staticmethod
     def quick_create(
-        db: Session, data: LedgerQuickCreate
+        db: Session, data: LedgerQuickCreate, company_id: Optional[UUID] = None
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
         """Minimal creation from the voucher screen (name + category)."""
         group_id = data.ledger_group_id
@@ -206,7 +215,7 @@ class LedgerService:
             balance_type=balance_type,
             active="Y",
         )
-        return LedgerService.create(db, payload)
+        return LedgerService.create(db, payload, company_id=company_id)
 
     @staticmethod
     def update(

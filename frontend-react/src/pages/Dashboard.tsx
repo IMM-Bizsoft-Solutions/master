@@ -39,11 +39,40 @@ export function Dashboard() {
   const { user, can } = useAuth();
   const nav = useNavigate();
   const [s, setS] = useState<Summary | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get("/dashboard/summary").then((r) => setS(envelopeResult<Summary>(r)));
+    let cancelled = false;
+    api.get("/dashboard/summary").then((r) => {
+      if (cancelled) return;
+      const data = envelopeResult<Summary>(r);
+      if (data) {
+        setLoadError(null);
+        setS(data);
+      } else {
+        setLoadError(r.data?.message || r.data?.detail || "Could not load dashboard");
+        setS(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  if (!s && !loadError) return <Spinner />;
+  if (!s && loadError) {
+    return (
+      <div className="p-8 max-w-lg">
+        <div className="flex items-start gap-3 text-destructive">
+          <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0" />
+          <div>
+            <div className="font-semibold">Dashboard failed to load</div>
+            <div className="text-sm text-muted-foreground mt-1">{loadError}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!s) return <Spinner />;
 
   type Tile = {

@@ -264,12 +264,18 @@ export function CashVoucher({ mode }: { mode: "PAYMENT" | "RECEIPT" }) {
     return form.id || (r.data?.result?.id ?? null);
   }
 
+  async function revealVoucher(id: string) {
+    await load();
+    const r = await api.get(`/vouchers/${id}`);
+    const v = envelopeResult<Voucher>(r);
+    if (v) openRow(v);
+  }
+
   async function saveDraft() {
     const id = await persist();
     if (!id) return;
     toast({ title: "Draft saved", tone: "success" });
-    setDrawer(false);
-    load();
+    await revealVoucher(id);
   }
   async function saveAndPost() {
     const id = await persist();
@@ -280,8 +286,7 @@ export function CashVoucher({ mode }: { mode: "PAYMENT" | "RECEIPT" }) {
       return;
     }
     toast({ title: `${Title} posted`, tone: "success" });
-    setDrawer(false);
-    load();
+    await revealVoucher(id);
   }
   async function cancelVoucher() {
     if (!toCancel) return;

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { type ReactNode } from "react";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { CompanyProvider } from "./auth/CompanyContext";
 import { ToastProvider } from "./components/toast";
 import { AppLayout } from "./components/AppLayout";
 import { Landing } from "./pages/Landing";
@@ -54,7 +55,9 @@ function AppRoutes() {
         path="/app"
         element={
           <RequireAuth>
-            <AppLayout />
+            <CompanyProvider>
+              <AppLayout />
+            </CompanyProvider>
           </RequireAuth>
         }
       >

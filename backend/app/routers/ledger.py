@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_permission
+from app.core.company_context import get_company_id
 from app.core.feature_codes import FEATURE_LEDGER
 from app.schemas.ledger import (
     LedgerCreate,
@@ -39,11 +40,12 @@ def get_ledgers(
     category: Optional[str] = Query(None),
     include_inactive: bool = Query(False),
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "view")),
 ):
     data, status_val, message = LedgerService.get_all(
-        db, skip, limit, search, category, include_inactive
+        db, skip, limit, search, category, include_inactive, company_id=company_id
     )
     return _resp(data, status_val, message)
 
@@ -52,10 +54,11 @@ def get_ledgers(
 def validate_ledger(
     body: LedgerValidateRequest,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "view")),
 ):
-    data = LedgerService.validate(db, body.name, body.gstin, body.id)
+    data = LedgerService.validate(db, body.name, body.gstin, body.id, company_id=company_id)
     return _resp(data, Status.SUCCESS, "Validation complete")
 
 
@@ -75,10 +78,11 @@ def suggest_group(
 def quick_create_ledger(
     body: LedgerQuickCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "write")),
 ):
-    data, status_val, message = LedgerService.quick_create(db, body)
+    data, status_val, message = LedgerService.quick_create(db, body, company_id=company_id)
     return _resp(data, status_val, message, ok_code=201, err_code=400)
 
 
@@ -108,10 +112,11 @@ def get_ledger(
 def create_ledger(
     ledger: LedgerCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "write")),
 ):
-    data, status_val, message = LedgerService.create(db, ledger)
+    data, status_val, message = LedgerService.create(db, ledger, company_id=company_id)
     return _resp(data, status_val, message, ok_code=201, err_code=400)
 
 

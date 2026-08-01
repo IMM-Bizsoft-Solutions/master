@@ -55,11 +55,17 @@ class CompanyService:
 
     @staticmethod
     def create(db: Session, payload: CompanyCreate) -> Tuple[Optional[Dict[str, Any]], str, str]:
+        from app.core.init_db import seed_default_ledgers_for_company
+
         CompanyService._apply_gstin_state(payload)
         c = Company(**payload.model_dump(exclude_unset=True))
         if db.query(Company).filter(Company.active == "Y").count() == 0:
             c.is_default = "Y"
+        if c.is_default == "Y":
+            db.query(Company).filter(Company.active == "Y").update({"is_default": "N"})
         db.add(c)
+        db.flush()
+        seed_default_ledgers_for_company(db, c.id)
         db.commit()
         db.refresh(c)
         return (CompanyService._to_dict(c), Status.SUCCESS, "Company created successfully")

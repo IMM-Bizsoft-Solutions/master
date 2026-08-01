@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { useCompany } from "../auth/CompanyContext";
 
 const TITLES: Record<string, string> = {
   dashboard: "Masters Dashboard",
@@ -24,6 +25,7 @@ const TITLES: Record<string, string> = {
 
 export function AppLayout() {
   const loc = useLocation();
+  const { companyId } = useCompany();
   const seg = loc.pathname.split("/").filter(Boolean).pop() || "dashboard";
   const title = TITLES[seg] || "ImmBiz Books";
 
@@ -32,7 +34,7 @@ export function AppLayout() {
       <Sidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <Topbar title={title} />
-        <main className="flex-1">
+        <main className="flex-1" key={companyId || "no-company"}>
           <Outlet />
         </main>
         <footer className="px-6 lg:px-8 py-4 text-[11px] text-muted-foreground border-t border-border flex items-center justify-between">

@@ -1,12 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd frontend-react && npm install",
+  "installCommand": "cd frontend-react && npm ci",
   "buildCommand": "cd frontend-react && npm run build",
   "outputDirectory": "frontend-react/dist",
   "functions": {
     "api/index.py": {
       "memory": 1024,
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "backend/**"
     }
   },
   "rewrites": [

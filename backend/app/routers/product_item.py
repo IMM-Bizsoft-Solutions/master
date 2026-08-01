@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
+from uuid import UUID
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_permission
+from app.core.company_context import get_company_id
 from app.core.feature_codes import FEATURE_ITEMS
 from app.schemas.product_item import (
     ProductItemCreate,
@@ -24,22 +26,28 @@ def get_items(
     search: Optional[str] = Query(None),
     item_type: Optional[str] = Query(None),
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_ITEMS, "view")),
 ):
-    return ProductItemService.get_all(db, skip, limit, status, search, item_type)
+    return ProductItemService.get_all(
+        db, skip, limit, status, search, item_type, company_id=company_id
+    )
 
 
 @router.post("/validate")
 def validate_item(
     body: ItemValidateRequest,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_ITEMS, "view")),
 ):
     return {
         "status": "SUCCESS",
-        "result": ProductItemService.validate(db, body.item_code, body.item_name, body.id),
+        "result": ProductItemService.validate(
+            db, body.item_code, body.item_name, body.id, company_id=company_id
+        ),
     }
 
 
@@ -51,10 +59,11 @@ def validate_item(
 def quick_create_item(
     body: ItemQuickCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_ITEMS, "write")),
 ):
-    return ProductItemService.quick_create(db, body)
+    return ProductItemService.quick_create(db, body, company_id=company_id)
 
 
 @router.get("/{item_id}", response_model=ProductItemResponse)
@@ -73,10 +82,11 @@ def get_item(
 def create_item(
     item: ProductItemCreate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_ITEMS, "write")),
 ):
-    return ProductItemService.create(db, item)
+    return ProductItemService.create(db, item, company_id=company_id)
 
 
 @router.put("/{item_id}", response_model=ProductItemResponse)

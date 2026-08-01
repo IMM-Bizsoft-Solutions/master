@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Numeric, DateTime, Text, JSON
+from sqlalchemy import Uuid as UUID
 from sqlalchemy.sql import func
 from app.core.database import Base
 
@@ -9,6 +10,7 @@ class ProductItem(Base):
     __tablename__ = "product_item"
 
     id = Column(Integer, primary_key=True, index=True)
+    company_id = Column(UUID(as_uuid=True), index=True, nullable=True)
     item_code = Column(String(50), unique=True, nullable=False, index=True)
     item_name = Column(String(100), unique=True, nullable=False, index=True)
     item_type = Column(String(1), default="G")  # G=goods S=service

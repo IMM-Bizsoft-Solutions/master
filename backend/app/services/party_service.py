@@ -69,8 +69,11 @@ class PartyService:
         limit: int = 500,
         key_group: Optional[str] = None,
         include_inactive: bool = False,
+        company_id: Optional[UUID] = None,
     ) -> Tuple[List[Dict[str, Any]], str, str]:
         query = db.query(Party)
+        if company_id is not None:
+            query = query.filter(Party.company_id == company_id)
         if not include_inactive:
             query = query.filter(Party.active == "Y")
         if key_group is not None:
@@ -211,7 +214,7 @@ class PartyService:
 
     @staticmethod
     def create(
-        db: Session, party: PartyCreate
+        db: Session, party: PartyCreate, company_id: Optional[UUID] = None
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
         email = party.name_contact_info.email
         mobile = party.name_contact_info.mobile_number
@@ -231,6 +234,8 @@ class PartyService:
         data.pop("pan", None)
         data.pop("gst_type", None)
         db_party = Party(**data)
+        if company_id is not None:
+            db_party.company_id = company_id
         PartyService._sync_gst_fields(db_party, party)
         db.add(db_party)
         db.flush()
@@ -241,6 +246,7 @@ class PartyService:
                 party.name_contact_info.model_dump()
             )
             db_ledger = Ledger(
+                company_id=company_id,
                 name=name,
                 ledger_group_id=group.id,
                 category="customer" if party.key_group != "V" else "vendor",
@@ -271,7 +277,7 @@ class PartyService:
 
     @staticmethod
     def quick_create(
-        db: Session, data: PartyQuickCreate
+        db: Session, data: PartyQuickCreate, company_id: Optional[UUID] = None
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
         """Minimal creation from the voucher screen: name (+ optional GSTIN)."""
         payload = PartyCreate(
@@ -284,7 +290,7 @@ class PartyService:
                 mobile_number=data.mobile,
             ),
         )
-        return PartyService.create(db, payload)
+        return PartyService.create(db, payload, company_id=company_id)
 
     @staticmethod
     def update(

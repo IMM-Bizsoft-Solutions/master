@@ -166,15 +166,20 @@ class VoucherHeaderService:
 
     @staticmethod
     def get_all(
-        db: Session, voucher_type: str, skip: int = 0, limit: int = 100
+        db: Session,
+        voucher_type: str,
+        skip: int = 0,
+        limit: int = 100,
+        company_id: Optional[UUID] = None,
     ) -> Tuple[List[Dict[str, Any]], str, str]:
+        q = db.query(VoucherHeader).filter(
+            VoucherHeader.voucher_type == voucher_type,
+            VoucherHeader.active == "Y",
+        )
+        if company_id is not None:
+            q = q.filter(VoucherHeader.company_id == company_id)
         headers = (
-            db.query(VoucherHeader)
-            .filter(
-                VoucherHeader.voucher_type == voucher_type,
-                VoucherHeader.active == "Y",
-            )
-            .order_by(VoucherHeader.created_date.desc())
+            q.order_by(VoucherHeader.created_date.desc())
             .offset(skip)
             .limit(limit)
             .all()
@@ -239,6 +244,7 @@ class VoucherHeaderService:
         data: VoucherHeaderCreate,
         voucher_type: str,
         actor: Optional[str] = None,
+        company_id: Optional[UUID] = None,
     ) -> Tuple[Optional[Dict[str, Any]], str, str]:
         try:
             VoucherHeaderService._assert_period_open(db, data.voucher_date)
@@ -251,6 +257,7 @@ class VoucherHeaderService:
             return (None, Status.ERROR, str(e))
 
         db_header = VoucherHeader(
+            company_id=company_id,
             voucher_no=voucher_no,
             voucher_type=voucher_type,
             voucher_date=data.voucher_date,
