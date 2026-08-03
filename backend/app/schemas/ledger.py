@@ -67,3 +67,15 @@ class LedgerResponse(LedgerBase):
 
     class Config:
         from_attributes = True
+
+
+class LedgerBulkRow(BaseModel):
+    name: str
+    opening_balance: Optional[Decimal] = None
+    balance_type: Optional[str] = None  # "DR"/"CR"; blank = inherit group
+
+
+class LedgerBulkRequest(BaseModel):
+    ledger_group_id: UUID
+    opening_balance_date: Optional[date] = None  # single global date
+    items: list[LedgerBulkRow]

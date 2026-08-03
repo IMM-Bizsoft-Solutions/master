@@ -13,6 +13,7 @@ from app.schemas.ledger import (
     LedgerUpdate,
     LedgerValidateRequest,
     LedgerQuickCreate,
+    LedgerBulkRequest,
 )
 from app.schemas.response import AppResponse, Status
 from app.services.ledger_service import LedgerService
@@ -22,7 +23,9 @@ router = APIRouter(prefix="/api/ledgers", tags=["Ledger"])
 
 def _resp(data, status_val, message, ok_code=200, err_code=404):
     return JSONResponse(
-        content=AppResponse(status=status_val, message=message, result=data).model_dump(),
+        content=AppResponse(
+            status=status_val, message=message, result=data
+        ).model_dump(),
         status_code=err_code if status_val == Status.ERROR else ok_code,
     )
 
@@ -58,7 +61,9 @@ def validate_ledger(
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "view")),
 ):
-    data = LedgerService.validate(db, body.name, body.gstin, body.id, company_id=company_id)
+    data = LedgerService.validate(
+        db, body.name, body.gstin, body.id, company_id=company_id
+    )
     return _resp(data, Status.SUCCESS, "Validation complete")
 
 
@@ -82,7 +87,9 @@ def quick_create_ledger(
     current_user=Depends(get_current_user),
     _=Depends(require_permission(FEATURE_LEDGER, "write")),
 ):
-    data, status_val, message = LedgerService.quick_create(db, body, company_id=company_id)
+    data, status_val, message = LedgerService.quick_create(
+        db, body, company_id=company_id
+    )
     return _resp(data, status_val, message, ok_code=201, err_code=400)
 
 
@@ -106,6 +113,27 @@ def get_ledger(
 ):
     data, status_val, message = LedgerService.get_by_id(db, ledger_id)
     return _resp(data, status_val, message)
+
+
+@router.post("/bulk", status_code=201)
+def bulk_create_ledgers(
+    body: LedgerBulkRequest,
+    db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
+    current_user=Depends(get_current_user),
+    _=Depends(require_permission(FEATURE_LEDGER, "write")),
+):
+    data = LedgerService.bulk_create(db, body, company_id=company_id)
+    ok = data["failed"] == 0
+    return _resp(
+        data,
+        Status.SUCCESS if ok else Status.ERROR,
+        f"Created {data['created']} ledger(s)"
+        if ok
+        else f"Created {data['created']}, failed {data['failed']}",
+        ok_code=201,
+        err_code=400,
+    )
 
 
 @router.post("", status_code=201)

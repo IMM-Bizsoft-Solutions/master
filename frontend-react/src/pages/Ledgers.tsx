@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Plus, Download, Upload, GitMerge, Lock, Unlock, Receipt, Settings, Trash2 } from "lucide-react";
+import { Plus, Download, Upload, GitMerge, Lock, Unlock, Receipt, Settings, Trash2, X, UserPlus, ListPlus } from "lucide-react";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../components/toast";
@@ -90,6 +90,12 @@ interface CustomFieldDef {
 
 const GST_CATEGORIES = new Set(["customer", "vendor", "income", "expense", "tax"]);
 
+interface BulkRow {
+  name: string;
+  opening_balance: string;
+  balance_type: string;
+}
+
 interface FormState {
   id: string | null;
   name: string;
@@ -142,6 +148,12 @@ const emptyForm = (): FormState => ({
   custom_fields: {},
 });
 
+const defaultBulkRows = (): BulkRow[] => [
+  { name: "", opening_balance: "", balance_type: "" },
+  { name: "", opening_balance: "", balance_type: "" },
+  { name: "", opening_balance: "", balance_type: "" },
+];
+
 export function Ledgers() {
   const { can } = useAuth();
   const { toast } = useToast();
@@ -178,6 +190,16 @@ export function Ledgers() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [mergeOpen, setMergeOpen] = useState(false);
   const [mergeTarget, setMergeTarget] = useState("");
+  const [chooserOpen, setChooserOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkPrimary, setBulkPrimary] = useState("");
+  const [bulkMain, setBulkMain] = useState("");
+  const [bulkGroup, setBulkGroup] = useState("");
+  const [bulkDate, setBulkDate] = useState("");
+  const [bulkRows, setBulkRows] = useState<BulkRow[]>(defaultBulkRows());
+  const [bulkSaving, setBulkSaving] = useState(false);
+  const [bulkSubmitted, setBulkSubmitted] = useState(false);
+  const [bulkErrors, setBulkErrors] = useState<Record<number, string>>({});
 
   async function load() {
     setLoading(true);
@@ -202,18 +224,18 @@ export function Ledgers() {
   }, [statusFilter]);
 
   useEffect(() => {
-    if ((loc.state as any)?.openNew && canWrite) openNew();
+    if ((loc.state as any)?.openNew && canWrite) openCreate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useHotkeys(
     useMemo(
       () => ({
-        "ctrl+n": () => canWrite && openNew(),
-        "ctrl+s": () => drawer && save(false),
+        "ctrl+n": () => canWrite && openCreate(),
+        "ctrl+s": () => (drawer ? save(false) : bulkOpen && saveBulk()),
       }),
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [drawer, form, canWrite]
+      [drawer, bulkOpen, bulkRows, bulkGroup, bulkDate, canWrite]
     )
   );
 
@@ -269,6 +291,10 @@ export function Ledgers() {
   const mains = groups.filter((g) => g.key_group === "M" && g.parent_id === form.primaryId);
   const subs = groups.filter((g) => g.key_group === "S" && g.parent_id === form.mainId);
 
+  const bulkPrimaries = groups.filter((g) => g.key_group === "P");
+  const bulkMains = groups.filter((g) => g.key_group === "M" && g.parent_id === bulkPrimary);
+  const bulkSubs = groups.filter((g) => g.key_group === "S" && g.parent_id === bulkMain);
+
   const gstStatusOf = (l: Ledger): string => {
     if (l.gstin) return "REGISTERED";
     if (l.gst_type === "UNREGISTERED") return "UNREGISTERED";
@@ -298,6 +324,99 @@ export function Ledgers() {
     setGstinHint(null);
     setGroupSuggestion(null);
     setDrawer(true);
+  }
+  function openCreate() {
+    setChooserOpen(true);
+  }
+  function openBulkNew() {
+    setBulkPrimary("");
+    setBulkMain("");
+    setBulkGroup("");
+    setBulkDate("");
+    setBulkRows(defaultBulkRows());
+    setBulkErrors({});
+    setBulkSubmitted(false);
+    setBulkSaving(false);
+    setBulkOpen(true);
+  }
+  function setBulkRow(i: number, patch: Partial<BulkRow>) {
+    setBulkRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+    setBulkErrors((e) => {
+      const n = { ...e };
+      delete n[i];
+      return n;
+    });
+  }
+  function addBulkRow() {
+    setBulkRows((rows) => [...rows, { name: "", opening_balance: "", balance_type: "" }]);
+  }
+  function removeBulkRow(i: number) {
+    setBulkRows((rows) => rows.filter((_, idx) => idx !== i));
+  }
+  function selectBulkGroup(gid: string) {
+    setBulkGroup(gid);
+    setBulkErrors({});
+    const bt = gid ? groupById.get(gid)?.balance_type || "" : "";
+    setBulkRows((rows) => rows.map((r) => (r.balance_type ? r : { ...r, balance_type: bt })));
+  }
+  async function saveBulk() {
+    setBulkSubmitted(true);
+    if (!bulkGroup) {
+      toast({ title: "Sub-category required", desc: "Choose Primary → Main → Sub-category first.", tone: "error" });
+      return;
+    }
+    const filledIdx: number[] = [];
+    const items = bulkRows
+      .map((r, i) => {
+        const name = r.name.trim();
+        if (!name) return null;
+        filledIdx.push(i);
+        return {
+          name,
+          opening_balance: r.opening_balance ? Number(r.opening_balance) : 0,
+          balance_type: r.balance_type || null,
+        };
+      })
+      .filter((x): x is { name: string; opening_balance: number; balance_type: string | null } => x !== null);
+    if (items.length === 0) {
+      toast({ title: "Nothing to create", desc: "Enter at least one ledger name.", tone: "error" });
+      return;
+    }
+    setBulkSaving(true);
+    const r = await api.post("/ledgers/bulk", {
+      ledger_group_id: bulkGroup,
+      opening_balance_date: bulkDate || null,
+      items,
+    });
+    setBulkSaving(false);
+    const res = envelopeResult<{ created: number; failed: number; errors: { row: number; name?: string; message: string }[] }>(r);
+    if (!res) {
+      toast({ title: "Could not create", desc: envelopeMessage(r), tone: "error" });
+      return;
+    }
+    load();
+    if (res.failed === 0) {
+      toast({ title: `Created ${res.created} ledger(s)`, desc: "Done.", tone: "success" });
+      setBulkOpen(false);
+      setBulkErrors({});
+      return;
+    }
+    const kept: BulkRow[] = [];
+    const errMap: Record<number, string> = {};
+    res.errors.forEach((e) => {
+      const orig = filledIdx[e.row - 1];
+      if (orig === undefined) return;
+      const pos = kept.length;
+      kept.push(bulkRows[orig]);
+      errMap[pos] = e.message;
+    });
+    setBulkRows(kept.length ? kept : defaultBulkRows());
+    setBulkErrors(errMap);
+    toast({
+      title: `Created ${res.created}, ${res.failed} failed`,
+      desc: "Fix the highlighted rows and save again.",
+      tone: res.created > 0 ? "info" : "error",
+    });
   }
   function openEdit(l: Ledger) {
     const sub = l.ledger_group_id ? groupById.get(l.ledger_group_id) : undefined;
@@ -537,7 +656,7 @@ export function Ledgers() {
             </Button>
           )}
           {canWrite && (
-            <Button size="sm" onClick={openNew} title="Ctrl+N">
+            <Button size="sm" onClick={openCreate} title="Ctrl+N">
               <Plus className="h-4 w-4 mr-1.5" />
               New ledger
             </Button>
@@ -938,6 +1057,164 @@ export function Ledgers() {
         </div>
       </Drawer>
 
+      {/* Bulk create drawer (multiple ledgers under one sub-category) */}
+      <Drawer
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        wide
+        title="Create multiple ledgers"
+        desc="All rows go under one sub-category. Dr/Cr auto-fills from the sub-category but stays editable per row."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setBulkOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={saveBulk} disabled={bulkSaving}>
+              {bulkSaving
+                ? "Creating…"
+                : `Create ${bulkRows.filter((r) => r.name.trim()).length} ledger(s)`}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-5">
+          <div>
+            <div className="eyebrow mb-3">Group & date</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Field label="Primary">
+                <Select
+                  value={bulkPrimary}
+                  onChange={(e) => {
+                    setBulkPrimary(e.target.value);
+                    setBulkMain("");
+                    setBulkGroup("");
+                    setBulkErrors({});
+                  }}
+                >
+                  <option value="">Select</option>
+                  {bulkPrimaries.map((g) => (
+                    <option key={g.id} value={g.id}>{g.name}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Main">
+                <Select
+                  value={bulkMain}
+                  disabled={!bulkPrimary}
+                  onChange={(e) => {
+                    setBulkMain(e.target.value);
+                    setBulkGroup("");
+                    setBulkErrors({});
+                  }}
+                >
+                  <option value="">Select</option>
+                  {bulkMains.map((g) => (
+                    <option key={g.id} value={g.id}>{g.name}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Sub-category" required error={bulkSubmitted && !bulkGroup ? "Sub-category is required." : undefined}>
+                <Select
+                  value={bulkGroup}
+                  disabled={!bulkMain}
+                  onChange={(e) => selectBulkGroup(e.target.value)}
+                >
+                  <option value="">Select</option>
+                  {bulkSubs.map((g) => (
+                    <option key={g.id} value={g.id}>{g.name}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="As on date">
+                <Input
+                  type="date"
+                  value={bulkDate}
+                  onChange={(e) => setBulkDate(e.target.value)}
+                />
+              </Field>
+            </div>
+            {bulkGroup && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Dr/Cr defaults to{" "}
+                <b>{groupById.get(bulkGroup)?.balance_type === "DR" ? "Dr" : "Cr"}</b> for this
+                sub-category — editable per row.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <div className="eyebrow mb-3">Ledgers</div>
+            <div className="rounded-md border border-border overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-muted/40 text-left">
+                    <th className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">S.No</th>
+                    <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Name of the ledger</th>
+                    <th className="w-36 px-3 py-2 text-xs font-medium text-muted-foreground">Opening Bal</th>
+                    <th className="w-28 px-3 py-2 text-xs font-medium text-muted-foreground">Cr/Dr</th>
+                    <th className="w-10 px-3 py-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {bulkRows.map((r, i) => (
+                    <tr key={i} className="border-b border-border/60">
+                      <td className="px-3 py-2 text-muted-foreground">{i + 1}</td>
+                      <td className="px-3 py-2">
+                        <Input
+                          value={r.name}
+                          onChange={(e) => setBulkRow(i, { name: e.target.value })}
+                          placeholder="Ledger name"
+                          className="h-8"
+                        />
+                        {bulkErrors[i] && (
+                          <p className="text-xs text-destructive mt-1">{bulkErrors[i]}</p>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <Input
+                          type="number"
+                          value={r.opening_balance}
+                          onChange={(e) => setBulkRow(i, { opening_balance: e.target.value })}
+                          className="h-8 text-right"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <Select
+                          value={r.balance_type}
+                          onChange={(e) => setBulkRow(i, { balance_type: e.target.value })}
+                          className="h-8"
+                        >
+                          <option value="">Select</option>
+                          <option value="DR">Dr</option>
+                          <option value="CR">Cr</option>
+                        </Select>
+                      </td>
+                      <td className="px-3 py-2">
+                        {bulkRows.length > 1 && (
+                          <button
+                            onClick={() => removeBulkRow(i)}
+                            className="text-muted-foreground hover:text-destructive"
+                            title="Remove row"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-2">
+              <Button size="sm" variant="outline" onClick={addBulkRow}>
+                <Plus className="h-3.5 w-3.5 mr-1" />
+                Add row
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Drawer>
+
       {/* Transactions drawer */}
       <Drawer
         open={!!activityFor}
@@ -1036,6 +1313,38 @@ export function Ledgers() {
         ]}
         onImported={load}
       />
+
+      <Modal
+        open={chooserOpen}
+        onClose={() => setChooserOpen(false)}
+        title="Create ledger"
+        desc="How would you like to add ledgers?"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            className="rounded-lg border border-border p-4 text-left hover:border-[var(--teal)] hover:bg-[var(--teal-soft)] transition-colors group"
+            onClick={() => {
+              setChooserOpen(false);
+              openNew();
+            }}
+          >
+            <UserPlus className="h-5 w-5 mb-2 text-muted-foreground group-hover:text-[var(--teal)]" />
+            <div className="text-sm font-semibold">Single</div>
+            <p className="text-xs text-muted-foreground mt-1">Add one ledger with full GST, contact & billing details.</p>
+          </button>
+          <button
+            className="rounded-lg border border-border p-4 text-left hover:border-[var(--teal)] hover:bg-[var(--teal-soft)] transition-colors group"
+            onClick={() => {
+              setChooserOpen(false);
+              openBulkNew();
+            }}
+          >
+            <ListPlus className="h-5 w-5 mb-2 text-muted-foreground group-hover:text-[var(--teal)]" />
+            <div className="text-sm font-semibold">Multiple</div>
+            <p className="text-xs text-muted-foreground mt-1">Add many ledgers at once in a grid, under one sub-category.</p>
+          </button>
+        </div>
+      </Modal>
 
       <Modal
         open={mergeOpen}

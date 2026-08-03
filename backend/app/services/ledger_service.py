@@ -3,7 +3,12 @@ from sqlalchemy import func as sa_func
 from app.models.ledger import Ledger
 from app.models.ledger_group import LedgerGroup
 from app.models.voucher_detail import VoucherDetail
-from app.schemas.ledger import LedgerCreate, LedgerUpdate, LedgerQuickCreate
+from app.schemas.ledger import (
+    LedgerCreate,
+    LedgerUpdate,
+    LedgerQuickCreate,
+    LedgerBulkRequest,
+)
 from app.schemas.response import Status
 from app.services.gst_service import GstService
 from typing import List, Optional, Tuple, Any, Dict
@@ -146,7 +151,9 @@ class LedgerService:
         return out
 
     @staticmethod
-    def suggest_group(db: Session, category: Optional[str], name: Optional[str]) -> Optional[Dict[str, Any]]:
+    def suggest_group(
+        db: Session, category: Optional[str], name: Optional[str]
+    ) -> Optional[Dict[str, Any]]:
         """Auto-suggest a ledger group from the category (and name keywords)."""
         target = CATEGORY_GROUP_MAP.get((category or "").lower())
         if not target and name:
@@ -195,6 +202,90 @@ class LedgerService:
             Status.SUCCESS,
             "Ledger created successfully",
         )
+
+    @staticmethod
+    def bulk_create(
+        db: Session, body: LedgerBulkRequest, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
+        """Create many ledgers at once under one sub-category (bulk entry grid).
+
+        Every row shares the same ledger_group_id and optional opening date.
+        Rows are validated per-entry (required name + duplicate checks) and
+        only valid rows are committed; errors are collected per row so the UI
+        can highlight exactly which entries failed.
+        """
+        group = (
+            db.query(LedgerGroup)
+            .filter(
+                LedgerGroup.id == body.ledger_group_id,
+                LedgerGroup.active == "Y",
+            )
+            .first()
+        )
+        if not group:
+            return {
+                "created": 0,
+                "failed": 0,
+                "errors": [{"row": 0, "message": "Selected sub-category not found"}],
+            }
+
+        default_bt = group.balance_type
+        created = 0
+        errors: List[Dict[str, Any]] = []
+        seen: set[str] = set()
+
+        for idx, item in enumerate(body.items, start=1):
+            name = (item.name or "").strip()
+            if not name:
+                errors.append(
+                    {"row": idx, "name": "", "message": "Ledger name is required"}
+                )
+                continue
+
+            lower = name.lower()
+            if lower in seen:
+                errors.append(
+                    {
+                        "row": idx,
+                        "name": name,
+                        "message": f"Duplicate ledger name '{name}' within this batch",
+                    }
+                )
+                continue
+            seen.add(lower)
+
+            q = db.query(Ledger).filter(
+                sa_func.lower(Ledger.name) == lower, Ledger.active == "Y"
+            )
+            if company_id is not None:
+                q = q.filter(Ledger.company_id == company_id)
+            if q.first():
+                errors.append(
+                    {
+                        "row": idx,
+                        "name": name,
+                        "message": f"A ledger named '{name}' already exists",
+                    }
+                )
+                continue
+
+            db.add(
+                Ledger(
+                    name=name,
+                    ledger_group_id=body.ledger_group_id,
+                    balance_type=item.balance_type or default_bt or None,
+                    opening_balance=item.opening_balance
+                    if item.opening_balance is not None
+                    else 0,
+                    opening_balance_date=body.opening_balance_date,
+                    company_id=company_id,
+                    active="Y",
+                )
+            )
+            created += 1
+
+        db.commit()
+        return {"created": created, "failed": len(errors), "errors": errors}
 
     @staticmethod
     def quick_create(
@@ -302,7 +393,9 @@ class LedgerService:
             .update({"ledger_id": target_id})
         )
         src.active = "N"
-        src.description = ((src.description or "") + f" [merged into {tgt.name}]").strip()
+        src.description = (
+            (src.description or "") + f" [merged into {tgt.name}]"
+        ).strip()
 
         # Explicit merge audit entry (in addition to the auto-captured update).
         import json as _json
