@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import and_
+from sqlalchemy import and_, func
 from app.models.user_master import UserMaster, UserRoleMap
 from app.models.user_role import UserRole
 from app.schemas.user_master import (
@@ -133,7 +133,7 @@ class UserMasterService:
             db.query(UserMaster)
             .filter(
                 and_(
-                    UserMaster.user_email == user_info.user_email,
+                    func.lower(UserMaster.user_email) == func.lower(user_info.user_email),
                     UserMaster.active == "Y",
                 )
             )
@@ -195,12 +195,12 @@ class UserMasterService:
 
         user_info = user_data.user
 
-        if db_user.user_email != user_info.user_email:
+        if db_user.user_email.lower() != user_info.user_email.lower():
             existing = (
                 db.query(UserMaster)
                 .filter(
                     and_(
-                        UserMaster.user_email == user_info.user_email,
+                        func.lower(UserMaster.user_email) == func.lower(user_info.user_email),
                         UserMaster.id != user_id,
                         UserMaster.active == "Y",
                     )

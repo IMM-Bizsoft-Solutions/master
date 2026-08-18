@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Literal, Optional
 from datetime import datetime, date
 from uuid import UUID
 
@@ -18,12 +18,15 @@ class CompanyBase(BaseModel):
     financial_year_start: Optional[date] = None
     financial_year_end: Optional[date] = None
     currency: Optional[str] = "INR"
+    maintain_mode: Optional[
+        Literal["ACCOUNT_ONLY", "ACCOUNT_WITH_INVENTORY"]
+    ] = None
     is_default: Optional[str] = "N"
     active: str = "Y"
 
 
 class CompanyCreate(CompanyBase):
-    pass
+    maintain_mode: Literal["ACCOUNT_ONLY", "ACCOUNT_WITH_INVENTORY"]
 
 
 class CompanyUpdate(CompanyBase):
@@ -32,6 +35,7 @@ class CompanyUpdate(CompanyBase):
 
 class CompanyResponse(CompanyBase):
     id: UUID
+    maintain_mode: Literal["ACCOUNT_ONLY", "ACCOUNT_WITH_INVENTORY"]
     created_date: Optional[datetime] = None
     modified_date: Optional[datetime] = None
 

@@ -35,7 +35,8 @@ For PostgreSQL set `DATABASE_URL=postgresql://user:pass@host/db` and `AUTO_INIT_
 
 | Spec section | Where |
 |---|---|
-| 1–2 Masters coverage | Company, Ledger Groups, Ledger, Customer/Vendor, Item, Bank & Cash, GST, Cost Center, Units, Custom Fields |
+| 1–2 Masters coverage | Company, Ledger Groups, Ledger, Customer/Vendor, Item, Bank & Cash, GST, Cost Center, Units, Voucher Types, Custom Fields |
+| Company maintenance mode | Company creation requires **Account only** or **Account with inventory**. Account-only companies show Accounting Voucher and Voucher Types; inventory companies show Sales, Purchase, Receipt, Payment, Journal and Contra. |
 | 3 UX (Tally speed + Zoho clarity) | Drawer forms, contextual sections, smart defaults, Ctrl+N / Ctrl+S / Ctrl+K(F) shortcuts |
 | 4 Masters dashboard | `/app/dashboard` — tile + list hybrid with health counts (`GET /api/dashboard/summary`) and quick actions |
 | 4.2 Standard screen layout | Header actions (New/Import/Export), search + status/GST/type filters, grid, right quick panel (Parties), Activity everywhere |
@@ -44,6 +45,8 @@ For PostgreSQL set `DATABASE_URL=postgresql://user:pass@host/db` and `AUTO_INIT_
 | 7 Item master | Goods/service type, pricing, HSN/SAC + GST, conditional inventory (unit/opening stock/reorder/warehouse), HSN suggestion, duplicate detection, bulk import |
 | 8 Inline create / import / bulk / validation | Quick-create popups (ledger from voucher screen; party/item endpoints), CSV import wizard (upload→map→validate→preview→confirm→error report), bulk activate/deactivate + bulk GST + bulk category + export, red/yellow/green validation UX |
 | 9–10 Database design | UUID PKs, soft delete via `active`, audit columns, JSON custom fields, FK integrity, hierarchy path, indexes, merge with audit trail, freeze/lock, period lock (`BOOKS_LOCKED_UPTO`) |
+| Voucher Type v2 | `/app/voucher-types` list + drawer; LOV-backed base types; company-scoped CRUD/RBAC/audit; soft deactivation; active configured types on all voucher entry screens; stable historical references |
+| Accounting Voucher | `/app/accounting-vouchers` unified list + account-only drawer; active configured Voucher Types; debit/credit ledger filtering by group/nature; dynamic lines; balance, active-ledger and duplicate checks; draft/post/edit; soft delete |
 | 11 Services | `app/services/*`: ledger, party, item, gst, bank, master search, audit, import — service-aligned modules |
 | 12 API contracts | REST v1-style JSON APIs: validate/quick-create/status endpoints, `GET /api/gst/validate/{gstin}`, `/api/gst/rates`, `POST /api/gst/classify`, `GET /api/master/search`, `/api/import/*`, `GET /api/audit?entity=&id=` |
 | 13 UI→API mapping | Search dropdown → master search; inline validation → validate endpoints; activity tab → audit API |

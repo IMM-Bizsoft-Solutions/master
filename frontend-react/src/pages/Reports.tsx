@@ -11,6 +11,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { api, envelopeResult } from "../lib/api";
+import { useCompany } from "../auth/CompanyContext";
 import { money, fmtDate } from "../lib/format";
 import { downloadCSV } from "../lib/csv";
 import {
@@ -50,6 +51,7 @@ function today(): string {
 
 export function Reports() {
   const loc = useLocation();
+  const { companyId } = useCompany();
   const [active, setActive] = useState<ReportKey>(((loc.state as any)?.report as ReportKey) || "trial-balance");
   const [fromDate, setFromDate] = useState(fyStart());
   const [toDate, setToDate] = useState(today());
@@ -73,7 +75,7 @@ export function Reports() {
   useEffect(() => {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, fromDate, toDate]);
+  }, [active, fromDate, toDate, companyId]);
 
   async function openStatement(id: string, name: string) {
     setStmtFor({ id, name });

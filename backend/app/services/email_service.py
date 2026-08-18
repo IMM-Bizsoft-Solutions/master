@@ -2,6 +2,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.models.system_setting import SystemSetting
 from app.models.user_master import UserMaster
 from app.models.auth import CustomerSignup, UserAttr
@@ -34,7 +35,7 @@ class EmailService:
     def send_password_setup_email(db: Session, email_id: str):
         user_master = (
             db.query(UserMaster)
-            .filter(UserMaster.user_email == email_id, UserMaster.active == "Y")
+            .filter(func.lower(UserMaster.user_email) == func.lower(email_id), UserMaster.active == "Y")
             .first()
         )
 
@@ -42,7 +43,7 @@ class EmailService:
             customer_signup = (
                 db.query(CustomerSignup)
                 .filter(
-                    CustomerSignup.useremail == email_id, CustomerSignup.active == "Y"
+                    func.lower(CustomerSignup.useremail) == func.lower(email_id), CustomerSignup.active == "Y"
                 )
                 .first()
             )

@@ -11,6 +11,11 @@ def _to_bcrypt_bytes(password: str) -> bytes:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    # Try case-insensitive (lowercased) match first, then exact match for legacy passwords
+    if bcrypt.checkpw(
+        _to_bcrypt_bytes(plain_password.lower()), hashed_password.encode("utf-8")
+    ):
+        return True
     return bcrypt.checkpw(
         _to_bcrypt_bytes(plain_password), hashed_password.encode("utf-8")
     )
@@ -18,7 +23,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     salt = bcrypt.gensalt()
-    return bcrypt.hashpw(_to_bcrypt_bytes(password), salt).decode("utf-8")
+    return bcrypt.hashpw(_to_bcrypt_bytes(password.lower()), salt).decode("utf-8")
 
 
 def create_access_token(data: dict, expires_delta: timedelta = None):

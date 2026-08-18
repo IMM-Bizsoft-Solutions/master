@@ -16,6 +16,7 @@ export interface CompanySummary {
   id: string;
   company_name: string;
   is_default: string;
+  maintain_mode: "ACCOUNT_ONLY" | "ACCOUNT_WITH_INVENTORY";
   gstin?: string | null;
   currency?: string | null;
 }

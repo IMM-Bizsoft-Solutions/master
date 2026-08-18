@@ -18,6 +18,7 @@ from app.routers import (
     ledger_group,
     ledger,
     voucher_sequence,
+    voucher_type,
     voucher_header,
     backup,
     company,
@@ -75,10 +76,16 @@ async def _set_audit_actor(request, call_next):
 
 @app.on_event("startup")
 def _startup_init_db() -> None:
-    if IS_SQLITE or os.getenv("AUTO_INIT_DB") == "1":
-        from app.core.init_db import init_db
+    # On serverless Postgres (Vercel), avoid running 20+ schema inspection queries
+    # on every lambda cold start unless explicitly requested.
+    if IS_SQLITE or os.getenv("RUN_MIGRATIONS_ON_STARTUP") == "1":
+        try:
+            from app.core.init_db import init_db
 
-        init_db()
+            init_db()
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning("Startup init_db notice: %s", e)
 
 
 for r in (
@@ -94,6 +101,7 @@ for r in (
     ledger_group.router,
     ledger.router,
     voucher_sequence.router,
+    voucher_type.router,
     voucher_header.router,
     backup.router,
     company.router,

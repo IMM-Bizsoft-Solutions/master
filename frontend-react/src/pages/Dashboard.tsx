@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen,
@@ -14,11 +14,13 @@ import {
   ArrowUpRight,
   AlertTriangle,
   History,
+  RotateCw,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
+import { useCompany } from "../auth/CompanyContext";
 import { api, envelopeResult } from "../lib/api";
 import { fmtDateTime } from "../lib/format";
-import { Spinner } from "../components/ui";
+import { Spinner, Button } from "../components/ui";
 
 interface Summary {
   chart_of_accounts: { total_ledgers: number; inactive_ledgers: number; missing_grouping: number; groups: number };
@@ -37,14 +39,16 @@ interface Summary {
  *  health indicators and quick actions. */
 export function Dashboard() {
   const { user, can } = useAuth();
+  const { companyId } = useCompany();
   const nav = useNavigate();
   const [s, setS] = useState<Summary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let cancelled = false;
+  const fetchSummary = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
     api.get("/dashboard/summary").then((r) => {
-      if (cancelled) return;
       const data = envelopeResult<Summary>(r);
       if (data) {
         setLoadError(null);
@@ -53,13 +57,15 @@ export function Dashboard() {
         setLoadError(r.data?.message || r.data?.detail || "Could not load dashboard");
         setS(null);
       }
+      setLoading(false);
     });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
-  if (!s && !loadError) return <Spinner />;
+  useEffect(() => {
+    fetchSummary();
+  }, [fetchSummary, companyId]);
+
+  if (loading && !s) return <Spinner />;
   if (!s && loadError) {
     return (
       <div className="p-8 max-w-lg">
@@ -68,6 +74,10 @@ export function Dashboard() {
           <div>
             <div className="font-semibold">Dashboard failed to load</div>
             <div className="text-sm text-muted-foreground mt-1">{loadError}</div>
+            <Button variant="outline" size="sm" className="mt-4" onClick={fetchSummary}>
+              <RotateCw className="h-4 w-4 mr-1.5" />
+              Retry
+            </Button>
           </div>
         </div>
       </div>

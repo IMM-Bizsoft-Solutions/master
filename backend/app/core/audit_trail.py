@@ -27,6 +27,7 @@ AUDITED_TABLES = {
     "unit_master",
     "custom_field_definition",
     "voucher_header",
+    "voucher_type",
     "voucher_sequence",
     "user_master",
     "user_role",

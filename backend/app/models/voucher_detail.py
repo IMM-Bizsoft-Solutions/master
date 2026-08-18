@@ -31,3 +31,4 @@ class VoucherDetail(Base):
     )
 
     voucher = relationship("VoucherHeader", back_populates="details")
+    ledger = relationship("Ledger", lazy="joined")

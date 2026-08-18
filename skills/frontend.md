@@ -76,8 +76,9 @@ frontend-react/
 - Protected `/app/*` wrapped in `RequireAuth → CompanyProvider → AppLayout` with
   nested routes; forces `/change-password` when `mustChangePassword` is set.
 - Customers/vendors share one page: `<Parties kind="C" | "V" />`.
-- Vouchers: `Journal`, `CashVoucher mode=PAYMENT|RECEIPT`,
-  `TradeVoucher kind=SALES|PURCHASE`, `Contra`.
+- `ACCOUNT_ONLY` companies use `/app/accounting-vouchers` plus Voucher Types.
+  `ACCOUNT_WITH_INVENTORY` companies use the specialized Sales, Purchase,
+  Receipt, Payment, Journal and Contra routes.
 
 ## Page Pattern (masters)
 

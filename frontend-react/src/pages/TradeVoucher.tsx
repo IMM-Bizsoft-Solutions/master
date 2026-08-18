@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Plus, Trash2, CheckCircle, Sparkles } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Plus, Trash2, CheckCircle, Sparkles, Calendar, FileText, Building2, Layers, Info, Receipt, Printer } from "lucide-react";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
+import { useCompany } from "../auth/CompanyContext";
 import { useToast } from "../components/toast";
 import { money, fmtDate } from "../lib/format";
 import { useHotkeys } from "../lib/hotkeys";
 import { QuickCreateParty, QuickCreateItem } from "../components/QuickCreate";
+import { InvoiceTemplate } from "../components/InvoiceTemplate";
 import {
   loadVoucherRefs,
+  loadActiveVoucherTypes,
   findLedgerByName,
   partyName,
   gstSplit,
   round2,
   finalizeLines,
+  type ConfiguredVoucherType,
   type LedgerLite,
   type PartyLite,
   type ItemLite,
@@ -41,15 +45,23 @@ import {
 interface Voucher {
   id: string;
   voucherNo: string;
+  voucherTypeId: string | null;
+  voucherTypeName: string | null;
   voucherDate: string;
   referenceNo: string | null;
   narration: string | null;
   voucherStatus: string;
   totalDebit: number | null;
+  totalCredit?: number | null;
   details: any[];
 }
-interface ItemLine {
-  item_id: string;
+
+interface TradeVoucherProps {
+  kind: "SALES" | "PURCHASE";
+}
+
+interface FormLine {
+  item_id?: string;
   description: string;
   hsn: string;
   qty: number;
@@ -57,13 +69,30 @@ interface ItemLine {
   gst_rate: number;
 }
 
-function emptyLine(): ItemLine {
-  return { item_id: "", description: "", hsn: "", qty: 1, rate: 0, gst_rate: 18 };
+interface FormT {
+  id?: string | null;
+  status?: string;
+  voucher_type_id: string;
+  voucher_type_name: string;
+  voucher_date: string;
+  party_id: string;
+  invoice_no: string;
+  place_of_supply: string;
+  inter_state: boolean;
+  lines: FormLine[];
+  narration?: string;
 }
-function emptyForm() {
+
+function emptyLine(): FormLine {
+  return { description: "", hsn: "", qty: 1, rate: 0, gst_rate: 18 };
+}
+
+function emptyForm(): FormT {
   return {
-    id: null as string | null,
+    id: null,
     status: "DRAFT",
+    voucher_type_id: "",
+    voucher_type_name: "",
     voucher_date: new Date().toISOString().slice(0, 10),
     party_id: "",
     invoice_no: "",
@@ -73,16 +102,19 @@ function emptyForm() {
     lines: [emptyLine()],
   };
 }
-type FormT = ReturnType<typeof emptyForm>;
 
-export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
+export function TradeVoucher({ kind }: TradeVoucherProps) {
   const isSales = kind === "SALES";
   const Title = isSales ? "Sales Voucher" : "Purchase Voucher";
-  const partyWord = isSales ? "Customer" : "Supplier";
   const partyGroup = isSales ? "C" : "V";
+  const partyWord = isSales ? "Customer" : "Supplier";
+
   const { can } = useAuth();
+  const { company, companyId } = useCompany();
   const { toast } = useToast();
   const loc = useLocation();
+  const navigate = useNavigate();
+
   const canWrite = can("VOUCHER", "write");
   const canCancel = can("VOUCHER", "delete");
   const canQuickParty = can(isSales ? "CUSTOMER" : "VENDOR", "write");
@@ -93,8 +125,11 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
   const [parties, setParties] = useState<PartyLite[]>([]);
   const [items, setItems] = useState<ItemLite[]>([]);
   const [gstRates, setGstRates] = useState<{ rate: number }[]>([]);
+  const [voucherTypes, setVoucherTypes] = useState<ConfiguredVoucherType[]>([]);
+  const [bankAccounts, setBankAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
+
   const [drawer, setDrawer] = useState(false);
   const [form, setForm] = useState<FormT>(emptyForm());
   const [submitted, setSubmitted] = useState(false);
@@ -102,6 +137,8 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
   const [toCancel, setToCancel] = useState<Voucher | null>(null);
   const [quickParty, setQuickParty] = useState(false);
   const [quickItemFor, setQuickItemFor] = useState<number | null>(null);
+  const [viewVoucher, setViewVoucher] = useState<Voucher | null>(null);
+  const [viewTab, setViewTab] = useState<"invoice" | "journal">("invoice");
 
   const partyOptions = useMemo(
     () => parties.filter((p) => p.key_group === partyGroup || p.key_group === "B"),
@@ -110,18 +147,25 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
 
   async function load() {
     setLoading(true);
-    const [vr, refs] = await Promise.all([api.get(`/vouchers?voucher_type=${kind}`), loadVoucherRefs()]);
+    const [vr, refs, configuredTypes, bankRes] = await Promise.all([
+      api.get(`/vouchers?voucher_type=${kind}`),
+      loadVoucherRefs(),
+      loadActiveVoucherTypes(kind),
+      api.get("/bank-accounts"),
+    ]);
     setVouchers(envelopeResult<Voucher[]>(vr) || []);
     setLedgers(refs.ledgers);
     setParties(refs.parties);
     setItems(refs.items);
     setGstRates(refs.gstRates.length ? refs.gstRates : [{ rate: 0 }, { rate: 5 }, { rate: 12 }, { rate: 18 }, { rate: 28 }]);
+    setVoucherTypes(configuredTypes);
+    setBankAccounts(envelopeResult<any[]>(bankRes) || []);
     setLoading(false);
   }
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
+  }, [kind, companyId]);
   useEffect(() => {
     if ((loc.state as any)?.openNew && canWrite) openNew();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,17 +201,25 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
   const readOnly = !!form.id && form.status !== "DRAFT";
 
   function openNew() {
-    setForm(emptyForm());
+    setViewVoucher(null);
+    const next = emptyForm();
+    const defaultType = voucherTypes[0];
+    if (defaultType) {
+      next.voucher_type_id = defaultType.id;
+      next.voucher_type_name = defaultType.name;
+    }
+    setForm(next);
     setSubmitted(false);
     setDrawer(true);
   }
   function openRow(v: Voucher) {
-    // Sales/Purchase are posted as balanced ledger lines; show read-only summary
-    // by reconstructing from details is lossy, so just show header + allow cancel.
+    setViewVoucher(v);
     setForm({
       ...emptyForm(),
       id: v.id,
       status: v.voucherStatus,
+      voucher_type_id: v.voucherTypeId || "",
+      voucher_type_name: v.voucherTypeName || "",
       voucher_date: v.voucherDate,
       invoice_no: v.referenceNo || "",
       narration: v.narration || "",
@@ -176,7 +228,7 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
     setDrawer(true);
   }
 
-  function updateLine(i: number, patch: Partial<ItemLine>) {
+  function updateLine(i: number, patch: Partial<FormLine>) {
     setForm((f) => ({ ...f, lines: f.lines.map((l, idx) => (idx === i ? { ...l, ...patch } : l)) }));
   }
   function addLine() {
@@ -229,6 +281,10 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
 
   function validate(): { ok: boolean; details?: any[] } {
     setSubmitted(true);
+    if (!form.voucher_type_id) {
+      toast({ title: "Select a Voucher Type", tone: "error" });
+      return { ok: false };
+    }
     if (!form.voucher_date) return { ok: false };
     if (!form.party_id) {
       toast({ title: `Select a ${partyWord.toLowerCase()}`, tone: "error" });
@@ -262,7 +318,10 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
     };
     const r = form.id
       ? await api.put(`/vouchers/${form.id}`, payload)
-      : await api.post(`/vouchers?voucher_type=${kind}`, payload);
+      : await api.post(
+          `/vouchers?voucher_type=${kind}&voucher_type_id=${encodeURIComponent(form.voucher_type_id)}`,
+          payload
+        );
     setSaving(false);
     if (!envelopeOk(r)) {
       toast({ title: "Could not save", desc: envelopeMessage(r), tone: "error" });
@@ -328,18 +387,21 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
             <thead>
               <tr>
                 <Th>Voucher</Th>
+                <Th>Voucher Type</Th>
                 <Th>Date</Th>
                 <Th>Invoice ref</Th>
                 <Th>Narration</Th>
                 <Th right>Amount</Th>
                 <Th className="w-28">Status</Th>
+                {company?.maintain_mode === "ACCOUNT_WITH_INVENTORY" && <Th className="w-32">Action</Th>}
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 && <EmptyRow colSpan={6} text={`No ${isSales ? "sales" : "purchase"} vouchers yet.`} />}
+              {filtered.length === 0 && <EmptyRow colSpan={company?.maintain_mode === "ACCOUNT_WITH_INVENTORY" ? 8 : 7} text={`No ${isSales ? "sales" : "purchase"} vouchers yet.`} />}
               {filtered.map((v) => (
                 <tr key={v.id} className="hover:bg-muted/40 cursor-pointer" onClick={() => openRow(v)}>
                   <Td className="mono">{v.voucherNo}</Td>
+                  <Td>{v.voucherTypeName || (isSales ? "Sales" : "Purchase")}</Td>
                   <Td>{fmtDate(v.voucherDate)}</Td>
                   <Td className="mono text-muted-foreground">{v.referenceNo || "—"}</Td>
                   <Td className="max-w-[280px] truncate">{v.narration || "—"}</Td>
@@ -349,6 +411,27 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
                       {v.voucherStatus}
                     </Badge>
                   </Td>
+                  {company?.maintain_mode === "ACCOUNT_WITH_INVENTORY" && (
+                    <td className="px-4 py-2.5 border-b border-border/70 align-middle" onClick={(e) => e.stopPropagation()}>
+                      {v.voucherStatus === "POSTED" ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (isSales) {
+                              navigate("/app/receipt", { state: { paySalesInvoiceId: v.id } });
+                            } else {
+                              navigate("/app/payment", { state: { payPurchaseBillId: v.id } });
+                            }
+                          }}
+                        >
+                          {isSales ? "Receive Payment" : "Pay Bill"}
+                        </Button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -360,13 +443,82 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
         open={drawer}
         onClose={() => setDrawer(false)}
         wide
-        title={form.id ? `${form.status.toLowerCase()} ${isSales ? "invoice" : "bill"}` : `New ${isSales ? "sales invoice" : "purchase bill"}`}
+        title={form.id ? `${(form.status || "draft").toLowerCase()} ${isSales ? "invoice" : "bill"}` : `New ${isSales ? "sales invoice" : "purchase bill"}`}
         desc={readOnly ? "Posted vouchers are read-only. Cancel to reverse." : "GST splits automatically. Ctrl+S saves a draft."}
         footer={
           <>
             {form.id && form.status !== "CANCELLED" && canCancel && (
               <Button variant="outline" className="mr-auto text-destructive border-destructive/40 hover:text-destructive" onClick={() => setToCancel(vouchers.find((v) => v.id === form.id) || null)}>
                 Cancel voucher
+              </Button>
+            )}
+            {form.id && viewVoucher && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const printContent = document.getElementById("invoice-printable-area");
+                  if (!printContent) return;
+                  const win = window.open("", "_blank");
+                  if (!win) {
+                    window.print();
+                    return;
+                  }
+                  win.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                      <head>
+                        <title>${isSales ? "SALES INVOICE" : "PURCHASE INVOICE"} - ${viewVoucher?.voucherNo || "Invoice"}</title>
+                        <style>
+                          @page { size: A4; margin: 10mm; }
+                          body {
+                            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                            color: #111827;
+                            background: #ffffff;
+                            margin: 0;
+                            padding: 0;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                          }
+                          table { width: 100%; border-collapse: collapse; }
+                          th, td { padding: 4px 6px; box-sizing: border-box; }
+                          .table-header th {
+                            background-color: #3b0764 !important;
+                            color: #ffffff !important;
+                            font-weight: 600;
+                            text-align: left;
+                          }
+                        </style>
+                      </head>
+                      <body>
+                        ${printContent.innerHTML}
+                        <script>
+                          window.onload = function() {
+                            window.print();
+                            setTimeout(() => { window.close(); }, 500);
+                          };
+                        </script>
+                      </body>
+                    </html>
+                  `);
+                  win.document.close();
+                }}
+              >
+                <Printer className="h-4 w-4 mr-1.5" />
+                Download / Print
+              </Button>
+            )}
+            {form.id && form.status === "POSTED" && company?.maintain_mode === "ACCOUNT_WITH_INVENTORY" && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  if (isSales) {
+                    navigate("/app/receipt", { state: { paySalesInvoiceId: form.id } });
+                  } else {
+                    navigate("/app/payment", { state: { payPurchaseBillId: form.id } });
+                  }
+                }}
+              >
+                {isSales ? "Receive Payment" : "Pay Bill"}
               </Button>
             )}
             <Button variant="outline" onClick={() => setDrawer(false)}>Close</Button>
@@ -382,14 +534,199 @@ export function TradeVoucher({ kind }: { kind: "SALES" | "PURCHASE" }) {
           </>
         }
       >
-        {form.id ? (
-          <div className="text-sm text-muted-foreground">
-            This {isSales ? "invoice" : "bill"} is <strong>{form.status.toLowerCase()}</strong>. Line-level editing of posted
-            trade vouchers is disabled to protect the audit trail — cancel and re-enter if a correction is needed.
+        {form.id && viewVoucher ? (
+          <div className="space-y-4">
+            {/* View switcher tabs */}
+            <div className="flex items-center gap-2 border-b border-border pb-2">
+              <button
+                type="button"
+                onClick={() => setViewTab("invoice")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  viewTab === "invoice"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                <Receipt className="h-3.5 w-3.5" />
+                Tax Invoice Template
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewTab("journal")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  viewTab === "journal"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                Journal Entries
+              </button>
+            </div>
+
+            {viewTab === "invoice" ? (
+              <InvoiceTemplate
+                voucher={viewVoucher}
+                kind={kind}
+                company={company}
+                parties={parties}
+                ledgers={ledgers}
+                items={items}
+                bankAccounts={bankAccounts}
+              />
+            ) : (
+              <div className="space-y-6">
+                {/* Header Voucher Card */}
+                <div className="rounded-lg border border-border bg-card p-5 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="mono font-bold text-lg text-foreground tracking-tight">
+                        {viewVoucher.voucherNo}
+                      </div>
+                      <Badge tone={viewVoucher.voucherStatus === "POSTED" ? "ok" : viewVoucher.voucherStatus === "DRAFT" ? "warn" : "bad"}>
+                        {viewVoucher.voucherStatus}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground font-medium px-2 py-0.5 bg-muted rounded">
+                        {viewVoucher.voucherTypeName || (isSales ? "Sales" : "Purchase")}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Total Amount</div>
+                      <div className="text-xl font-bold mono" style={{ color: "var(--teal)" }}>
+                        {money(viewVoucher.totalDebit || viewVoucher.totalCredit || 0)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[13px]">
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
+                        <Calendar className="h-3.5 w-3.5" /> Date
+                      </div>
+                      <div className="font-medium text-foreground">{fmtDate(viewVoucher.voucherDate)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
+                        <FileText className="h-3.5 w-3.5" /> Reference / Invoice #
+                      </div>
+                      <div className="mono font-medium text-foreground">{viewVoucher.referenceNo || "—"}</div>
+                    </div>
+                    <div className="col-span-2">
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
+                        <Building2 className="h-3.5 w-3.5" /> {partyWord}
+                      </div>
+                      <div className="font-medium text-foreground truncate">
+                        {(() => {
+                          const partyLine = (viewVoucher.details || []).find((d) =>
+                            isSales
+                              ? (d.debitAmount || 0) > 0 && (d.ledgerName || "").toLowerCase() !== "round off"
+                              : (d.creditAmount || 0) > 0 && (d.ledgerName || "").toLowerCase() !== "round off"
+                          );
+                          const ledgerName = partyLine?.ledgerName || ledgers.find((l) => l.id === partyLine?.ledgerId)?.name;
+                          return ledgerName || "—";
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {viewVoucher.narration && (
+                    <div className="rounded-md bg-muted/40 p-3 text-[12px] border border-border/50">
+                      <span className="font-semibold text-muted-foreground mr-1.5">Narration:</span>
+                      <span className="text-foreground italic">{viewVoucher.narration}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Accounting Ledger Entries Breakdown */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Layers className="h-3.5 w-3.5" /> Accounting Journal Distribution
+                    </h4>
+                    <span className="text-[11px] text-muted-foreground">Balanced double-entry</span>
+                  </div>
+
+                  <div className="rounded-md border border-border overflow-hidden bg-card">
+                    <table className="w-full text-[13px]">
+                      <thead>
+                        <tr className="bg-muted/40 border-b border-border">
+                          <Th className="w-10">#</Th>
+                          <Th>Ledger Account</Th>
+                          <Th>Remarks</Th>
+                          <Th right className="w-32">Debit (₹)</Th>
+                          <Th right className="w-32">Credit (₹)</Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(viewVoucher.details || [])
+                          .filter((d) => d.active !== "N")
+                          .map((d, i) => {
+                            const ledgerName = d.ledgerName || ledgers.find((l) => l.id === d.ledgerId)?.name || d.ledgerId;
+                            return (
+                              <tr key={d.id || i} className="hover:bg-muted/20 border-b border-border/50">
+                                <Td className="mono text-muted-foreground">{i + 1}</Td>
+                                <Td className="font-medium text-foreground">{ledgerName}</Td>
+                                <Td className="text-muted-foreground text-xs">{d.remarks || "—"}</Td>
+                                <Td right className="mono fig font-medium">
+                                  {(d.debitAmount || 0) > 0 ? money(d.debitAmount) : "—"}
+                                </Td>
+                                <Td right className="mono fig font-medium">
+                                  {(d.creditAmount || 0) > 0 ? money(d.creditAmount) : "—"}
+                                </Td>
+                              </tr>
+                            );
+                          })}
+                      </tbody>
+                      <tfoot>
+                        <tr className="bg-muted/60 font-semibold border-t-2 border-border">
+                          <td colSpan={3} className="px-4 py-2.5 text-right text-[11px] uppercase tracking-wider text-muted-foreground">
+                            Total
+                          </td>
+                          <td className="px-4 py-2.5 text-right mono fig" style={{ color: "var(--teal)" }}>
+                            {money(viewVoucher.totalDebit || 0)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right mono fig" style={{ color: "var(--teal)" }}>
+                            {money(viewVoucher.totalCredit || 0)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Audit / Compliance Note */}
+                <div className="flex items-start gap-2 text-[12px] text-muted-foreground rounded-md bg-muted/20 border border-border/60 p-3">
+                  <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+                  <div>
+                    This {isSales ? "invoice" : "bill"} is <strong>{viewVoucher.voucherStatus.toLowerCase()}</strong>.
+                    Line-level editing of posted trade vouchers is restricted to protect statutory compliance and the audit trail.
+                    {company?.maintain_mode === "ACCOUNT_WITH_INVENTORY" && viewVoucher.voucherStatus === "POSTED" && (
+                      <span className="block mt-1 text-foreground font-medium">
+                        Use the &ldquo;{isSales ? "Receive Payment" : "Pay Bill"}&rdquo; action below to create a settlement receipt/payment against this {isSales ? "invoice" : "bill"}.
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              <Field label="Voucher Type" required className="md:col-span-2" error={submitted && !form.voucher_type_id ? "Required" : undefined}>
+                <Select
+                  value={form.voucher_type_id}
+                  onChange={(e) => {
+                    const selected = voucherTypes.find((type) => type.id === e.target.value);
+                    setForm({ ...form, voucher_type_id: e.target.value, voucher_type_name: selected?.name || "" });
+                  }}
+                >
+                  <option value="">Select Voucher Type</option>
+                  {voucherTypes.map((type) => (
+                    <option key={type.id} value={type.id}>{type.name}</option>
+                  ))}
+                </Select>
+              </Field>
               <Field label={partyWord} required className="md:col-span-2" error={submitted && !form.party_id ? "Required" : undefined}>
                 <div className="flex gap-2">
                   <Select value={form.party_id} onChange={(e) => setForm({ ...form, party_id: e.target.value })}>

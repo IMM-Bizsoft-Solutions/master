@@ -212,16 +212,28 @@ shortcuts via `useHotkeys` (Ctrl+N new, Ctrl+S save, Ctrl+K/F search).
 ## Module / feature map
 
 Masters: Company · Ledger Groups · Ledger · Customer/Vendor (Party) · Item/Product ·
-Bank & Cash · GST (rates/HSN/validation) · Cost Center · Units · Custom Fields · LOV.
-Plus: Vouchers (Journal / Payment / Receipt / Sales / Purchase / Contra), Reports,
-Dashboard, unified master search, data import, users, roles, system settings, audit.
+Bank & Cash · GST (rates/HSN/validation) · Cost Center · Units · Voucher Types ·
+Custom Fields · LOV.
+Plus: unified account-only Accounting Voucher (Journal / Payment / Receipt / Sales /
+Purchase / Contra), Reports, Dashboard, unified master search, data import, users,
+roles, system settings, audit.
 
 Notable domain behaviour:
+- Company creation requires `maintain_mode`: `ACCOUNT_ONLY` or
+  `ACCOUNT_WITH_INVENTORY`. Existing companies default to `ACCOUNT_ONLY`.
+  Account-only companies show Accounting Voucher and Voucher Types. Inventory
+  companies show Sales, Purchase, Receipt, Payment, Journal and Contra.
 - Customer/Vendor auto-creates a linked ledger under Sundry Debtors/Creditors.
 - Bank accounts auto-create a linked ledger; IFSC validated.
 - Ledger supports auto group-suggestion, GSTIN checksum validation, merge, freeze.
 - GST: `GET /api/gst/validate/{gstin}`, `/api/gst/rates`, `POST /api/gst/classify`
   (CGST/SGST vs IGST).
+- Voucher Types use `VOUCHER_BASE_TYPE` LOV values and expose an active company-
+  scoped dropdown for voucher entry while numbering remains base-sequence driven.
+- Accounting Voucher filters debit/credit account choices by the selected type's
+  base category and ledger-group nature. Account-only GST lines are selected
+  manually; duplicate ledgers are rejected; references remain optional; numbering
+  continues through System Settings → Voucher Numbering.
 
 ---
 

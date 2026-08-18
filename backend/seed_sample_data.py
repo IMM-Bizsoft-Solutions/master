@@ -29,6 +29,7 @@ os.environ.setdefault("DATABASE_URL", _default_sqlite_url())
 from app.core.database import SessionLocal  # noqa: E402
 from app.core.init_db import init_db, _seed_ledger_groups  # noqa: E402
 from app.models.bank_account import BankAccount  # noqa: E402
+from app.models.company import Company  # noqa: E402
 from app.models.ledger import Ledger  # noqa: E402
 from app.models.ledger_group import LedgerGroup  # noqa: E402
 from app.models.party import Party  # noqa: E402
@@ -36,6 +37,7 @@ from app.models.product_item import ProductItem  # noqa: E402
 from app.models.voucher_detail import VoucherDetail  # noqa: E402
 from app.models.voucher_header import VoucherHeader  # noqa: E402
 from app.models.voucher_sequence import VoucherSequence  # noqa: E402
+from app.models.voucher_type import VoucherType  # noqa: E402
 
 ACTOR = "system"
 
@@ -135,6 +137,11 @@ def main() -> None:
     db = SessionLocal()
     created = {k: 0 for k in ("ledger_group", "ledger", "party", "product_item", "bank", "voucher")}
     try:
+        company = (
+            db.query(Company)
+            .filter(Company.is_default == "Y", Company.active == "Y")
+            .first()
+        )
         if db.query(LedgerGroup).count() == 0:
             _seed_ledger_groups(db)
             db.flush()
@@ -219,7 +226,8 @@ def main() -> None:
         db.flush()
 
         has_journal = db.query(VoucherHeader).filter(
-            VoucherHeader.voucher_type == "JOURNAL"
+            VoucherHeader.voucher_type == "JOURNAL",
+            VoucherHeader.company_id == (company.id if company else None),
         ).first()
         if not has_journal:
             cash = db.query(Ledger).filter(Ledger.name == "Cash").first()
@@ -228,12 +236,25 @@ def main() -> None:
                 VoucherSequence.voucher_type == "JOURNAL",
                 VoucherSequence.active == "Y",
             ).first()
-            if cash and sales and seq:
+            journal_type = (
+                db.query(VoucherType)
+                .filter(
+                    VoucherType.company_id == (company.id if company else None),
+                    VoucherType.base_voucher_type == "JOURNAL",
+                    VoucherType.active == "Y",
+                )
+                .order_by(VoucherType.is_system.desc())
+                .first()
+            )
+            if company and cash and sales and seq and journal_type:
                 seq.last_number = (seq.last_number or 0) + 1
                 voucher_no = f"{seq.prefix}{str(seq.last_number).zfill(seq.number_width or 4)}"
                 header = VoucherHeader(
+                    company_id=company.id,
                     voucher_no=voucher_no,
                     voucher_type="JOURNAL",
+                    voucher_type_id=journal_type.id,
+                    voucher_type_name=journal_type.name,
                     voucher_date=date.today(),
                     narration="Cash sales",
                     voucher_status="POSTED",

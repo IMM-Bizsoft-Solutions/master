@@ -1,6 +1,5 @@
-// Shared helpers for the voucher screens (Payment, Receipt, Sales, Purchase,
-// Contra). The backend voucher engine is generic double-entry; each screen
-// builds a balanced `details[]` array and posts to /vouchers?voucher_type=...
+// Shared helpers for the unified Accounting Voucher and specialized voucher
+// screens. The backend engine stores every flow as balanced double-entry lines.
 
 import { api, envelopeResult } from "./api";
 
@@ -35,6 +34,30 @@ export interface CostCenterLite {
   name: string;
 }
 
+export interface ConfiguredVoucherType {
+  id: string;
+  name: string;
+  base_voucher_type: string;
+  abbreviation?: string | null;
+}
+
+export interface AccountingLedgerOption {
+  id: string;
+  name: string;
+  category?: string | null;
+  balanceType?: string | null;
+  groupName?: string | null;
+  groupPath?: string | null;
+}
+
+export interface AccountingLedgerOptions {
+  voucherTypeId: string;
+  voucherTypeName: string;
+  baseVoucherType: string;
+  debit: AccountingLedgerOption[];
+  credit: AccountingLedgerOption[];
+}
+
 export interface VoucherRefs {
   ledgers: LedgerLite[];
   parties: PartyLite[];
@@ -43,29 +66,75 @@ export interface VoucherRefs {
   gstRates: { rate: number }[];
 }
 
-export async function loadVoucherRefs(): Promise<VoucherRefs> {
-  const [lr, cust, vend, ir, cc, gr] = await Promise.all([
-    api.get("/ledgers"),
-    api.get("/parties?key_group=C"),
-    api.get("/parties?key_group=V"),
-    api.get("/items"),
-    api.get("/cost-centers"),
-    api.get("/gst/rates"),
-  ]);
-  const parties = [
-    ...(envelopeResult<PartyLite[]>(cust) || []),
-    ...(envelopeResult<PartyLite[]>(vend) || []),
-  ];
-  // Dedupe "Both" parties that show in both lists.
-  const seen = new Set<string>();
-  const uniqueParties = parties.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
-  return {
-    ledgers: envelopeResult<LedgerLite[]>(lr) || [],
-    parties: uniqueParties,
-    items: ir.ok && Array.isArray(ir.data) ? ir.data : [],
-    costCenters: envelopeResult<CostCenterLite[]>(cc) || [],
-    gstRates: envelopeResult<{ rate: number }[]>(gr) || [],
-  };
+let _voucherRefsCache: { data: VoucherRefs; timestamp: number } | null = null;
+let _voucherRefsPromise: Promise<VoucherRefs> | null = null;
+const CACHE_TTL_MS = 15000; // 15 seconds
+
+export function invalidateVoucherRefsCache(): void {
+  _voucherRefsCache = null;
+  _voucherRefsPromise = null;
+}
+
+export async function loadVoucherRefs(forceRefresh = false): Promise<VoucherRefs> {
+  const now = Date.now();
+  if (!forceRefresh && _voucherRefsCache && now - _voucherRefsCache.timestamp < CACHE_TTL_MS) {
+    return _voucherRefsCache.data;
+  }
+  if (!forceRefresh && _voucherRefsPromise) {
+    return _voucherRefsPromise;
+  }
+
+  _voucherRefsPromise = (async () => {
+    try {
+      const [lr, cust, vend, ir, cc, gr] = await Promise.all([
+        api.get("/ledgers"),
+        api.get("/parties?key_group=C"),
+        api.get("/parties?key_group=V"),
+        api.get("/items"),
+        api.get("/cost-centers"),
+        api.get("/gst/rates"),
+      ]);
+      const parties = [
+        ...(envelopeResult<PartyLite[]>(cust) || []),
+        ...(envelopeResult<PartyLite[]>(vend) || []),
+      ];
+      // Dedupe "Both" parties that show in both lists.
+      const seen = new Set<string>();
+      const uniqueParties = parties.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+      const result: VoucherRefs = {
+        ledgers: envelopeResult<LedgerLite[]>(lr) || [],
+        parties: uniqueParties,
+        items: ir.ok && Array.isArray(ir.data) ? ir.data : [],
+        costCenters: envelopeResult<CostCenterLite[]>(cc) || [],
+        gstRates: envelopeResult<{ rate: number }[]>(gr) || [],
+      };
+      _voucherRefsCache = { data: result, timestamp: Date.now() };
+      return result;
+    } finally {
+      _voucherRefsPromise = null;
+    }
+  })();
+
+  return _voucherRefsPromise;
+}
+
+export async function loadActiveVoucherTypes(
+  baseVoucherType?: string
+): Promise<ConfiguredVoucherType[]> {
+  const query = baseVoucherType
+    ? `?base_voucher_type=${encodeURIComponent(baseVoucherType)}`
+    : "";
+  const response = await api.get(`/voucher-types/active${query}`);
+  return envelopeResult<ConfiguredVoucherType[]>(response) || [];
+}
+
+export async function loadAccountingLedgerOptions(
+  voucherTypeId: string
+): Promise<AccountingLedgerOptions | null> {
+  const response = await api.get(
+    `/vouchers/ledger-options?voucher_type_id=${encodeURIComponent(voucherTypeId)}`
+  );
+  return envelopeResult<AccountingLedgerOptions>(response);
 }
 
 export function findLedgerByName(ledgers: LedgerLite[], name: string): LedgerLite | undefined {

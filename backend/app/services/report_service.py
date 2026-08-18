@@ -7,7 +7,9 @@ opening balances. Sign convention: debit is positive, credit is negative.
 from datetime import date
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
+from uuid import UUID
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.ledger import Ledger
@@ -88,7 +90,10 @@ class ReportService:
         db: Session,
         from_date: Optional[date] = None,
         to_date: Optional[date] = None,
+        company_id: Optional[UUID] = None,
     ):
+        from sqlalchemy import or_
+
         q = (
             db.query(VoucherDetail, VoucherHeader)
             .join(VoucherHeader, VoucherHeader.id == VoucherDetail.voucher_id)
@@ -98,6 +103,8 @@ class ReportService:
                 VoucherHeader.voucher_status == "POSTED",
             )
         )
+        if company_id:
+            q = q.filter(or_(VoucherHeader.company_id == company_id, VoucherHeader.company_id.is_(None)))
         if from_date:
             q = q.filter(VoucherHeader.voucher_date >= from_date)
         if to_date:
@@ -105,14 +112,24 @@ class ReportService:
         return q.all()
 
     @staticmethod
+    def _get_ledgers(db: Session, company_id: Optional[UUID] = None) -> List[Ledger]:
+        from sqlalchemy import or_
+
+        q = db.query(Ledger).filter(Ledger.active == "Y")
+        if company_id:
+            q = q.filter(or_(Ledger.company_id == company_id, Ledger.company_id.is_(None)))
+        return q.all()
+
+    @staticmethod
     def _net_by_ledger(
         db: Session,
         from_date: Optional[date] = None,
         to_date: Optional[date] = None,
+        company_id: Optional[UUID] = None,
     ) -> Dict[str, Dict[str, float]]:
         """Return {ledger_id: {debit, credit, net}} of posted movement."""
         out: Dict[str, Dict[str, float]] = {}
-        for detail, _header in ReportService._movements(db, from_date, to_date):
+        for detail, _header in ReportService._movements(db, from_date, to_date, company_id):
             if not detail.ledger_id:
                 continue
             key = str(detail.ledger_id)
@@ -126,11 +143,13 @@ class ReportService:
 
     # ---------- Trial Balance ----------
     @staticmethod
-    def trial_balance(db: Session, to_date: Optional[str] = None) -> Dict[str, Any]:
+    def trial_balance(
+        db: Session, to_date: Optional[str] = None, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
         td = _parse_date(to_date)
-        ledgers = db.query(Ledger).filter(Ledger.active == "Y").all()
+        ledgers = ReportService._get_ledgers(db, company_id)
         group_map = ReportService._group_map(db)
-        movement = ReportService._net_by_ledger(db, None, td)
+        movement = ReportService._net_by_ledger(db, None, td, company_id)
 
         rows: List[Dict[str, Any]] = []
         total_debit = 0.0
@@ -165,13 +184,16 @@ class ReportService:
     # ---------- Profit & Loss ----------
     @staticmethod
     def profit_and_loss(
-        db: Session, from_date: Optional[str] = None, to_date: Optional[str] = None
+        db: Session,
+        from_date: Optional[str] = None,
+        to_date: Optional[str] = None,
+        company_id: Optional[UUID] = None,
     ) -> Dict[str, Any]:
         fd = _parse_date(from_date)
         td = _parse_date(to_date)
-        ledgers = db.query(Ledger).filter(Ledger.active == "Y").all()
+        ledgers = ReportService._get_ledgers(db, company_id)
         group_map = ReportService._group_map(db)
-        movement = ReportService._net_by_ledger(db, fd, td)
+        movement = ReportService._net_by_ledger(db, fd, td, company_id)
 
         income: List[Dict[str, Any]] = []
         expense: List[Dict[str, Any]] = []
@@ -211,11 +233,13 @@ class ReportService:
 
     # ---------- Balance Sheet ----------
     @staticmethod
-    def balance_sheet(db: Session, to_date: Optional[str] = None) -> Dict[str, Any]:
+    def balance_sheet(
+        db: Session, to_date: Optional[str] = None, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
         td = _parse_date(to_date)
-        ledgers = db.query(Ledger).filter(Ledger.active == "Y").all()
+        ledgers = ReportService._get_ledgers(db, company_id)
         group_map = ReportService._group_map(db)
-        movement = ReportService._net_by_ledger(db, None, td)
+        movement = ReportService._net_by_ledger(db, None, td, company_id)
 
         assets: List[Dict[str, Any]] = []
         liabilities: List[Dict[str, Any]] = []
@@ -271,7 +295,10 @@ class ReportService:
         ledger_id,
         from_date: Optional[str] = None,
         to_date: Optional[str] = None,
+        company_id: Optional[UUID] = None,
     ) -> Dict[str, Any]:
+        from sqlalchemy import or_
+
         fd = _parse_date(from_date)
         td = _parse_date(to_date)
         ledger = db.query(Ledger).filter(Ledger.id == ledger_id).first()
@@ -279,7 +306,7 @@ class ReportService:
             return {"error": "Ledger not found"}
 
         opening_signed = ReportService._opening_signed(ledger)
-        rows = (
+        q = (
             db.query(VoucherDetail, VoucherHeader)
             .join(VoucherHeader, VoucherHeader.id == VoucherDetail.voucher_id)
             .filter(
@@ -288,9 +315,11 @@ class ReportService:
                 VoucherHeader.active == "Y",
                 VoucherHeader.voucher_status == "POSTED",
             )
-            .order_by(VoucherHeader.voucher_date, VoucherHeader.voucher_no)
-            .all()
         )
+        if company_id:
+            q = q.filter(or_(VoucherHeader.company_id == company_id, VoucherHeader.company_id.is_(None)))
+        rows = q.order_by(VoucherHeader.voucher_date, VoucherHeader.voucher_no).all()
+
         opening = opening_signed
         if fd:
             for detail, header in rows:
@@ -309,7 +338,10 @@ class ReportService:
             running += debit - credit
             lines.append({
                 "voucherNo": header.voucher_no,
-                "voucherType": header.voucher_type,
+                "voucherType": header.voucher_type_name
+                if header.voucher_type_name is not None
+                else header.voucher_type,
+                "baseVoucherType": header.voucher_type,
                 "voucherDate": header.voucher_date.isoformat() if header.voucher_date else None,
                 "narration": header.narration,
                 "debit": round(debit, 2),
@@ -329,9 +361,13 @@ class ReportService:
     # ---------- Cash / Bank books ----------
     @staticmethod
     def _cash_bank_book(
-        db: Session, kind: str, from_date: Optional[str], to_date: Optional[str]
+        db: Session,
+        kind: str,
+        from_date: Optional[str],
+        to_date: Optional[str],
+        company_id: Optional[UUID] = None,
     ) -> Dict[str, Any]:
-        ledgers = db.query(Ledger).filter(Ledger.active == "Y").all()
+        ledgers = ReportService._get_ledgers(db, company_id)
         if kind == "cash":
             selected = [l for l in ledgers if l.is_cash == "Y" or (l.category or "").lower() == "cash"]
         else:
@@ -339,7 +375,7 @@ class ReportService:
 
         accounts = []
         for l in selected:
-            stmt = ReportService.ledger_statement(db, l.id, from_date, to_date)
+            stmt = ReportService.ledger_statement(db, l.id, from_date, to_date, company_id)
             accounts.append(stmt)
         total_open = round(sum(a["openingBalance"] for a in accounts), 2)
         total_close = round(sum(a["closingBalance"] for a in accounts), 2)
@@ -353,19 +389,29 @@ class ReportService:
         }
 
     @staticmethod
-    def cash_book(db: Session, from_date=None, to_date=None) -> Dict[str, Any]:
-        return ReportService._cash_bank_book(db, "cash", from_date, to_date)
+    def cash_book(
+        db: Session, from_date=None, to_date=None, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
+        return ReportService._cash_bank_book(db, "cash", from_date, to_date, company_id)
 
     @staticmethod
-    def bank_book(db: Session, from_date=None, to_date=None) -> Dict[str, Any]:
-        return ReportService._cash_bank_book(db, "bank", from_date, to_date)
+    def bank_book(
+        db: Session, from_date=None, to_date=None, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
+        return ReportService._cash_bank_book(db, "bank", from_date, to_date, company_id)
 
     # ---------- Day Book ----------
     @staticmethod
-    def day_book(db: Session, from_date=None, to_date=None) -> Dict[str, Any]:
+    def day_book(
+        db: Session, from_date=None, to_date=None, company_id: Optional[UUID] = None
+    ) -> Dict[str, Any]:
+        from sqlalchemy import or_
+
         fd = _parse_date(from_date)
         td = _parse_date(to_date)
         q = db.query(VoucherHeader).filter(VoucherHeader.active == "Y")
+        if company_id:
+            q = q.filter(or_(VoucherHeader.company_id == company_id, VoucherHeader.company_id.is_(None)))
         if fd:
             q = q.filter(VoucherHeader.voucher_date >= fd)
         if td:
@@ -374,7 +420,10 @@ class ReportService:
         rows = [{
             "id": str(h.id),
             "voucherNo": h.voucher_no,
-            "voucherType": h.voucher_type,
+            "voucherType": h.voucher_type_name
+            if h.voucher_type_name is not None
+            else h.voucher_type,
+            "baseVoucherType": h.voucher_type,
             "voucherDate": h.voucher_date.isoformat() if h.voucher_date else None,
             "narration": h.narration,
             "referenceNo": h.reference_no,

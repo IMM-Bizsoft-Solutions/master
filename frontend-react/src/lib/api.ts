@@ -24,6 +24,8 @@ export interface ApiResult<T = any> {
   data: T;
 }
 
+const inFlightGets = new Map<string, Promise<ApiResult<any>>>();
+
 async function request<T = any>(
   method: string,
   path: string,
@@ -57,8 +59,20 @@ async function request<T = any>(
   return { ok: res.ok, status: res.status, data };
 }
 
+function getRequest<T = any>(path: string): Promise<ApiResult<T>> {
+  const key = `${getToken() || ""}\0${getActiveCompanyId() || ""}\0${path}`;
+  const existing = inFlightGets.get(key);
+  if (existing) return existing as Promise<ApiResult<T>>;
+
+  const pending = request<T>("GET", path).finally(() => {
+    if (inFlightGets.get(key) === pending) inFlightGets.delete(key);
+  });
+  inFlightGets.set(key, pending);
+  return pending;
+}
+
 export const api = {
-  get: <T = any>(p: string) => request<T>("GET", p),
+  get: <T = any>(p: string) => getRequest<T>(p),
   post: <T = any>(p: string, b?: unknown) => request<T>("POST", p, b),
   put: <T = any>(p: string, b?: unknown) => request<T>("PUT", p, b),
   patch: <T = any>(p: string, b?: unknown) => request<T>("PATCH", p, b),

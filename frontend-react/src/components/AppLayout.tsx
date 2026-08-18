@@ -15,6 +15,8 @@ const TITLES: Record<string, string> = {
   gst: "GST Setup",
   "cost-centers": "Cost Centers",
   units: "Units",
+  "voucher-types": "Voucher Types",
+  "accounting-vouchers": "Accounting Voucher",
   journal: "Journal Vouchers",
   users: "Users",
   roles: "Roles & Permissions",
@@ -37,7 +39,7 @@ export function AppLayout() {
         <main className="flex-1" key={companyId || "no-company"}>
           <Outlet />
         </main>
-        <footer className="px-6 lg:px-8 py-4 text-[11px] text-muted-foreground border-t border-border flex items-center justify-between">
+        <footer className="px-6 lg:px-8 py-4 text-[11px] text-muted-foreground border-t border-border flex flex-wrap items-center justify-between gap-2">
           <span>ImmBiz Books · CAAI FA Masters · FY 2026–27</span>
           <span className="mono">Ctrl+K search · Ctrl+N new · Ctrl+S save · All figures in INR</span>
         </footer>

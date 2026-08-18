@@ -167,7 +167,7 @@ export function Panel({
   return (
     <section className={cn("card-panel", className)}>
       {(title || right) && (
-        <header className="flex items-center justify-between px-5 pt-4 pb-3 ledger-rule">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3 ledger-rule">
           <div className="eyebrow">{title}</div>
           {right}
         </header>
@@ -329,7 +329,7 @@ export function Drawer({
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
         className={cn(
-          "absolute inset-y-0 right-0 bg-background shadow-lg flex flex-col w-full fade-up",
+          "absolute inset-y-0 right-0 bg-background shadow-lg flex min-w-0 w-[100vw] max-w-full flex-col fade-up",
           wide ? "sm:max-w-[860px]" : "sm:max-w-[560px]"
         )}
       >
@@ -342,7 +342,7 @@ export function Drawer({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto px-6 py-5">{children}</div>
         {footer && <div className="px-6 py-4 border-t bg-muted/30 flex justify-end gap-2 flex-wrap">{footer}</div>}
       </div>
     </div>

@@ -3,10 +3,18 @@ import { useLocation } from "react-router-dom";
 import { Plus, CheckCircle, ArrowLeftRight } from "lucide-react";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
+import { useCompany } from "../auth/CompanyContext";
 import { useToast } from "../components/toast";
 import { money, fmtDate } from "../lib/format";
 import { useHotkeys } from "../lib/hotkeys";
-import { loadVoucherRefs, round2, finalizeLines, type LedgerLite } from "../lib/vouchers";
+import {
+  loadActiveVoucherTypes,
+  loadVoucherRefs,
+  round2,
+  finalizeLines,
+  type ConfiguredVoucherType,
+  type LedgerLite,
+} from "../lib/vouchers";
 import {
   Button,
   Field,
@@ -29,6 +37,8 @@ import {
 interface Voucher {
   id: string;
   voucherNo: string;
+  voucherTypeId: string | null;
+  voucherTypeName: string | null;
   voucherDate: string;
   referenceNo: string | null;
   narration: string | null;
@@ -41,6 +51,8 @@ function emptyForm() {
   return {
     id: null as string | null,
     status: "DRAFT",
+    voucher_type_id: "",
+    voucher_type_name: "",
     voucher_date: new Date().toISOString().slice(0, 10),
     from_ledger_id: "",
     to_ledger_id: "",
@@ -53,12 +65,14 @@ type FormT = ReturnType<typeof emptyForm>;
 
 export function Contra() {
   const { can } = useAuth();
+  const { companyId } = useCompany();
   const { toast } = useToast();
   const loc = useLocation();
   const canWrite = can("VOUCHER", "write");
   const canCancel = can("VOUCHER", "delete");
 
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
+  const [voucherTypes, setVoucherTypes] = useState<ConfiguredVoucherType[]>([]);
   const [ledgers, setLedgers] = useState<LedgerLite[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -82,14 +96,20 @@ export function Contra() {
 
   async function load() {
     setLoading(true);
-    const [vr, refs] = await Promise.all([api.get(`/vouchers?voucher_type=CONTRA`), loadVoucherRefs()]);
+    const [vr, refs, configuredTypes] = await Promise.all([
+      api.get(`/vouchers?voucher_type=CONTRA`),
+      loadVoucherRefs(),
+      loadActiveVoucherTypes("CONTRA"),
+    ]);
     setVouchers(envelopeResult<Voucher[]>(vr) || []);
     setLedgers(refs.ledgers);
+    setVoucherTypes(configuredTypes);
     setLoading(false);
   }
   useEffect(() => {
     load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId]);
   useEffect(() => {
     if ((loc.state as any)?.openNew && canWrite) openNew();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,7 +130,13 @@ export function Contra() {
   const readOnly = !!form.id && form.status !== "DRAFT";
 
   function openNew() {
-    setForm(emptyForm());
+    const next = emptyForm();
+    const defaultType = voucherTypes[0];
+    if (defaultType) {
+      next.voucher_type_id = defaultType.id;
+      next.voucher_type_name = defaultType.name;
+    }
+    setForm(next);
     setSubmitted(false);
     setDrawer(true);
   }
@@ -121,6 +147,8 @@ export function Contra() {
     setForm({
       id: v.id,
       status: v.voucherStatus,
+      voucher_type_id: v.voucherTypeId || "",
+      voucher_type_name: v.voucherTypeName || "",
       voucher_date: v.voucherDate,
       from_ledger_id: fromLine?.ledgerId || "",
       to_ledger_id: toLine?.ledgerId || "",
@@ -134,6 +162,10 @@ export function Contra() {
 
   function validate(): boolean {
     setSubmitted(true);
+    if (!form.voucher_type_id) {
+      toast({ title: "Select a Voucher Type", tone: "error" });
+      return false;
+    }
     if (!form.voucher_date) return false;
     if (!form.from_ledger_id || !form.to_ledger_id) {
       toast({ title: "Choose both the source and destination account", tone: "error" });
@@ -164,7 +196,12 @@ export function Contra() {
       narration: (form.narration || "").slice(0, 50) || null,
       details,
     };
-    const r = form.id ? await api.put(`/vouchers/${form.id}`, payload) : await api.post(`/vouchers?voucher_type=CONTRA`, payload);
+    const r = form.id
+      ? await api.put(`/vouchers/${form.id}`, payload)
+      : await api.post(
+          `/vouchers?voucher_type=CONTRA&voucher_type_id=${encodeURIComponent(form.voucher_type_id)}`,
+          payload
+        );
     setSaving(false);
     if (!envelopeOk(r)) {
       toast({ title: "Could not save", desc: envelopeMessage(r), tone: "error" });
@@ -230,6 +267,7 @@ export function Contra() {
             <thead>
               <tr>
                 <Th>Voucher</Th>
+                <Th>Voucher Type</Th>
                 <Th>Date</Th>
                 <Th>Reference</Th>
                 <Th>Narration</Th>
@@ -238,10 +276,11 @@ export function Contra() {
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 && <EmptyRow colSpan={6} text="No contra vouchers yet." />}
+              {filtered.length === 0 && <EmptyRow colSpan={7} text="No contra vouchers yet." />}
               {filtered.map((v) => (
                 <tr key={v.id} className="hover:bg-muted/40 cursor-pointer" onClick={() => openRow(v)}>
                   <Td className="mono">{v.voucherNo}</Td>
+                  <Td>{v.voucherTypeName || "Contra"}</Td>
                   <Td>{fmtDate(v.voucherDate)}</Td>
                   <Td className="mono text-muted-foreground">{v.referenceNo || "—"}</Td>
                   <Td className="max-w-[280px] truncate">{v.narration || "—"}</Td>
@@ -284,6 +323,24 @@ export function Contra() {
         }
       >
         <div className="space-y-4">
+          <Field label="Voucher Type" required error={submitted && !form.voucher_type_id ? "Required" : undefined}>
+            <Select
+              disabled={!!form.id}
+              value={form.voucher_type_id}
+              onChange={(e) => {
+                const selected = voucherTypes.find((type) => type.id === e.target.value);
+                setForm({ ...form, voucher_type_id: e.target.value, voucher_type_name: selected?.name || "" });
+              }}
+            >
+              <option value="">Select Voucher Type</option>
+              {form.voucher_type_id && !voucherTypes.some((type) => type.id === form.voucher_type_id) && (
+                <option value={form.voucher_type_id}>{form.voucher_type_name || "Historical Voucher Type"}</option>
+              )}
+              {voucherTypes.map((type) => (
+                <option key={type.id} value={type.id}>{type.name}</option>
+              ))}
+            </Select>
+          </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Date" required error={submitted && !form.voucher_date ? "Required" : undefined}>
               <Input type="date" disabled={readOnly} value={form.voucher_date} onChange={(e) => setForm({ ...form, voucher_date: e.target.value })} />

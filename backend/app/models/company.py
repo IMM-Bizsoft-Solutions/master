@@ -24,6 +24,9 @@ class Company(Base):
     financial_year_start = Column(Date)
     financial_year_end = Column(Date)
     currency = Column(String(5), default="INR")
+    maintain_mode = Column(
+        String(30), nullable=False, default="ACCOUNT_ONLY", server_default="ACCOUNT_ONLY"
+    )
     is_default = Column(String(1), default="N")
     active = Column(String(1), default="Y")
     created_by = Column(String(100))

@@ -27,6 +27,7 @@ class CompanyService:
             "financial_year_end": c.financial_year_end.isoformat()
             if c.financial_year_end else None,
             "currency": c.currency,
+            "maintain_mode": c.maintain_mode or "ACCOUNT_ONLY",
             "is_default": c.is_default,
             "active": c.active,
             "created_date": c.created_date.isoformat() if c.created_date else None,
@@ -55,7 +56,10 @@ class CompanyService:
 
     @staticmethod
     def create(db: Session, payload: CompanyCreate) -> Tuple[Optional[Dict[str, Any]], str, str]:
-        from app.core.init_db import seed_default_ledgers_for_company
+        from app.core.init_db import (
+            seed_default_ledgers_for_company,
+            seed_default_voucher_types_for_company,
+        )
 
         CompanyService._apply_gstin_state(payload)
         c = Company(**payload.model_dump(exclude_unset=True))
@@ -66,6 +70,7 @@ class CompanyService:
         db.add(c)
         db.flush()
         seed_default_ledgers_for_company(db, c.id)
+        seed_default_voucher_types_for_company(db, c.id)
         db.commit()
         db.refresh(c)
         return (CompanyService._to_dict(c), Status.SUCCESS, "Company created successfully")

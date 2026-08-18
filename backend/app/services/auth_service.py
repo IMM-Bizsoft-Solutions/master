@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.models.user_master import UserMaster, UserRoleMap
 from app.models.app_features import AppFeature
 from app.models.app_feature_rolemap import AppFeatureRolemap
@@ -12,6 +13,7 @@ from app.schemas.auth import (
     SignupRequest,
 )
 from app.core.security import verify_password, create_access_token, get_password_hash
+from app.core.feature_codes import COMMON_VIEW_FEATURES
 from uuid import uuid4, UUID
 from datetime import datetime
 import re
@@ -23,12 +25,12 @@ class AuthService:
     def signup(db: Session, signup_data: SignupRequest):
         email_in_user_master = (
             db.query(UserMaster)
-            .filter(UserMaster.user_email == signup_data.useremail)
+            .filter(func.lower(UserMaster.user_email) == func.lower(signup_data.useremail))
             .first()
         )
         email_in_customer = (
             db.query(CustomerSignup)
-            .filter(CustomerSignup.useremail == signup_data.useremail)
+            .filter(func.lower(CustomerSignup.useremail) == func.lower(signup_data.useremail))
             .first()
         )
         if email_in_user_master or email_in_customer:
@@ -74,8 +76,8 @@ class AuthService:
         user_master = (
             db.query(UserMaster)
             .filter(
-                (UserMaster.user_email == login_data.email)
-                | (UserMaster.user_name == login_data.email)
+                (func.lower(UserMaster.user_email) == func.lower(login_data.email))
+                | (func.lower(UserMaster.user_name) == func.lower(login_data.email))
             )
             .first()
         )
@@ -86,8 +88,8 @@ class AuthService:
             customer_signup = (
                 db.query(CustomerSignup)
                 .filter(
-                    (CustomerSignup.useremail == login_data.email)
-                    | (CustomerSignup.user_name == login_data.email)
+                    (func.lower(CustomerSignup.useremail) == func.lower(login_data.email))
+                    | (func.lower(CustomerSignup.user_name) == func.lower(login_data.email))
                 )
                 .first()
             )
@@ -171,17 +173,16 @@ class AuthService:
             .all()
         )
         role_ids = [r[0] for r in role_ids if r[0] is not None]
-        if not role_ids:
-            return []
-
-        rolemaps = (
-            db.query(AppFeatureRolemap)
-            .filter(
-                AppFeatureRolemap.user_role_id.in_(role_ids),
-                AppFeatureRolemap.active == "Y",
+        rolemaps = []
+        if role_ids:
+            rolemaps = (
+                db.query(AppFeatureRolemap)
+                .filter(
+                    AppFeatureRolemap.user_role_id.in_(role_ids),
+                    AppFeatureRolemap.active == "Y",
+                )
+                .all()
             )
-            .all()
-        )
 
         feature_perms = {}
         for rolemap in rolemaps:
@@ -217,6 +218,38 @@ class AuthService:
             existing["view"] = existing["view"] or (rolemap.active == "Y")
             existing["write"] = existing["write"] or (rolemap.allow_write == "Y")
             existing["delete"] = existing["delete"] or (rolemap.allow_delete == "Y")
+
+        common_features = (
+            db.query(AppFeature)
+            .filter(
+                AppFeature.feature_code.in_(COMMON_VIEW_FEATURES),
+                AppFeature.active == "Y",
+            )
+            .all()
+        )
+        for feature in common_features:
+            module = (
+                db.query(AppModule)
+                .filter(AppModule.id == feature.app_module_id)
+                .first()
+            )
+            module_name = module.module_name if module else ""
+            module_order = module.module_dis_order if module else 0
+            feature_code = str(feature.feature_code)
+            existing = feature_perms.setdefault(
+                feature_code,
+                {
+                    "module": module_name,
+                    "module_order": module_order,
+                    "feature": feature.feature_name,
+                    "feature_code": feature_code,
+                    "feature_url": feature.feature_url or "",
+                    "view": False,
+                    "write": False,
+                    "delete": False,
+                },
+            )
+            existing["view"] = True
 
         return [
             PermissionItem(

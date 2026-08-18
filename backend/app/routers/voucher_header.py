@@ -24,8 +24,8 @@ def _resp(data, status_val, message, ok_code=200, err_code=400):
 
 @router.get("", dependencies=[Depends(require_permission(FEATURE_VOUCHER, "view"))])
 def get_vouchers(
-    voucher_type: str = Query(
-        ...,
+    voucher_type: Optional[str] = Query(
+        None,
         description="Voucher type: JOURNAL, SALES, PURCHASE, RECEIPT, PAYMENT, CONTRA",
     ),
     skip: int = 0,
@@ -40,15 +40,59 @@ def get_vouchers(
 
 
 @router.get(
+    "/ledger-options",
+    dependencies=[Depends(require_permission(FEATURE_VOUCHER, "view"))],
+)
+def get_account_ledger_options(
+    voucher_type_id: UUID = Query(...),
+    db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
+):
+    data, status_val, message = VoucherHeaderService.get_account_ledger_options(
+        db, voucher_type_id, company_id
+    )
+    return _resp(data, status_val, message)
+
+
+@router.get(
+    "/purchase-bills",
+    dependencies=[Depends(require_permission(FEATURE_VOUCHER, "view"))],
+)
+def get_purchase_bills(
+    db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
+):
+    if company_id is None:
+        return _resp(None, Status.ERROR, "Select a company to load purchase bills")
+    data, status_val, message = VoucherHeaderService.get_purchase_bills(db, company_id)
+    return _resp(data, status_val, message)
+
+
+@router.get(
+    "/sales-invoices",
+    dependencies=[Depends(require_permission(FEATURE_VOUCHER, "view"))],
+)
+def get_sales_invoices(
+    db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
+):
+    if company_id is None:
+        return _resp(None, Status.ERROR, "Select a company to load sales invoices")
+    data, status_val, message = VoucherHeaderService.get_sales_invoices(db, company_id)
+    return _resp(data, status_val, message)
+
+
+@router.get(
     "/ledger/{ledger_id}",
     dependencies=[Depends(require_permission(FEATURE_VOUCHER, "view"))],
 )
 def get_ledger_transactions(
     ledger_id: UUID,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
 ):
     data, status_val, message = VoucherHeaderService.get_ledger_transactions(
-        db, ledger_id
+        db, ledger_id, company_id=company_id
     )
     return _resp(data, status_val, message)
 
@@ -60,8 +104,11 @@ def get_ledger_transactions(
 def get_voucher(
     voucher_id: UUID,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
 ):
-    data, status_val, message = VoucherHeaderService.get_by_id(db, voucher_id)
+    data, status_val, message = VoucherHeaderService.get_by_id(
+        db, voucher_id, company_id=company_id
+    )
     return _resp(data, status_val, message, err_code=404)
 
 
@@ -71,19 +118,25 @@ def get_voucher(
     dependencies=[Depends(require_permission(FEATURE_VOUCHER, "write"))],
 )
 def create_voucher(
-    voucher_type: str = Query(
-        ...,
+    body: VoucherHeaderCreate,
+    voucher_type: Optional[str] = Query(
+        None,
         description="Voucher type: JOURNAL, SALES, PURCHASE, RECEIPT, PAYMENT, CONTRA",
     ),
-    body: VoucherHeaderCreate = None,
+    voucher_type_id: Optional[UUID] = Query(
+        None, description="Configured Voucher Type ID selected by the user"
+    ),
     db: Session = Depends(get_db),
     company_id: Optional[UUID] = Depends(get_company_id),
     current_user: UserMaster = Depends(get_current_user),
 ):
-    if body is None:
-        body = VoucherHeaderCreate()
     result_data, status_val, message = VoucherHeaderService.create(
-        db, body, voucher_type, actor=str(current_user.id), company_id=company_id
+        db,
+        body,
+        voucher_type,
+        actor=str(current_user.id),
+        company_id=company_id,
+        voucher_type_id=voucher_type_id,
     )
     return _resp(result_data, status_val, message, ok_code=201)
 
@@ -96,10 +149,15 @@ def update_voucher(
     voucher_id: UUID,
     body: VoucherHeaderUpdate,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user: UserMaster = Depends(get_current_user),
 ):
     result_data, status_val, message = VoucherHeaderService.update(
-        db, voucher_id, body, actor=str(current_user.id)
+        db,
+        voucher_id,
+        body,
+        actor=str(current_user.id),
+        company_id=company_id,
     )
     return _resp(result_data, status_val, message)
 
@@ -111,10 +169,11 @@ def update_voucher(
 def post_voucher(
     voucher_id: UUID,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user: UserMaster = Depends(get_current_user),
 ):
     data, status_val, message = VoucherHeaderService.post_voucher(
-        db, voucher_id, actor=str(current_user.id)
+        db, voucher_id, actor=str(current_user.id), company_id=company_id
     )
     return _resp(data, status_val, message)
 
@@ -126,9 +185,26 @@ def post_voucher(
 def cancel_voucher(
     voucher_id: UUID,
     db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
     current_user: UserMaster = Depends(get_current_user),
 ):
     data, status_val, message = VoucherHeaderService.cancel_voucher(
-        db, voucher_id, actor=str(current_user.id)
+        db, voucher_id, actor=str(current_user.id), company_id=company_id
     )
     return _resp(data, status_val, message)
+
+
+@router.delete(
+    "/{voucher_id}",
+    dependencies=[Depends(require_permission(FEATURE_VOUCHER, "delete"))],
+)
+def delete_voucher(
+    voucher_id: UUID,
+    db: Session = Depends(get_db),
+    company_id: Optional[UUID] = Depends(get_company_id),
+    current_user: UserMaster = Depends(get_current_user),
+):
+    data, status_val, message = VoucherHeaderService.delete_voucher(
+        db, voucher_id, actor=str(current_user.id), company_id=company_id
+    )
+    return _resp(data, status_val, message, err_code=404)

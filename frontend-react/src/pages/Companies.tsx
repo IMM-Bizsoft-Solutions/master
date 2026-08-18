@@ -26,6 +26,7 @@ interface Company {
   financial_year_start: string | null;
   financial_year_end: string | null;
   currency: string | null;
+  maintain_mode: "ACCOUNT_ONLY" | "ACCOUNT_WITH_INVENTORY";
   is_default: string;
   active: string;
 }
@@ -46,6 +47,7 @@ const empty = () => ({
   financial_year_start: "",
   financial_year_end: "",
   currency: "INR",
+  maintain_mode: "" as "" | "ACCOUNT_ONLY" | "ACCOUNT_WITH_INVENTORY",
   is_default: "N",
 });
 
@@ -98,6 +100,7 @@ export function Companies() {
       financial_year_start: c.financial_year_start || "",
       financial_year_end: c.financial_year_end || "",
       currency: c.currency || "INR",
+      maintain_mode: c.maintain_mode || "ACCOUNT_ONLY",
       is_default: c.is_default || "N",
     });
     setSubmitted(false);
@@ -106,7 +109,7 @@ export function Companies() {
 
   async function save() {
     setSubmitted(true);
-    if (!form.company_name.trim()) return;
+    if (!form.company_name.trim() || !form.maintain_mode) return;
     const payload = {
       company_name: form.company_name.trim(),
       gstin: form.gstin ? form.gstin.toUpperCase() : null,
@@ -121,6 +124,7 @@ export function Companies() {
       financial_year_start: form.financial_year_start || null,
       financial_year_end: form.financial_year_end || null,
       currency: form.currency || "INR",
+      maintain_mode: form.maintain_mode,
       is_default: form.is_default,
       active: "Y",
     };
@@ -237,6 +241,32 @@ export function Companies() {
           <div className="grid md:grid-cols-2 gap-3">
             <Field label="Company name" required className="md:col-span-2" error={submitted && !form.company_name.trim() ? "Required" : undefined}>
               <Input autoFocus value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} />
+            </Field>
+            <Field label="Maintain" required className="md:col-span-2" error={submitted && !form.maintain_mode ? "Select one option" : undefined}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-6" role="radiogroup" aria-label="Maintain">
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="radio"
+                    name="maintain_mode"
+                    value="ACCOUNT_ONLY"
+                    checked={form.maintain_mode === "ACCOUNT_ONLY"}
+                    onChange={() => setForm({ ...form, maintain_mode: "ACCOUNT_ONLY" })}
+                    className="h-4 w-4 accent-[var(--teal)]"
+                  />
+                  Account only
+                </label>
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="radio"
+                    name="maintain_mode"
+                    value="ACCOUNT_WITH_INVENTORY"
+                    checked={form.maintain_mode === "ACCOUNT_WITH_INVENTORY"}
+                    onChange={() => setForm({ ...form, maintain_mode: "ACCOUNT_WITH_INVENTORY" })}
+                    className="h-4 w-4 accent-[var(--teal)]"
+                  />
+                  Account with inventory
+                </label>
+              </div>
             </Field>
             <Field label="GSTIN" hint={<ValidationHint level={gstinHint?.level} message={gstinHint?.message} />}>
               <Input className="mono uppercase" maxLength={15} value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })} />

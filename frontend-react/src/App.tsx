@@ -27,6 +27,8 @@ import { GstSetup } from "./pages/GstSetup";
 import { CostCenters } from "./pages/CostCenters";
 import { Units } from "./pages/Units";
 import { CustomFields } from "./pages/CustomFields";
+import { VoucherTypes } from "./pages/VoucherTypes";
+import { AccountingVouchers } from "./pages/AccountingVouchers";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated, mustChangePassword } = useAuth();
@@ -73,6 +75,8 @@ function AppRoutes() {
         <Route path="units" element={<Units />} />
         <Route path="gst" element={<GstSetup />} />
         <Route path="cost-centers" element={<CostCenters />} />
+        <Route path="voucher-types" element={<VoucherTypes />} />
+        <Route path="accounting-vouchers" element={<AccountingVouchers />} />
         <Route path="journal" element={<Journal />} />
         <Route path="payment" element={<CashVoucher mode="PAYMENT" />} />
         <Route path="receipt" element={<CashVoucher mode="RECEIPT" />} />

@@ -2,9 +2,13 @@
 .env
 .env.*
 !.env.example
+supa account.md
+supa accound
 backend/supa accound
-githuib
-Untitled
+githuib*
+Untitled*
+github*
+*.docx
 
 # Python
 backend/.venv/
@@ -24,5 +28,6 @@ frontend-react/tsconfig.tsbuildinfo
 # OS and generated files
 .DS_Store
 *.log
+backups/
 .vercel
 .env*
