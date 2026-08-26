@@ -38,6 +38,7 @@ from app.models import (  # noqa: F401
     voucher_header,
     voucher_sequence,
     voucher_type,
+    document_vault,
 )
 from app.models.app_module import AppModule
 from app.models.app_features import AppFeature

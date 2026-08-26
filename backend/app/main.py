@@ -33,6 +33,7 @@ from app.routers import (
     data_import,
     api_v1,
     reports,
+    document_agent,
 )
 
 # Attach the audit-trail flush listener (imports all audited models).
@@ -114,6 +115,7 @@ for r in (
     master_search.router,
     dashboard.router,
     data_import.router,
+    document_agent.router,
     api_v1.router,
     reports.router,
 ):
