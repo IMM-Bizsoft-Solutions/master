@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Plus, CheckCircle, ArrowLeftRight } from "lucide-react";
+import { Plus, CheckCircle, ArrowLeftRight, Sparkles } from "lucide-react";
+import { AiExtractModal } from "../components/AiExtractModal";
+import { mapCashVoucherFields } from "../lib/aiAutofill";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
 import { useCompany } from "../auth/CompanyContext";
@@ -81,6 +83,7 @@ export function Contra() {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toCancel, setToCancel] = useState<Voucher | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   // Contra only moves money between cash & bank accounts.
   const cashBank = useMemo(
@@ -251,12 +254,19 @@ export function Contra() {
       title="Contra Voucher"
       sub="Internal fund transfers between your own cash and bank accounts"
       actions={
-        canWrite && (
-          <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
-            <Plus className="h-4 w-4 mr-1.5" />
-            New contra
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {canWrite && (
+            <Button variant="outline" size="sm" onClick={() => setAiOpen(true)} title="AI extraction via Docling (offline)">
+              <Sparkles className="h-4 w-4 mr-1.5" /> AI Mode
+            </Button>
+          )}
+          {canWrite && (
+            <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
+              <Plus className="h-4 w-4 mr-1.5" />
+              New contra
+            </Button>
+          )}
+        </div>
       }
     >
       <Panel pad={false} title={`${filtered.length} transfers`} right={<SearchBox value={q} onChange={setQ} placeholder="Search no, ref, narration" />}>
@@ -381,6 +391,22 @@ export function Contra() {
           )}
         </div>
       </Drawer>
+
+      <AiExtractModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        voucherKind="CONTRA"
+        title="AI Mode — Contra extraction"
+        onAutoFill={(_res, edited) => {
+          const m = mapCashVoucherFields(edited);
+          const base = drawer ? form : emptyForm();
+          const defaultType = voucherTypes[0];
+          const next = { ...base, id: null, status: "DRAFT" as const, voucher_type_id: base.voucher_type_id || defaultType?.id || "", voucher_type_name: base.voucher_type_name || defaultType?.name || "", voucher_date: m.voucher_date, reference_no: m.reference_no.slice(0,50), narration: m.narration.slice(0,50), amount: m.amount } as FormT;
+          setForm(next);
+          setDrawer(true);
+          toast({ title: "AI fields applied — verify accounts", tone: "success" });
+        }}
+      />
 
       <ConfirmDialog
         open={!!toCancel}

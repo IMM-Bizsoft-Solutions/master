@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Plus, Trash2, CheckCircle } from "lucide-react";
+import { Plus, Trash2, CheckCircle, Sparkles } from "lucide-react";
+import { AiExtractModal } from "../components/AiExtractModal";
+import { mapJournalFields } from "../lib/aiAutofill";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
 import { useCompany } from "../auth/CompanyContext";
@@ -100,6 +102,7 @@ export function Journal() {
   const [saving, setSaving] = useState(false);
   const [toCancel, setToCancel] = useState<Voucher | null>(null);
   const [quickLedgerFor, setQuickLedgerFor] = useState<number | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -284,12 +287,19 @@ export function Journal() {
       title="Journal Vouchers"
       sub="Double-entry adjustments — with inline quick-create for missing ledgers"
       actions={
-        canWrite && (
-          <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
-            <Plus className="h-4 w-4 mr-1.5" />
-            New entry
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {canWrite && (
+            <Button variant="outline" size="sm" onClick={() => setAiOpen(true)} title="AI extraction via Docling (offline)">
+              <Sparkles className="h-4 w-4 mr-1.5" /> AI Mode
+            </Button>
+          )}
+          {canWrite && (
+            <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
+              <Plus className="h-4 w-4 mr-1.5" />
+              New entry
+            </Button>
+          )}
+        </div>
       }
     >
       <Panel pad={false} title={`${filtered.length} vouchers`} right={<SearchBox value={q} onChange={setQ} placeholder="Search no, ref, narration" />}>
@@ -512,6 +522,22 @@ export function Journal() {
         onCreated={(led) => {
           setLedgers((ls) => [...ls, led].sort((a, b) => a.name.localeCompare(b.name)));
           if (quickLedgerFor !== null) updateLine(quickLedgerFor, { ledger_id: led.id });
+        }}
+      />
+
+      <AiExtractModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        voucherKind="JOURNAL"
+        title="AI Mode — Journal extraction"
+        onAutoFill={(_res, edited) => {
+          const m = mapJournalFields(edited, ledgers);
+          const base = drawer ? form : emptyForm();
+          const defaultType = voucherTypes[0];
+          const next = { ...base, id: null, status: "DRAFT" as const, voucher_type_id: base.voucher_type_id || defaultType?.id || "", voucher_type_name: base.voucher_type_name || defaultType?.name || "", voucher_date: m.voucher_date, reference_no: m.reference_no || "", narration: m.narration || "", lines: (m.lines as any).map((l: any, i: number) => ({ line_no: i+1, ledger_id: "", cost_center_id: "", debit_amount: l.debit_amount || 0, credit_amount: l.credit_amount || 0, remarks: l.remarks || "" })) };
+          setForm(next as any);
+          setDrawer(true);
+          toast({ title: "AI fields applied — verify ledgers", tone: "success" });
         }}
       />
 

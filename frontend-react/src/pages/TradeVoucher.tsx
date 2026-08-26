@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Plus, Trash2, CheckCircle, Sparkles, Calendar, FileText, Building2, Layers, Info, Receipt, Printer } from "lucide-react";
+import { AiExtractModal } from "../components/AiExtractModal";
+import { findPartyByHint, mapInvoiceToTradeForm } from "../lib/aiAutofill";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
 import { useCompany } from "../auth/CompanyContext";
@@ -139,6 +141,7 @@ export function TradeVoucher({ kind }: TradeVoucherProps) {
   const [quickItemFor, setQuickItemFor] = useState<number | null>(null);
   const [viewVoucher, setViewVoucher] = useState<Voucher | null>(null);
   const [viewTab, setViewTab] = useState<"invoice" | "journal">("invoice");
+  const [aiOpen, setAiOpen] = useState(false);
 
   const partyOptions = useMemo(
     () => parties.filter((p) => p.key_group === partyGroup || p.key_group === "B"),
@@ -371,12 +374,19 @@ export function TradeVoucher({ kind }: TradeVoucherProps) {
       title={Title}
       sub={isSales ? "Customer invoices with automatic GST split (CGST/SGST or IGST)" : "Vendor bills with input GST credit"}
       actions={
-        canWrite && (
-          <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
-            <Plus className="h-4 w-4 mr-1.5" />
-            New {isSales ? "invoice" : "bill"}
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {canWrite && (
+            <Button variant="outline" size="sm" onClick={() => setAiOpen(true)} title="AI extraction via Docling (offline)">
+              <Sparkles className="h-4 w-4 mr-1.5" /> AI Mode
+            </Button>
+          )}
+          {canWrite && (
+            <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
+              <Plus className="h-4 w-4 mr-1.5" />
+              New {isSales ? "invoice" : "bill"}
+            </Button>
+          )}
+        </div>
       }
     >
       <Panel pad={false} title={`${filtered.length} ${isSales ? "invoices" : "bills"}`} right={<SearchBox value={q} onChange={setQ} placeholder="Search no, ref, narration" />}>
@@ -884,6 +894,39 @@ export function TradeVoucher({ kind }: TradeVoucherProps) {
               hsn: it.hsn_sac || "",
               gst_rate: it.gst_percent ?? 18,
             });
+        }}
+      />
+
+      <AiExtractModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        voucherKind={kind}
+        title={`AI Mode — ${Title} extraction`}
+        onAutoFill={(_res, edited) => {
+          const mapped = mapInvoiceToTradeForm(edited, { isSales });
+          // try party suggestion but leave blank if not edited confidence? per spec: suggestion shown, blank if not edited
+          const hint = edited.party_name || edited.buyer_gstin || edited.seller_gstin;
+          const suggestedId = findPartyByHint(partyOptions, hint, edited.buyer_gstin || edited.seller_gstin);
+          // open new form if not already open, then autofill
+          const base = drawer ? form : (() => { const n = emptyForm(); const dt = voucherTypes[0]; if (dt) { n.voucher_type_id = dt.id; n.voucher_type_name = dt.name; } return n; })();
+          const next: FormT = {
+            ...base,
+            id: null,
+            status: "DRAFT",
+            voucher_date: mapped.voucher_date,
+            invoice_no: mapped.invoice_no.slice(0, 50),
+            place_of_supply: mapped.place_of_supply || base.place_of_supply,
+            party_id: suggestedId || "",
+            lines: mapped.lines.length ? mapped.lines : base.lines,
+            narration: mapped.narration.slice(0, 50) || base.narration,
+          };
+          if (edited.place_of_supply) {
+            const isInter = /outside|other|igst/i.test(edited.place_of_supply) || false;
+            next.inter_state = isInter;
+          }
+          setForm(next);
+          setDrawer(true);
+          toast({ title: "AI fields applied — verify and Save", desc: `Extracted ${edited.lines.length} line(s) from document.`, tone: "success" });
         }}
       />
 

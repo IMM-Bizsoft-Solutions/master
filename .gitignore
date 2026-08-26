@@ -11,6 +11,8 @@ github*
 *.docx
 
 # Python
+venv
+backend/uploads
 backend/.venv/
 **/__pycache__/
 *.py[cod]

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle, Plus, Trash2 } from "lucide-react";
+import { CheckCircle, Plus, Trash2, Sparkles } from "lucide-react";
+import { AiExtractModal } from "../components/AiExtractModal";
 
 import { useAuth } from "../auth/AuthContext";
 import { useCompany } from "../auth/CompanyContext";
@@ -118,6 +119,7 @@ export function AccountingVouchers() {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState<Voucher | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -372,12 +374,19 @@ export function AccountingVouchers() {
       title="Accounting Voucher"
       sub="Account-only voucher entry across every configured Voucher Type"
       actions={
-        canWrite && (
-          <Button size="sm" onClick={openNew} title="Ctrl+N">
-            <Plus className="h-4 w-4" />
-            Add Voucher
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {canWrite && (
+            <Button variant="outline" size="sm" onClick={() => setAiOpen(true)} title="AI extraction via Docling (offline)">
+              <Sparkles className="h-4 w-4" /> AI Mode
+            </Button>
+          )}
+          {canWrite && (
+            <Button size="sm" onClick={openNew} title="Ctrl+N">
+              <Plus className="h-4 w-4" />
+              Add Voucher
+            </Button>
+          )}
+        </div>
       }
     >
       <Panel
@@ -606,6 +615,26 @@ export function AccountingVouchers() {
           <Textarea maxLength={50} disabled={readOnly} value={form.narration} onChange={(event) => setForm({ ...form, narration: event.target.value })} />
         </Field>
       </Drawer>
+
+      <AiExtractModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        voucherKind={form.base_voucher_type || undefined}
+        title="AI Mode — Accounting voucher extraction"
+        onAutoFill={(_res, edited) => {
+          const lines = (edited.lines || []).slice(0, 6).map((l: any, i: number) => ({
+            line_no: i + 1,
+            side: (i % 2 === 0 ? "DEBIT" : "CREDIT") as any,
+            ledger_id: "",
+            ledger_name: "",
+            amount: Number(l.amount || l.rate || 0) || 0,
+            remarks: l.description || "",
+          }));
+          const base = drawer ? form : emptyForm();
+          setForm({ ...base, id: null, status: "DRAFT" as any, voucher_date: edited.voucher_date || base.voucher_date, reference_no: (edited.invoice_no || "").slice(0,50), narration: (edited.narration || "").slice(0,50), lines: lines.length >= 2 ? lines : base.lines });
+          setDrawer(true);
+        }}
+      />
 
       <ConfirmDialog
         open={!!toDelete}

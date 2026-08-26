@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Plus, Trash2, CheckCircle, Wallet, ArrowDownCircle } from "lucide-react";
+import { Plus, Trash2, CheckCircle, Wallet, ArrowDownCircle, Sparkles } from "lucide-react";
+import { AiExtractModal } from "../components/AiExtractModal";
+import { mapCashVoucherFields } from "../lib/aiAutofill";
 import { api, envelopeOk, envelopeMessage, envelopeResult } from "../lib/api";
 import { useAuth } from "../auth/AuthContext";
 import { useCompany } from "../auth/CompanyContext";
@@ -103,6 +105,7 @@ export function CashVoucher({ mode }: { mode: "PAYMENT" | "RECEIPT" }) {
   const [saving, setSaving] = useState(false);
   const [toCancel, setToCancel] = useState<Voucher | null>(null);
   const [quickFor, setQuickFor] = useState<number | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   const bankLedgers = useMemo(
     () => ledgers.filter((l) => l.is_bank === "Y" || (l.category || "").toLowerCase() === "bank"),
@@ -459,12 +462,19 @@ export function CashVoucher({ mode }: { mode: "PAYMENT" | "RECEIPT" }) {
       title={Title}
       sub={isPayment ? "Money paid out via cash or bank — with optional TDS" : "Money received from customers into cash or bank"}
       actions={
-        canWrite && (
-          <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
-            <Plus className="h-4 w-4 mr-1.5" />
-            New {isPayment ? "payment" : "receipt"}
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {canWrite && (
+            <Button variant="outline" size="sm" onClick={() => setAiOpen(true)} title="AI extraction via Docling (offline)">
+              <Sparkles className="h-4 w-4 mr-1.5" /> AI Mode
+            </Button>
+          )}
+          {canWrite && (
+            <Button size="sm" onClick={() => openNew()} title="Ctrl+N">
+              <Plus className="h-4 w-4 mr-1.5" />
+              New {isPayment ? "payment" : "receipt"}
+            </Button>
+          )}
+        </div>
       }
     >
       <Panel pad={false} title={`${filtered.length} vouchers`} right={<SearchBox value={q} onChange={setQ} placeholder="Search no, ref, narration" />}>
@@ -846,6 +856,29 @@ export function CashVoucher({ mode }: { mode: "PAYMENT" | "RECEIPT" }) {
         onCreated={(led) => {
           setLedgers((ls) => [...ls, led].sort((a, b) => a.name.localeCompare(b.name)));
           if (quickFor !== null) updateLine(quickFor, { ledger_id: led.id });
+        }}
+      />
+
+      <AiExtractModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        voucherKind={mode}
+        title={`AI Mode — ${Title} extraction`}
+        onAutoFill={(_res, edited) => {
+          const m = mapCashVoucherFields(edited);
+          const base = drawer ? form : emptyForm();
+          const defaultType = voucherTypes[0];
+          const next = { ...base, id: null, status: "DRAFT" as const, voucher_type_id: base.voucher_type_id || defaultType?.id || "", voucher_type_name: base.voucher_type_name || defaultType?.name || "", voucher_date: m.voucher_date, reference_no: m.reference_no.slice(0,50), narration: m.narration.slice(0,50), cheque_no: m.cheque_no, cheque_date: m.voucher_date, payment_amount: m.amount } as FormT;
+          // Try to keep ledger suggestion empty per spec (leave blank if not edited)
+          if (company?.maintain_mode === "ACCOUNT_WITH_INVENTORY") {
+            // keep payee blank, but set payment_amount
+          } else {
+            // set first line amount hint
+            if (next.lines.length) next.lines[0].amount = m.amount;
+          }
+          setForm(next);
+          setDrawer(true);
+          toast({ title: "AI fields applied — verify and Save", desc: `Amount ${m.amount} detected.`, tone: "success" });
         }}
       />
 
